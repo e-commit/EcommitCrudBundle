@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Crud;
 
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Events;
 use Doctrine\Persistence\ManagerRegistry;
@@ -107,15 +106,75 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertGreaterThan(0, \count($crud->getPaginator()));
     }
 
-    public function testOtherUniqueConstraintViolationIsNotHidden(): void
+    public function testResetSettings(): void
     {
-        // Entity of the application, not flushed
-        $duplicateUser = clone $this->user;
-        (new \ReflectionProperty(TestUser::class, 'userId'))->setValue($duplicateUser, null);
-        $this->em->persist($duplicateUser);
-
-        $this->expectException(UniqueConstraintViolationException::class);
         $this->createRealCrud();
+        $this->assertSettings('firstName');
+
+        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $query->remove('sort');
+        $query->set('resetsettings', '1');
+        $crud = $this->createRealCrud();
+
+        $this->assertSame('username', $crud->getSessionValues()->getSort());
+        $this->assertSame(0, $this->countSettings());
+    }
+
+    public function testSettingsAreNotSavedIfEntityIsModified(): void
+    {
+        $lastName = $this->user->getLastName();
+        $property = new \ReflectionProperty(TestUser::class, 'lastName');
+        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+
+        // Create settings: entity modified by an invalid form
+        $property->setValue($this->user, 'INVALID');
+        $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort()); // Saved in session
+        $this->assertSame(0, $this->countSettings());
+        $this->assertSame($lastName, $this->getLastNameInDatabase());
+
+        // The application can cancel the changes
+        $this->em->refresh($this->user);
+        $this->em->flush();
+        $this->assertSame($lastName, $this->getLastNameInDatabase());
+
+        // Not modified: settings are saved
+        $query->set('sort-direction', Crud::ASC);
+        $this->createRealCrud();
+        $this->assertSame(1, $this->countSettings());
+
+        // Update settings: entity modified by an invalid form
+        $property->setValue($this->user, 'INVALID');
+        $query->set('sort-direction', Crud::DESC);
+        $this->createRealCrud();
+        $this->assertSame(Crud::ASC, $this->em->getConnection()->fetchOne('SELECT sort_direction FROM user_crud_settings WHERE crud_name = ?', [self::CRUD_NAME]));
+        $this->assertSame($lastName, $this->getLastNameInDatabase());
+
+        // The application can save the changes
+        $this->em->getConnection()->beginTransaction();
+        $this->em->flush();
+        $this->assertSame('INVALID', $this->getLastNameInDatabase());
+        $this->em->getConnection()->rollBack();
+    }
+
+    public function testSettingsAreNotSavedIfEntityIsPersisted(): void
+    {
+        $newUser = clone $this->user;
+        (new \ReflectionProperty(TestUser::class, 'userId'))->setValue($newUser, null);
+        $this->em->persist($newUser);
+
+        $this->createRealCrud();
+        $this->assertSame(0, $this->countSettings());
+        $this->assertNull($newUser->getUserId());
+    }
+
+    protected function countSettings(): int
+    {
+        return (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM user_crud_settings WHERE crud_name = ?', [self::CRUD_NAME]);
+    }
+
+    protected function getLastNameInDatabase(): string
+    {
+        return $this->em->getConnection()->fetchOne('SELECT last_name FROM user WHERE user_id = ?', [$this->user->getUserId()]);
     }
 
     protected function createRealCrud(): Crud

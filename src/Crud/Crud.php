@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Crud;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
@@ -578,10 +579,14 @@ final class Crud
 
         if ($this->options['persistent_settings']) {
             // Remove settings in database
-            $qb = $this->container->get('doctrine')->getManager()->createQueryBuilder();
-            $qb->delete(UserCrudSettings::class, 's')
+            $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);
+            $user = $this->container->get('security.token_storage')->getToken()->getUser();
+            $userMetadata = $em->getClassMetadata($user::class);
+            $userIdentifier = $userMetadata->getSingleIdentifierFieldName();
+            $em->createQueryBuilder()
+                ->delete(UserCrudSettings::class, 's')
                 ->andWhere('s.user = :user AND s.crudName = :crud_name')
-                ->setParameter('user', $this->container->get('security.token_storage')->getToken()->getUser())
+                ->setParameter('user', $userMetadata->getIdentifierValues($user)[$userIdentifier], $userMetadata->getTypeOfField($userIdentifier)) // The type is required (e.g. UUID)
                 ->setParameter('crud_name', $this->getSessionName())
                 ->getQuery()
                 ->execute();
@@ -863,13 +868,18 @@ final class Crud
 
         // Save in database
         if ($this->options['persistent_settings'] && $this->updateDatabase) {
+            $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);
+            if ($this->hasPendingChanges($em)) {
+                // The flush would also save the entities of the application (e.g. modified by an invalid form)
+                return;
+            }
+
             $repository = $this->container->get('doctrine')->getRepository(UserCrudSettings::class);
             $criteria = [
                 'user' => $this->container->get('security.token_storage')->getToken()->getUser(),
                 'crudName' => $this->getSessionName(),
             ];
             $objectDatabase = $repository->findOneBy($criteria);
-            $em = $this->container->get('doctrine')->getManager();
 
             if ($objectDatabase) {
                 // Update object in database
@@ -902,5 +912,18 @@ final class Crud
                 }
             }
         }
+    }
+
+    protected function hasPendingChanges(EntityManagerInterface $em): bool
+    {
+        // Clone: computeChangeSets must not change the state of the application (e.g. refresh would no longer cancel the changes)
+        $unitOfWork = clone $em->getUnitOfWork();
+        $unitOfWork->computeChangeSets();
+
+        return [] !== $unitOfWork->getScheduledEntityInsertions()
+            || [] !== $unitOfWork->getScheduledEntityUpdates()
+            || [] !== $unitOfWork->getScheduledEntityDeletions()
+            || [] !== $unitOfWork->getScheduledCollectionUpdates()
+            || [] !== $unitOfWork->getScheduledCollectionDeletions();
     }
 }
