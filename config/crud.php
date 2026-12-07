@@ -57,6 +57,7 @@ return static function (ContainerConfigurator $container): void {
             param('ecommit_crud.twig_functions_configuration'),
         ])
         ->tag('twig.extension')
+        ->tag('kernel.reset', ['method' => 'reset'])
 
         ->set('ecommit_crud.event_listener.mapping_entities', MappingEntities::class)
         ->tag('doctrine.event_listener', ['event' => 'loadClassMetadata'])

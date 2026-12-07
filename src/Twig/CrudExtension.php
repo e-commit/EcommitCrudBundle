@@ -19,18 +19,27 @@ use Symfony\Component\Form\FormRendererInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 
-final class CrudExtension extends AbstractExtension
+final class CrudExtension extends AbstractExtension implements ResetInterface
 {
     protected array $lastTdValues = [];
 
     public function __construct(protected FormRendererInterface $formRenderer, protected string $theme, protected string $iconTheme, protected array $configuration)
     {
+    }
+
+    /**
+     * Called between requests in worker mode (FrankenPHP, RoadRunner, Swoole...).
+     */
+    public function reset(): void
+    {
+        $this->lastTdValues = [];
     }
 
     public function getName(): string

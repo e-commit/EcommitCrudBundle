@@ -641,120 +641,49 @@ class CrudExtensionTest extends KernelTestCase
         ];
     }
 
-    public function testRepeatedValuesStringFirst(): CrudExtension
+    public function testRepeatedValuesString(): void
     {
-        $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1 é&>"', [
-            'repeated_values_string' => '"',
-        ]);
-        $this->assertSame('<td>value1 é&amp;&gt;&quot;</td>', $html);
+        $td = fn (string $columnId, mixed $value, array $options = []) => $this->crudExtension->td($this->environment, $columnId, $this->createCrud(), $value, array_merge([
+            'repeated_values_string' => 'Bis',
+        ], $options));
+        $value = 'value1 é&>"';
 
-        return $this->crudExtension;
+        // First value
+        $this->assertSame('<td>value1 é&amp;&gt;&quot;</td>', $td('column1', $value, ['repeated_values_string' => '"']));
+
+        // Repeated value
+        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $td('column1', $value));
+
+        // Other column
+        $this->assertSame('<td>value1 é&amp;&gt;&quot;</td>', $td('column2', $value));
+        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $td('column2', $value));
+
+        // Repeated value with markup
+        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $td('column1', new Markup($value, 'UTF-8')));
+
+        // Repeated value with "title" attribute
+        $this->assertSame('<td title="Repeated">Bis</td>', $td('column1', $value, ['td_attr' => ['title' => 'Repeated']]));
+
+        // Not repeated value
+        $this->assertSame('<td>value2 é&amp;&gt;&quot;</td>', $td('column1', 'value2 é&>"'));
+
+        // Empty values
+        $this->assertSame('<td></td>', $td('column1', ''));
+        $this->assertSame('<td></td>', $td('column1', ''));
     }
 
-    /**
-     * @depends testRepeatedValuesStringFirst
-     */
-    public function testRepeatedValuesStringRepeat(CrudExtension $crudExtension): CrudExtension
+    public function testRepeatedValuesStringIsResetBetweenRequests(): void
     {
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1 é&>"', [
+        $td = fn () => $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
             'repeated_values_string' => 'Bis',
         ]);
-        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $html);
 
-        return $crudExtension;
-    }
+        $this->assertSame('<td>value1</td>', $td());
+        $this->assertSame('<td title="value1">Bis</td>', $td());
 
-    /**
-     * @depends testRepeatedValuesStringRepeat
-     */
-    public function testRepeatedValuesStringOtherColumn(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column2', $this->createCrud(), 'value1 é&>"', [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td>value1 é&amp;&gt;&quot;</td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesStringOtherColumn
-     */
-    public function testRepeatedValuesStringOtherColumnRepeat(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column2', $this->createCrud(), 'value1 é&>"', [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesStringOtherColumnRepeat
-     */
-    public function testRepeatedValuesStringRepeatWithMarkup(CrudExtension $crudExtension): CrudExtension
-    {
-        $markup = new Markup('value1 é&>"', 'UTF-8');
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), $markup, [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td title="value1 é&amp;&gt;&quot;">Bis</td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesStringRepeatWithMarkup
-     */
-    public function testRepeatedValuesStringRepeatWithTitleAttr(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1 é&>"', [
-            'repeated_values_string' => 'Bis',
-            'td_attr' => ['title' => 'Repeated'],
-        ]);
-        $this->assertSame('<td title="Repeated">Bis</td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesStringRepeatWithMarkup
-     */
-    public function testRepeatedValuesStringNotRepeat(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value2 é&>"', [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td>value2 é&amp;&gt;&quot;</td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesStringNotRepeat
-     */
-    public function testRepeatedValuesWithEmptyValueFirst(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), '', [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td></td>', $html);
-
-        return $crudExtension;
-    }
-
-    /**
-     * @depends testRepeatedValuesWithEmptyValueFirst
-     */
-    public function testRepeatedValuesWithEmptyValueRepeat(CrudExtension $crudExtension): CrudExtension
-    {
-        $html = $crudExtension->td($this->environment, 'column1', $this->createCrud(), '', [
-            'repeated_values_string' => 'Bis',
-        ]);
-        $this->assertSame('<td></td>', $html);
-
-        return $crudExtension;
+        // Worker mode: the services are reset between requests
+        self::getContainer()->get('services_resetter')->reset();
+        $this->assertSame('<td>value1</td>', $td());
     }
 
     public function testTdWithAttrOptions(): void
