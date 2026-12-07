@@ -35,6 +35,8 @@ final class Crud
     public const DESC = 'DESC';
     public const ASC = 'ASC';
 
+    protected const SESSION_KEY_PREFIX = 'ecommit_crud/';
+
     /**
      * @var array{
      *     session_name: string,
@@ -811,7 +813,7 @@ final class Crud
     protected function load(): void
     {
         $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
-        $object = $session->get($this->getSessionName()); // Load from session
+        $object = $session->get(self::SESSION_KEY_PREFIX.$this->getSessionName()); // Load from session
 
         if ($object instanceof CrudSession) {
             $this->sessionValues = $object;
@@ -854,7 +856,7 @@ final class Crud
     {
         // Save in session
         $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
-        $session->set($this->getSessionName(), clone $this->sessionValues);
+        $session->set(self::SESSION_KEY_PREFIX.$this->getSessionName(), clone $this->sessionValues);
 
         // Save in database
         if ($this->options['persistent_settings'] && $this->updateDatabase) {

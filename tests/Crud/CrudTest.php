@@ -832,6 +832,26 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertEquals($sessionValue, $crud->getSessionValues());
     }
 
+    public function testSessionKeyIsPrefixed(): void
+    {
+        $request = static::getContainer()->get('request_stack')->getCurrentRequest();
+        $session = $request->getSession();
+        $session->set('_security_main', 'token');
+        $crudOptions = $this->createValidCrudConfig(new CrudConfig('_security_main'))->getOptions();
+        $crudFactory = static::getContainer()->get('ecommit_crud.factory');
+
+        // Save
+        $request->query->set('sort', 'firstName');
+        $crudFactory->create($crudOptions);
+        $this->assertSame('token', $session->get('_security_main'));
+        $this->assertInstanceOf(CrudSession::class, $session->get('ecommit_crud/_security_main'));
+
+        // Load
+        $request->query->remove('sort');
+        $crud = $crudFactory->create($crudOptions);
+        $this->assertSame('firstName', $crud->getSessionValues()->getSort());
+    }
+
     public function testChangeMaxPerPage(): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
