@@ -48,6 +48,41 @@ final class CrudSession
     }
 
     /**
+     * The searcher is serialized separately: if its class has changed (renamed, removed, property type...), only the
+     * search is lost. Otherwise, the whole session could no longer be read (error on all pages).
+     */
+    public function __serialize(): array
+    {
+        return array_merge(get_object_vars($this), [
+            'searchFormData' => null,
+            'serializedSearchFormData' => serialize($this->searchFormData),
+        ]);
+    }
+
+    public function __unserialize(array $data): void
+    {
+        foreach ($data as $name => $value) {
+            $name = str_replace("\0*\0", '', (string) $name); // Format used by PHP without __serialize method (old sessions)
+            if ('searchFormData' !== $name && property_exists($this, $name)) {
+                $this->{$name} = $value;
+            }
+        }
+
+        $this->searchFormData = null;
+        try {
+            $searchFormData = isset($data['serializedSearchFormData']) ? @unserialize($data['serializedSearchFormData']) : ($data["\0*\0searchFormData"] ?? null);
+        } catch (\Throwable) {
+            $searchFormData = false;
+        }
+        if ($searchFormData instanceof SearcherInterface) {
+            $this->searchFormData = $searchFormData;
+        } elseif (null !== $searchFormData) { // Unreadable searcher
+            $this->searchFormIsSubmittedAndValid = false;
+            $this->page = 1;
+        }
+    }
+
+    /**
      * @internal
      */
     public function updateFromUserCrudSettings(UserCrudSettings $crudSettings): self

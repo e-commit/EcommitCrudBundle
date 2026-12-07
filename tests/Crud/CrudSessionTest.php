@@ -231,6 +231,82 @@ class CrudSessionTest extends TestCase
         return $reflectionMethod->getValue($crudSession);
     }
 
+    /**
+     * @dataProvider getTestSerializeProvider
+     */
+    public function testSerialize(bool $withSearcher): void
+    {
+        $crudSession = $this->createCrudSessionToSerialize($withSearcher);
+
+        $this->assertEquals($crudSession, unserialize(serialize($crudSession)));
+        $this->assertEquals($crudSession, unserialize($this->serializeWithOldFormat($crudSession)));
+    }
+
+    public static function getTestSerializeProvider(): array
+    {
+        return [[true], [false]];
+    }
+
+    /**
+     * @dataProvider getTestUnserializeWithUnreadableSearcherProvider
+     */
+    public function testUnserializeWithUnreadableSearcher(string $serializedSearcher): void
+    {
+        $data = $this->createCrudSessionToSerialize(true)->__serialize();
+        $data['serializedSearchFormData'] = $serializedSearcher;
+        $crudSession = (new \ReflectionClass(CrudSession::class))->newInstanceWithoutConstructor();
+        $crudSession->__unserialize($data);
+
+        $this->assertUnreadableSearcher($crudSession);
+    }
+
+    public static function getTestUnserializeWithUnreadableSearcherProvider(): array
+    {
+        return [
+            ['O:15:"RemovedSearcher":0:{}'], // Class not found
+            ['O:8:"stdClass":0:{}'], // Not a searcher
+            ['O:7:"Closure":0:{}'], // Exception thrown
+            ['bad'],
+        ];
+    }
+
+    public function testUnserializeOldFormatWithRemovedSearcher(): void
+    {
+        $serialized = $this->serializeWithOldFormat($this->createCrudSessionToSerialize(true));
+        $serialized = str_replace(UserSearcher::class, str_repeat('X', mb_strlen(UserSearcher::class)), $serialized);
+
+        $this->assertUnreadableSearcher(unserialize($serialized));
+    }
+
+    protected function assertUnreadableSearcher(CrudSession $crudSession): void
+    {
+        $this->assertNull($crudSession->getSearchFormData());
+        $this->assertFalse($crudSession->isSearchFormIsSubmittedAndValid());
+        $this->assertSame(1, $crudSession->getPage());
+
+        // Other values are kept
+        $this->assertSame(100, $crudSession->getMaxPerPage());
+        $this->assertSame(['col1'], $crudSession->getDisplayedColumns());
+        $this->assertSame('sort1', $crudSession->getSort());
+        $this->assertSame(Crud::ASC, $crudSession->getSortDirection());
+        $this->assertSame('user1', $crudSession->getUserIdentifier());
+    }
+
+    protected function createCrudSessionToSerialize(bool $withSearcher): CrudSession
+    {
+        return (new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $withSearcher ? $this->createSearcher() : null, 'user1'))
+            ->setPage(5)
+            ->setSearchFormIsSubmittedAndValid(true);
+    }
+
+    /**
+     * Format used by PHP without __serialize method.
+     */
+    protected function serializeWithOldFormat(CrudSession $crudSession): string
+    {
+        return \sprintf('O:%d:"%s"%s', mb_strlen(CrudSession::class), CrudSession::class, mb_substr(serialize((array) $crudSession), 1));
+    }
+
     protected function setPropertyWithoutGetter(CrudSession $crudSession, string $property, mixed $value): void
     {
         $reflectionMethod = (new \ReflectionClass(CrudSession::class))->getProperty($property);
