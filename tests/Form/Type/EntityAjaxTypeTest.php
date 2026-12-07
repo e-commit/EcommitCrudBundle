@@ -161,11 +161,13 @@ class EntityAjaxTypeTest extends KernelTestCase
             // No multiple
             [false, []],
             [false, '99999'],
+            [false, "\xff"], // Invalid UTF-8
 
             // Multiple
             [true, '1'],
             [true, ['99999']],
             [true, ['1', '99999']],
+            [true, ["\xff"]], // Invalid UTF-8
             [true, ['1', '2', '3']], // max elements
         ];
     }
