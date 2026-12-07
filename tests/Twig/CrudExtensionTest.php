@@ -586,6 +586,61 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td>value1 é&</td>', $html);
     }
 
+    /**
+     * @dataProvider getTestValidAttributeNameProvider
+     */
+    public function testValidAttributeName(string $name): void
+    {
+        $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
+            'td_attr' => [$name => 'val&"', 'class' => 'a'],
+        ]);
+        $this->assertSame('<td '.$name.'="val&amp;&quot;" class="a">value1</td>', $html);
+    }
+
+    public static function getTestValidAttributeNameProvider(): array
+    {
+        return [
+            ['title'],
+            ['data-my_attr.1'],
+            ['xlink:href'],
+            [':class'],
+            ['@click.prevent'],
+            ['x-on:click'],
+            ['[value]'],
+            ['data-é'],
+        ];
+    }
+
+    /**
+     * @dataProvider getTestInvalidAttributeNameIsIgnoredProvider
+     */
+    public function testInvalidAttributeNameIsIgnored(string $name): void
+    {
+        $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
+            'td_attr' => [$name => 'val', 'class' => 'a'],
+        ]);
+        $this->assertSame('<td class="a">value1</td>', $html);
+    }
+
+    public static function getTestInvalidAttributeNameIsIgnoredProvider(): array
+    {
+        return [
+            [''],
+            ['onmouseover=alert(1) x'],
+            ['x onmouseover'],
+            ["x\tonmouseover"],
+            ["x\fonmouseover"],
+            ["title\n"],
+            ['x/onmouseover'],
+            ['x=1'],
+            ['x"'],
+            ["x'"],
+            ['x>'],
+            ['<x'],
+            ["x\0"],
+        ];
+    }
+
     public function testRepeatedValuesStringFirst(): CrudExtension
     {
         $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1 é&>"', [

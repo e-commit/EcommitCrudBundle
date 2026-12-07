@@ -266,7 +266,10 @@
 
 {% block attributes %}
     {%- for attr_name, attr_value in attr -%}
-        {{- " " -}}
-        {{- attr_name }}="{{ attr_value }}"
+        {#- Security: ignore names with characters forbidden by HTML (they could inject another attribute) -#}
+        {%- if attr_name matches '/^[^\\s"\'<>\\/=\\x00-\\x1F\\x7F]+$/D' -%}
+            {{- " " -}}
+            {{- attr_name }}="{{ attr_value }}"
+        {%- endif -%}
     {%- endfor -%}
 {% endblock %}
