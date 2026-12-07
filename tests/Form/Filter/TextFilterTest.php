@@ -75,6 +75,36 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
+     * @dataProvider getTestMaxLengthWithoutValidationProvider
+     */
+    public function testMaxLengthWithoutValidation(string $value, array $options, bool $filterExpected): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
+        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, array_merge([
+            'autovalidate' => false,
+        ], $options));
+
+        if ($filterExpected) {
+            $this->checkQueryBuilder($crud, "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%'.$value.'%']);
+        } else {
+            $this->checkQueryBuilder($crud, null, []);
+        }
+    }
+
+    public static function getTestMaxLengthWithoutValidationProvider(): array
+    {
+        return [
+            [str_repeat('é', 255), [], true],
+            [str_repeat('é', 256), [], false],
+            [str_repeat('é', 256), ['must_begin' => true, 'must_end' => true], false],
+            ['éé', ['max_length' => 2], true],
+            ['ééé', ['max_length' => 2], false],
+            [str_repeat('é', 256), ['max_length' => 300], true],
+            [str_repeat('é', 256), ['max_length' => null], true],
+        ];
+    }
+
+    /**
      * @dataProvider getTestLikeResultsProvider
      */
     public function testLikeResults(string $value, bool $mustBegin, bool $mustEnd, array $expectedNames): void

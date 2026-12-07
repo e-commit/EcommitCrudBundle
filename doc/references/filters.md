@@ -16,6 +16,9 @@
 | type_options | Options du champs du formulaire Symfony généré | Non | [ ] |
 | update_query_builder | Si non nul, surchage la méthode `updateQueryBuilder` du filtre | Non | Null |
 
+> **_SÉCURITÉ:_** Si `autovalidate` est désactivée, les valeurs envoyées par l'utilisateur sont enregistrées en session sans
+> limite de taille. Ajouter vos propres contraintes de validation (exemple : `Length`) dans la classe Searcher.
+
 
 ## BooleanFilter
 
@@ -190,7 +193,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | must_begin | Si `true`, utilise le filtre par "qui commence par" | Non | false |
 | must_end | Si `true`, utilise le filtre par "qui se termine par" | Non | false |
 | min_length | Si définie, longueur minimale de la longueur du terme recherché | Non | null |
-| max_length | Si définie, longueur maximale de la longueur du terme recherché | Non | 255 |
+| max_length | Si définie, longueur maximale de la longueur du terme recherché. Si l'option `autovalidate` est désactivée, un terme plus long est ignoré (aucun filtre appliqué) | Non | 255 |
 | type | "Type" de formulaire Symfony à utiliser | Non | Symfony\Component\Form\Extension\Core\Type\TextType |
 
 Les caractères spéciaux du terme recherché (`%`, `_`) sont échappés : ils sont recherchés tels quels et ne sont pas

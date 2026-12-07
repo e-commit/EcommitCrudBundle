@@ -40,6 +40,10 @@ class TextFilter extends AbstractFilter
         if (null === $value || '' === $value || !\is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
             return;
         }
+        // Useful if "autovalidate" option is disabled
+        if (isset($options['max_length']) && mb_strlen($value, 'UTF-8') > $options['max_length']) {
+            return;
+        }
 
         $parameterName = 'value_text_'.str_replace(' ', '', $property);
 
