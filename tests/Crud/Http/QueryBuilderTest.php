@@ -35,6 +35,16 @@ class QueryBuilderTest extends TestCase
         $this->checkRequest($response, []);
     }
 
+    public function testDefaultClient(): void
+    {
+        $queryBuilder = new QueryBuilder('https://test/url', 'GET');
+
+        $client = (new \ReflectionProperty($queryBuilder, 'client'))->getValue($queryBuilder);
+        $options = (new \ReflectionProperty($client, 'defaultOptions'))->getValue($client);
+        $this->assertEquals(30, $options['timeout']);
+        $this->assertSame(0, $options['max_redirects']);
+    }
+
     public function testMethod(): void
     {
         $queryBuilder = $this->createQueryBuider('POST');

@@ -21,7 +21,7 @@ class MyHttpController extends AbstractCrudController
     protected getCrudOptions(): array
     {
         /*
-         * Demo de l'API : http://public.opendatasoft.com/api/records/1.0/search?dataset=correspondance-code-insee-code-postal&q=annecy
+         * Demo de l'API : https://public.opendatasoft.com/api/records/1.0/search?dataset=correspondance-code-insee-code-postal&q=annecy
          *
          * Voir https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/
          *
@@ -38,7 +38,8 @@ class MyHttpController extends AbstractCrudController
 
         //Création du QueryBuilder
         //Définition de l'URL REST, appelée en GET
-        $queryBuilder = new QueryBuilder('http://public.opendatasoft.com/api/records/1.0/search', 'GET', $this->get(HttpClientInterface::class));
+        //Si le client HTTP (3ème argument) n'est pas passé, un client par défaut est utilisé (voir plus bas)
+        $queryBuilder = new QueryBuilder('https://public.opendatasoft.com/api/records/1.0/search', 'GET', $this->get(HttpClientInterface::class));
 
         /*
          * Définition du paramètre "dataset" ajouté en GET à la requête.
@@ -170,3 +171,19 @@ class CitySearcher extends AbstractSearcher
     }
 }
 ```
+
+## Client HTTP par défaut
+
+Si aucun client HTTP n'est passé au constructeur de `QueryBuilder`, un client par défaut est utilisé avec les options suivantes :
+
+* `timeout` : 30 secondes
+* `max_redirects` : 0 (les redirections ne sont pas suivies)
+
+Pour modifier ces options, passer votre propre client HTTP au constructeur, ou passer les options lors de l'appel :
+
+```php
+$queryBuilder->getResponse($page, $resultsPerPage, ['timeout' => 60, 'max_redirects' => 3]);
+```
+
+> **_SÉCURITÉ:_** Utiliser une URL en `https://`, et ne jamais construire son domaine à partir de données provenant de
+> l'utilisateur.

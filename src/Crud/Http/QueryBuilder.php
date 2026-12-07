@@ -34,7 +34,10 @@ final class QueryBuilder implements QueryBuilderInterface
     public function __construct(protected string $url, protected string $httpMethod, ?HttpClientInterface $client = null)
     {
         if (null === $client) {
-            $client = HttpClient::create();
+            $client = HttpClient::create([
+                'timeout' => 30,
+                'max_redirects' => 0,
+            ]);
         }
         $this->client = $client;
     }
