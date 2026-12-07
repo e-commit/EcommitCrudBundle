@@ -17,6 +17,7 @@ use Ecommit\CrudBundle\Form\Filter\TextFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class TextFilterTest extends AbstractFilterTestCase
 {
@@ -266,6 +267,52 @@ class TextFilterTest extends AbstractFilterTestCase
         $this->assertTrue($field->isSynchronized());
         $this->assertFalse($field->isValid());
         $this->assertSame('val', $field->getData());
+    }
+
+    /**
+     * @dataProvider getTestFilterConstraintsAreCheckedProvider
+     */
+    public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.name'));
+        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, $options);
+
+        $form = $this->createAndGetForm($crud);
+        $form->submit([
+            'propertyName' => $value,
+        ]);
+
+        $this->assertSame($expectedValid, $form->get('propertyName')->isValid());
+    }
+
+    public static function getTestFilterConstraintsAreCheckedProvider(): array
+    {
+        $longValue = str_repeat('a', 256);
+        $regex = new Assert\Regex('/^a+$/');
+        $regexWithGroup = new Assert\Regex('/^a+$/', groups: ['my_group']);
+
+        return [
+            // Validation groups
+            [['validation_groups' => ['my_group']], 'aaa', true],
+            [['validation_groups' => ['my_group']], $longValue, false],
+            [['validation_groups' => 'my_group'], $longValue, false],
+            [['validation_groups' => ['my_group', 'Default']], $longValue, false],
+            [['type_options' => ['validation_groups' => ['my_group']]], $longValue, false],
+            [['validation_groups' => false], $longValue, true], // Validation disabled by the developer
+
+            // Constraints in type_options
+            [['type_options' => ['constraints' => [$regex]]], 'aaa', true],
+            [['type_options' => ['constraints' => [$regex]]], 'bbb', false],
+            [['type_options' => ['constraints' => [$regex]]], $longValue, false],
+            [['type_options' => ['constraints' => $regex]], $longValue, false],
+            [['type_options' => ['constraints' => [$regexWithGroup]], 'validation_groups' => ['my_group']], 'bbb', false],
+            [['type_options' => ['constraints' => [$regexWithGroup]], 'validation_groups' => ['my_group']], $longValue, false],
+            [['type_options' => ['constraints' => [$regex]], 'autovalidate' => false], 'bbb', false],
+            [['type_options' => ['constraints' => [$regex]], 'autovalidate' => false], $longValue, true],
+
+            // Without limit
+            [['max_length' => null], $longValue, true],
+        ];
     }
 
     public function testSubmitWithoutValidation(): void

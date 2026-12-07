@@ -13,7 +13,7 @@
 | autovalidate | Si `true`, active la validation automatique (en fonction du filtre utilisé) | Non | [Valeur de autovalidate du formulaire](searcher.md) |
 | validation_groups | Groupe de validation | Non | [Valeur de validation_groups du formulaire](searcher.md) |
 | required | Si `true`, filtre obligatoire | Non | Non |
-| type_options | Options du champs du formulaire Symfony généré | Non | [ ] |
+| type_options | Options du champs du formulaire Symfony généré. Les contraintes (`constraints`) s'ajoutent à celles du filtre | Non | [ ] |
 | update_query_builder | Si non nul, surchage la méthode `updateQueryBuilder` du filtre | Non | Null |
 
 > **_SÉCURITÉ:_** Si `autovalidate` est désactivée, les valeurs envoyées par l'utilisateur sont enregistrées en session sans

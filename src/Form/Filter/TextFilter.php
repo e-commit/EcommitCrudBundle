@@ -24,14 +24,14 @@ class TextFilter extends AbstractFilter
 
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
     {
-        $typeOptions = $this->getTypeOptions($options, [
-            'constraints' => [
-                new Assert\Length(
-                    min: $options['min_length'],
-                    max: $options['max_length'],
-                ),
-            ],
-        ]);
+        $constraints = [];
+        if (null !== $options['min_length'] || null !== $options['max_length']) {
+            $constraints[] = new Assert\Length(
+                min: $options['min_length'],
+                max: $options['max_length'],
+            );
+        }
+        $typeOptions = $this->getTypeOptions($options, ['constraints' => $constraints]);
         $builder->addField($property, $options['type'], $typeOptions);
     }
 

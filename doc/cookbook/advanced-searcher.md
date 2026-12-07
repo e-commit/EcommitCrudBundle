@@ -13,6 +13,7 @@ use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\Filter as Filter;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class CarSearcher extends AbstractSearcher
 {
@@ -30,6 +31,7 @@ class CarSearcher extends AbstractSearcher
         //Ajout manuel d'un champ dans filtre de recherche
         $builder->addField('name', TextType::class, [
             'required' => false,
+            'constraints' => [new Assert\Length(max: 255)],
         ]);
     }
     
