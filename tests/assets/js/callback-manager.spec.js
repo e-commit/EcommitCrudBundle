@@ -84,6 +84,19 @@ describe('Test callback manager', function () {
     expect(callback).toBeNull()
   })
 
+  ;['constructor', 'sort', 'length', 'toString', '__proto__'].forEach((name) => {
+    it('Test native property name: ' + name, function () {
+      spyOn(window.console, 'error')
+      expect(callbackManager.callbackIsRegistred(name)).toBeFalse()
+      expect(callbackManager.getRegistredCallback(name)).toBeNull()
+      expect(window.console.error).toHaveBeenCalledWith('Callback not found: ' + name)
+
+      const callback = function () {}
+      callbackManager.registerCallback(name, callback)
+      expect(callbackManager.getRegistredCallback(name)).toBe(callback)
+    })
+  })
+
   it('Test clear', function () {
     callbackManager.registerCallback('my_callback', function () {})
     expect(callbackManager.getRegistredCallback('my_callback')).toBeInstanceOf(Function)

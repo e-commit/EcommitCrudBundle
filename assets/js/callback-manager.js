@@ -7,10 +7,13 @@
  * file that was distributed with this source code.
  */
 
+// Object without prototype: native property names ("constructor", "sort"...) are not registered callbacks
+const createRegistry = () => Object.create(null)
+
 const ENGINE_KEY = Symbol.for('ecommit.crudbundle.callbackengine')
 const globalSymbols = Object.getOwnPropertySymbols(global)
 if (globalSymbols.indexOf(ENGINE_KEY) === -1) {
-  global[ENGINE_KEY] = []
+  global[ENGINE_KEY] = createRegistry()
 }
 
 export function registerCallback (name, callback) {
@@ -43,5 +46,5 @@ export function getRegistredCallback (name) {
 }
 
 export function clear () {
-  global[ENGINE_KEY] = []
+  global[ENGINE_KEY] = createRegistry()
 }
