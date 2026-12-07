@@ -18,7 +18,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class MyHttpController extends AbstractCrudController
 {
-    protected getCrudOptions(): array
+    protected function getCrudOptions(): array
     {
         /*
          * Demo de l'API : https://public.opendatasoft.com/api/records/1.0/search?dataset=correspondance-code-insee-code-postal&q=annecy
@@ -39,7 +39,7 @@ class MyHttpController extends AbstractCrudController
         //Création du QueryBuilder
         //Définition de l'URL REST, appelée en GET
         //Si le client HTTP (3ème argument) n'est pas passé, un client par défaut est utilisé (voir plus bas)
-        $queryBuilder = new QueryBuilder('https://public.opendatasoft.com/api/records/1.0/search', 'GET', $this->get(HttpClientInterface::class));
+        $queryBuilder = new QueryBuilder('https://public.opendatasoft.com/api/records/1.0/search', 'GET', $this->container->get(HttpClientInterface::class));
 
         /*
          * Définition du paramètre "dataset" ajouté en GET à la requête.
@@ -69,7 +69,7 @@ class MyHttpController extends AbstractCrudController
         $queryBuilder->setOrderBuilder(function (QueryBuilder $queryBuilder, $orders): void {
             foreach ($orders as $sort => $sortDirection) {
                 $sortDirectionParameter = ($sortDirection === Crud::ASC)? '-' : '';
-                $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', $sortDirection.$sort));
+                $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', $sortDirectionParameter.$sort));
             }
         });
 
@@ -82,9 +82,13 @@ class MyHttpController extends AbstractCrudController
             ->setMaxPerPage([2, 5, 10], 5)
             ->setDefaultSort('population', Crud::DESC)
             ->setRoute('my_http_crud_ajax')
-            ->setBuildPaginator(function (QueryBuilder $queryBuilder, $page, $resultsPerPage) {
+            ->setBuildPaginator(function (Crud $crud, int $page, int $resultsPerPage) {
+                //L'API refuse d'aller au-delà de 10000 résultats. Le numéro de page est choisi par l'utilisateur (URL) et
+                //enregistré en session : sans cette limite, la liste resterait en erreur
+                $page = min($page, intdiv(10000, $resultsPerPage));
+
                 //Appel HTTP + décode du JSON de la réponse
-                $response = json_decode($queryBuilder->getResponse($page, $resultsPerPage)->getContent());
+                $response = json_decode($crud->getQueryBuilder()->getResponse($page, $resultsPerPage)->getContent());
 
                 //Création du paginator
                 $paginator = new ArrayPaginator([
@@ -123,7 +127,7 @@ class MyHttpController extends AbstractCrudController
         return $this->getAjaxCrudResponse();
     }
 
-    public static function getSubscribedServices()
+    public static function getSubscribedServices(): array
     {
         return array_merge(parent::getSubscribedServices(), [
             HttpClientInterface::class,

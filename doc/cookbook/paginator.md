@@ -14,7 +14,7 @@ namespace App\Controller;
 
 class MyCrudController extends AbstractCrudController
 {
-    protected getCrudOptions(): array
+    protected function getCrudOptions(): array
     {
         //...
         
@@ -46,6 +46,7 @@ class MyCrudController extends AbstractCrudController
 //src/Controller/MyCrudController
 namespace App\Controller;
 
++ use Ecommit\CrudBundle\Crud\Crud;
 + use Ecommit\DoctrineUtils\Paginator\DoctrineORMPaginator;
 
 //...
@@ -60,7 +61,8 @@ class MyCrudController extends AbstractCrudController
         $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
             //...
             ->setRoute('my_crud_ajax')
-+           ->setBuildPaginator(function ($queryBuilder, $page, $resultsPerPage) {
++           ->setBuildPaginator(function (Crud $crud, int $page, int $resultsPerPage) {
++               $queryBuilder = $crud->getQueryBuilder();
 +               $queryBuilder->andWhere('c1.active = 1');
 +               $paginator = new DoctrineORMPaginator([
 +                   'query_builder' => $queryBuilder,

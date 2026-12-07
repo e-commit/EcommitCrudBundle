@@ -169,7 +169,7 @@ namespace App\Controller;
 
 class MyCrudController extends AbstractCrudController
 {
-    protected getCrudOptions(): array
+    protected function getCrudOptions(): array
     {
         //...
         
