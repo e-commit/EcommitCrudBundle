@@ -58,9 +58,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class CarSearcher extends AbstractSearcher
 {
-    /**
-     * @Assert\Length(max=255)
-     */
+    #[Assert\Length(max: 255)]
     public $name;
 
     public function updateQueryBuilder(mixed $queryBuilder, array $options): void

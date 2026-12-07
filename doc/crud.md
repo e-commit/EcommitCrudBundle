@@ -12,41 +12,26 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
-* @ORM\Entity
-*/
+#[ORM\Entity]
 class Car
 {
-    /**
-    * @ORM\Id
-    * @ORM\Column(type="integer")
-    * @ORM\GeneratedValue(strategy="AUTO")
-    */
+    #[ORM\Id]
+    #[ORM\Column(type: 'integer')]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
-    /**
-    * @ORM\Column(type="string", length="255")
-    */
+    #[ORM\Column(type: 'string', length: 255)]
     protected $name;
 
-    /**
-    *
-    * @ORM\Column(type="date")
-    * @Assert\DateTime()
-    */
+    #[ORM\Column(type: 'date')]
+    #[Assert\Type(\DateTimeInterface::class)]
     protected $purchaseDate;
 
-    /**
-    *
-    * @ORM\ManyToOne(targetEntity="Category")
-    * @ORM\JoinColumn(name="category_id", referencedColumnName="id")
-    */
+    #[ORM\ManyToOne(targetEntity: Category::class)]
+    #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'id')]
     protected $category;
 
-    /**
-    *
-    * @ORM\Column(type="boolean")
-    */
+    #[ORM\Column(type: 'boolean')]
     protected $active;
 
     //Getters and Setters
@@ -62,22 +47,16 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/**
-* @ORM\Entity
-*/
+#[ORM\Entity]
 class Category
 {
 
-    /**
-    * @ORM\Id
-    * @ORM\Column(type="integer")
-    * @ORM\GeneratedValue(strategy="AUTO")
-    */
+    #[ORM\Id]
+    #[ORM\Column(type: 'integer')]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
-    /**
-    * @ORM\Column(type="string", length="255")
-    */
+    #[ORM\Column(type: 'string', length: 255)]
     protected $name;
 
     public function __toString()
@@ -105,26 +84,30 @@ Notre classe doit surcharger les méthodes abstraites :
 namespace App\Controller;
 
 use App\Entity\Car;
+use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Controller\AbstractCrudController;
 use Ecommit\CrudBundle\Crud\Crud;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class MyCrudController extends AbstractCrudController
 {
+    public function __construct(private EntityManagerInterface $em)
+    {
+    }
+
     protected function getCrudOptions(): array
     {
-        $em = $this->getDoctrine()->getManager();
-        $queryBuilder = $em->createQueryBuilder();
+        $queryBuilder = $this->em->createQueryBuilder();
         $queryBuilder->from(Car::class, 'c1')
             ->select('c1, c2')
             ->innerJoin('c1.category', 'c2');
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crud->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
+        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
             ->addColumn(['id' => 'name', 'alias' => 'c1.name', 'label' => 'Name'])
             ->addColumn(['id' => 'category', 'alias' =>  'c2.name', 'label' =>  'Category', 'alias_search' => 'c2.id'])
-            ->addColumn(['id' => 'purchase_date', 'alias' =>  'c1.purchaseDate', 'label' =>  'Purchase date')
-            ->addColumn(['id' => 'active', 'alias' =>  'c1.active', 'label' =>  'Active')
+            ->addColumn(['id' => 'purchase_date', 'alias' =>  'c1.purchaseDate', 'label' =>  'Purchase date'])
+            ->addColumn(['id' => 'active', 'alias' =>  'c1.active', 'label' =>  'Active'])
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([2, 5, 10], 5)
             ->setDefaultSort('id', Crud::ASC)
@@ -139,17 +122,13 @@ class MyCrudController extends AbstractCrudController
         return sprintf('my_crud/%s.html.twig', $action);
     }
     
-    /**
-     * @Route("/my-crud", name="my_crud")
-     */
+    #[Route('/my-crud', name: 'my_crud')]
     public function crudAction()
     {
         return $this->getCrudResponse();
     }
 
-    /**
-     * @Route("/my-crud/ajax", name="my_crud_ajax")
-     */
+    #[Route('/my-crud/ajax', name: 'my_crud_ajax')]
     public function ajaxCrudAction()
     {
         return $this->getAjaxCrudResponse();

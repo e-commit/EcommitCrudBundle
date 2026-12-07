@@ -13,7 +13,7 @@ use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilder;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilderQueryParameter;
 use Ecommit\Paginator\ArrayPaginator;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class MyHttpController extends AbstractCrudController
@@ -111,17 +111,13 @@ class MyHttpController extends AbstractCrudController
         return sprintf('my_http_crud/%s.html.twig', $action);
     }
 
-    /**
-     * @Route("/my-http-crud", name="my_http_crud")
-     */
+    #[Route('/my-http-crud', name: 'my_http_crud')]
     public function crudAction()
     {
         return $this->getCrudResponse();
     }
 
-    /**
-     * @Route("/my-http-crud/ajax", name="my_http_crud_ajax")
-     */
+    #[Route('/my-http-crud/ajax', name: 'my_http_crud_ajax')]
     public function ajaxCrudAction()
     {
         return $this->getAjaxCrudResponse();
@@ -150,9 +146,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class CitySearcher extends AbstractSearcher
 {
-    /**
-     * @Assert\Length(max=50)
-     */
+    #[Assert\Length(max: 50)]
     public $text;
 
     public function buildForm(SearchFormBuilder $builder, array $options): void
