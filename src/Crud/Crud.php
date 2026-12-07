@@ -815,14 +815,16 @@ final class Crud
         $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
         $object = $session->get(self::SESSION_KEY_PREFIX.$this->getSessionName()); // Load from session
 
-        if ($object instanceof CrudSession) {
+        $userIdentifier = $this->container->get('security.token_storage')->getToken()?->getUserIdentifier();
+
+        if ($object instanceof CrudSession && $object->getUserIdentifier() === $userIdentifier) {
             $this->sessionValues = $object;
             $this->checkCrudSession();
 
             return;
         }
 
-        // If session is null => Assign default value
+        // If session is null or belongs to another user => Assign default value
         $searchFormBuilder = $this->getSearchFormBuilder();
         $this->sessionValues = new CrudSession(
             $this->getDefaultMaxPerPage(),
@@ -830,6 +832,7 @@ final class Crud
             $this->getDefaultSort(),
             $this->getDefaultSortDirection(),
             ($searchFormBuilder) ? $searchFormBuilder->getDefaultData() : null,
+            $userIdentifier,
         );
 
         // If persistent settings is enabled -> Retrieve from database

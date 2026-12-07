@@ -27,10 +27,16 @@ final class CrudSession
     protected bool $searchFormIsSubmittedAndValid = false;
 
     /**
+     * Owner of the values (null if not logged in). The values are ignored if the user changes (e.g. "switch_user").
+     */
+    protected ?string $userIdentifier = null;
+
+    /**
      * @internal
      */
-    public function __construct(protected int $maxPerPage, protected array $displayedColumns, protected string $sort, protected string $sortDirection, ?SearcherInterface $searchFormData = null)
+    public function __construct(protected int $maxPerPage, protected array $displayedColumns, protected string $sort, protected string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
     {
+        $this->userIdentifier = $userIdentifier;
         $this->searchFormData = ($searchFormData) ? clone $searchFormData : null; // Avoid modification by reference (by the user or an invalid form)
     }
 
@@ -168,6 +174,14 @@ final class CrudSession
         $instance->page = $page;
 
         return $instance;
+    }
+
+    /**
+     * @internal
+     */
+    public function getUserIdentifier(): ?string
+    {
+        return $this->userIdentifier;
     }
 
     public function isSearchFormIsSubmittedAndValid(): bool

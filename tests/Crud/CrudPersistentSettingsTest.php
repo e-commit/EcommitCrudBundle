@@ -68,6 +68,30 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertCount(0, $this->em->getRepository(UserCrudSettings::class)->findBy(['crudName' => self::CRUD_NAME]));
     }
 
+    public function testSessionIsResetIfUserChanges(): void
+    {
+        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+
+        // First user: the sort is saved in session and in database
+        $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort());
+        $query->remove('sort');
+        $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort());
+
+        // Second user (same session, e.g. "switch_user")
+        $otherUser = $this->em->getRepository(TestUser::class)->findOneBy(['username' => 'YvonEmbavé']);
+        static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($otherUser, 'main', $otherUser->getRoles()));
+        $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort()); // Default value
+        $this->assertSettings('firstName'); // Only the settings of the first user
+
+        // Back to the first user: the settings are loaded from the database
+        static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->user, 'main', $this->user->getRoles()));
+        $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort());
+
+        // Logged out
+        static::getContainer()->get('security.token_storage')->setToken(null);
+        $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort());
+    }
+
     public function testCreateSettingsWithConcurrentRequest(): void
     {
         $this->simulateConcurrentRequest();
