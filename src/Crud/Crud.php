@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Crud;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\DisplaySettingsType;
@@ -26,7 +27,6 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validation;
 
@@ -169,13 +169,7 @@ final class Crud
         $resolver->setAllowedTypes('build_paginator', ['bool', \Closure::class, 'array']);
 
         $resolver->setAllowedTypes('persistent_settings', 'bool');
-        $resolver->setNormalizer('persistent_settings', function (Options $options, bool $value): bool {
-            if ($value && (null === $this->container->get('security.token_storage')->getToken() || !($this->container->get('security.token_storage')->getToken()->getUser() instanceof UserInterface))) {
-                return false;
-            }
-
-            return $value;
-        });
+        $resolver->setNormalizer('persistent_settings', fn (Options $options, bool $value): bool => $value && $this->container->get('security.token_storage')->getToken()?->getUser() instanceof UserCrudInterface);
 
         $resolver->setAllowedTypes('div_id_search', 'string');
         $resolver->setAllowedTypes('div_id_list', 'string');

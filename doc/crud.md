@@ -183,6 +183,7 @@ Explications de getCrudOptions():
     * Le sens du tri par défaut (`Crud::ASC` ou `Crud::DESC`). **Requis**
 * On définit par la fonction `setRoute` la route Ajax utilisée pour mettre à jour notre liste
 * On active par la fonction `setPersistentSettings` l'enregistrement des propriétés d'affichage des utilisateurs en base de données. Par défaut, désactivé.
+  Ignoré si l'utilisateur connecté n'implémente pas [`UserCrudInterface`](install.md) (exemple : utilisateur en mémoire).
 * On retourne notre objet créé pour la création du CRUD
 
 ## Ajout templates

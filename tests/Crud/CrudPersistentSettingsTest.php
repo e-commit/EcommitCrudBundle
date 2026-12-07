@@ -22,6 +22,7 @@ use Ecommit\CrudBundle\Crud\CrudConfig;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 class CrudPersistentSettingsTest extends AbstractCrudTestCase
 {
@@ -53,6 +54,18 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
         $this->assertTrue($this->em->isOpen());
         $this->assertSettings('firstName');
+    }
+
+    public function testPersistentSettingsAreDisabledIfUserIsNotUserCrudInterface(): void
+    {
+        $user = new InMemoryUser('AudeJavel', null, ['ROLE_USER']);
+        static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        $crud = $this->createRealCrud();
+
+        $this->assertFalse($crud->getOptions()['persistent_settings']);
+        $this->assertSame('firstName', $crud->getSessionValues()->getSort());
+        $this->assertCount(0, $this->em->getRepository(UserCrudSettings::class)->findBy(['crudName' => self::CRUD_NAME]));
     }
 
     public function testCreateSettingsWithConcurrentRequest(): void
