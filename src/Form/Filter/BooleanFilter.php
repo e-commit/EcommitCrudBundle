@@ -44,14 +44,13 @@ class BooleanFilter extends AbstractFilter
         $parameterFalseName = 'value_boolean_false_'.str_replace(' ', '', $property);
 
         if (static::VALUE_TRUE === $value) {
-            $or = $queryBuilder->expr()->orX();
-            $or->add(\sprintf('%s = :%s', $options['alias_search'], $parameterTrueName));
+            $conditions = [\sprintf('%s = :%s', $options['alias_search'], $parameterTrueName)];
             $queryBuilder->setParameter($parameterTrueName, $options['value_true']);
             if ($options['not_null_is_true']) {
-                $or->add(\sprintf('%s IS NOT NULL AND %s != :%s', $options['alias_search'], $options['alias_search'], $parameterFalseName));
+                $conditions[] = \sprintf('%s IS NOT NULL AND %s != :%s', $options['alias_search'], $options['alias_search'], $parameterFalseName);
                 $queryBuilder->setParameter($parameterFalseName, $options['value_false']);
             }
-            $queryBuilder->andWhere($or);
+            $queryBuilder->andWhere($this->createOr($queryBuilder, $conditions));
         } elseif (static::VALUE_FALSE === $value) {
             if (null === $options['value_false']) {
                 $queryBuilder->andWhere(\sprintf('%s IS NULL', $options['alias_search']));
@@ -59,14 +58,26 @@ class BooleanFilter extends AbstractFilter
                 return;
             }
 
-            $or = $queryBuilder->expr()->orX();
-            $or->add(\sprintf('%s = :%s', $options['alias_search'], $parameterFalseName));
+            $conditions = [\sprintf('%s = :%s', $options['alias_search'], $parameterFalseName)];
             $queryBuilder->setParameter($parameterFalseName, $options['value_false']);
             if ($options['null_is_false']) {
-                $or->add(\sprintf('%s IS NULL', $options['alias_search']));
+                $conditions[] = \sprintf('%s IS NULL', $options['alias_search']);
             }
-            $queryBuilder->andWhere($or);
+            $queryBuilder->andWhere($this->createOr($queryBuilder, $conditions));
         }
+    }
+
+    /**
+     * @param non-empty-list<string> $conditions
+     */
+    protected function createOr(mixed $queryBuilder, array $conditions): mixed
+    {
+        if ($queryBuilder instanceof \Doctrine\ORM\QueryBuilder) {
+            return $queryBuilder->expr()->orX(...$conditions);
+        }
+
+        // DBAL QueryBuilder (orX method has been removed in DBAL 4)
+        return $queryBuilder->expr()->or(...$conditions);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

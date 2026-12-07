@@ -41,6 +41,43 @@ class BooleanFilterTest extends AbstractFilterTestCase
         ];
     }
 
+    /**
+     * @dataProvider getTestResultsWithDbalQueryBuilderProvider
+     */
+    public function testResultsWithDbalQueryBuilder(string $value, array $options, array $expectedIds): void
+    {
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('CREATE TEMPORARY TABLE test_boolean (id INTEGER, active INTEGER)');
+        $connection->executeStatement('INSERT INTO test_boolean VALUES (1, 1), (2, 0), (3, NULL), (4, 5), (11, 1), (12, 0), (13, NULL), (14, 5)');
+
+        $queryBuilder = $connection->createQueryBuilder()
+            ->select('t.id')
+            ->from('test_boolean', 't')
+            ->where('t.id < 10') // Checks operator precedence
+            ->orderBy('t.id');
+        (new BooleanFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, array_merge([
+            'value_true' => 1,
+            'value_false' => 0,
+            'not_null_is_true' => false,
+            'null_is_false' => true,
+            'alias_search' => 't.active',
+        ], $options));
+
+        $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn());
+    }
+
+    public static function getTestResultsWithDbalQueryBuilderProvider(): array
+    {
+        return [
+            ['', [], [1, 2, 3, 4]],
+            ['T', [], [1]],
+            ['T', ['not_null_is_true' => true], [1, 4]],
+            ['F', [], [2, 3]],
+            ['F', ['null_is_false' => false], [2]],
+            ['F', ['value_false' => null], [3]],
+        ];
+    }
+
     public function testInvalidInput(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', 'bad-value'));
