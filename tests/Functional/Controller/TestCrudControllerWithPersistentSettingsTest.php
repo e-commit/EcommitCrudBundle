@@ -291,8 +291,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
                 $form['crud_display_settings_crud_persistent_settings[resultsPerPage]'] = $resultsPerPage;
             }
 
-            $client->submit($form);
-            $this->waitForAjax($client);
+            $this->submitAjaxForm($client, $form);
         }
     }
 

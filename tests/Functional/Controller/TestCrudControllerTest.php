@@ -116,8 +116,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $form = $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[@type="submit"]')->form();
         $form['crud_display_settings_'.static::SESSION_NAME.'[resultsPerPage]'] = 10;
-        $client->submit($form);
-        $this->waitForAjax($client);
+        $this->submitAjaxForm($client, $form);
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
@@ -185,8 +184,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
         $form['crud_search_'.static::SESSION_NAME.'[firstName]'] = 'Henri';
-        $client->submit($form);
-        $this->waitForAjax($client);
+        $this->submitAjaxForm($client, $form);
 
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 1], $this->getPagination($client->getCrawler()));
@@ -220,8 +218,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
         $form['crud_search_'.static::SESSION_NAME.'[lastName]'] = 'Plait';
-        $client->submit($form);
-        $this->waitForAjax($client);
+        $this->submitAjaxForm($client, $form);
 
         $this->assertSame([1, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 1], $this->getPagination($client->getCrawler()));
@@ -363,8 +360,7 @@ class TestCrudControllerTest extends PantherTestCase
         // Search
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
         $form['crud_search_'.static::SESSION_NAME.'[firstName]'] = 'Henri';
-        $client->submit($form);
-        $this->waitForAjax($client);
+        $this->submitAjaxForm($client, $form);
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
 
         // Manuel RESET (before CRUD initialization)
@@ -390,8 +386,7 @@ class TestCrudControllerTest extends PantherTestCase
         // Search
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
         $form['crud_search_'.static::SESSION_NAME.'[firstName]'] = 'Henri';
-        $client->submit($form);
-        $this->waitForAjax($client);
+        $this->submitAjaxForm($client, $form);
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
 
         // Sort

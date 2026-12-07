@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 use Ecommit\CrudBundle\Crud\Crud;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\DomCrawler\Crawler;
+use Symfony\Component\Panther\DomCrawler\Form;
 
 trait TestTrait
 {
@@ -74,6 +75,13 @@ trait TestTrait
         }
 
         return $rows->first()->getAttribute('data-username');
+    }
+
+    protected function submitAjaxForm(Client $client, Form $form): void
+    {
+        // Do not use Client::submit(): with Firefox, it waits 5 seconds for a page reload
+        $form->getButton()->click();
+        $this->waitForAjax($client);
     }
 
     protected function waitForAjax(Client $client, int $timeout = 5): void
