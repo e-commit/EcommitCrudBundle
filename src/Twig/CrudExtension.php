@@ -78,7 +78,7 @@ final class CrudExtension extends AbstractExtension
                 [$this, 'displaySettings'],
                 [
                     'needs_environment' => true,
-                    'is_safe' => ['all'],
+                    'is_safe' => ['html'],
                 ]
             ),
             new TwigFunction(
@@ -86,7 +86,7 @@ final class CrudExtension extends AbstractExtension
                 [$this, 'searchFormStart'],
                 [
                     'needs_environment' => true,
-                    'is_safe' => ['all'],
+                    'is_safe' => ['html'],
                 ]
             ),
             new TwigFunction(
@@ -94,7 +94,7 @@ final class CrudExtension extends AbstractExtension
                 [$this, 'searchFormSubmit'],
                 [
                     'needs_environment' => true,
-                    'is_safe' => ['all'],
+                    'is_safe' => ['html'],
                 ]
             ),
             new TwigFunction(
@@ -102,7 +102,7 @@ final class CrudExtension extends AbstractExtension
                 [$this, 'searchFormReset'],
                 [
                     'needs_environment' => true,
-                    'is_safe' => ['all'],
+                    'is_safe' => ['html'],
                 ]
             ),
             new TwigFunction(

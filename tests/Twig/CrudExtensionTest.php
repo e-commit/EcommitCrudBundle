@@ -29,6 +29,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Twig\Environment;
 use Twig\Markup;
+use Twig\Node\Expression\ArrayExpression;
 
 class CrudExtensionTest extends KernelTestCase
 {
@@ -60,6 +61,13 @@ class CrudExtensionTest extends KernelTestCase
         $realRequest = new Request();
         $realRequest->setSession(new Session(new MockArraySessionStorage()));
         self::getContainer()->get('request_stack')->push($realRequest);
+    }
+
+    public function testFunctionsAreSafeOnlyInHtmlContext(): void
+    {
+        foreach ($this->crudExtension->getFunctions() as $function) {
+            $this->assertSame(['html'], $function->getSafe(new ArrayExpression([], 1)), $function->getName());
+        }
     }
 
     public function testFormStartAjax(): void
