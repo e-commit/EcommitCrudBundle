@@ -852,6 +852,46 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(50, $crud->getSessionValues()->getMaxPerPage());
     }
 
+    /**
+     * @dataProvider getTestChangePageProvider
+     */
+    public function testChangePage(mixed $value, int $expectedPage): void
+    {
+        $crud = $this->createCrud($this->createValidCrudConfig());
+
+        $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changePage');
+        $reflectionMethod->invoke($crud, 5);
+        $this->assertSame(5, $crud->getSessionValues()->getPage());
+
+        $reflectionMethod->invoke($crud, $value);
+        $this->assertSame($expectedPage, $crud->getSessionValues()->getPage());
+    }
+
+    public static function getTestChangePageProvider(): array
+    {
+        return [
+            [1, 1],
+            [2, 2],
+            ['2', 2],
+            ['1000000000000', 1000000000000],
+
+            // Bad values
+            ['1000000000001', 1],
+            ['99999999999999999999999', 1],
+            [0, 1],
+            ['0', 1],
+            [-50, 1],
+            ['-50', 1],
+            ['', 1],
+            ['bad', 1],
+            ['2bad', 1],
+            ['2.5', 1],
+            [null, 1],
+            [['2'], 1],
+            [new \stdClass(), 1],
+        ];
+    }
+
     public function testChangeColumnsDisplayed(): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());

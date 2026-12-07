@@ -735,14 +735,10 @@ final class Crud
      */
     protected function changePage(mixed $value): void
     {
-        if (!\is_scalar($value)) {
-            $value = 1;
-        }
-        $value = (int) $value;
-        if ($value > 1000000000000) {
-            $value = 1;
-        }
-        $this->sessionValues = $this->sessionValues->setPage($value);
+        $page = filter_var($value, \FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 1000000000000],
+        ]);
+        $this->sessionValues = $this->sessionValues->setPage((false === $page) ? 1 : $page);
     }
 
     /**
