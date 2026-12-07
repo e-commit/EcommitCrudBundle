@@ -72,6 +72,11 @@ jobs:
                         description: 'with Static Analysis'
                         static-analysis: true
 
+                    #Karma
+                    -   php-version: '8.5'
+                        description: 'with Karma'
+                        karma: true
+
         name: PHP ${{ matrix.php-version }} ${{ matrix.description }}
 
         runs-on: 'ubuntu-latest'
@@ -142,11 +147,11 @@ jobs:
                     npm run dev
 
             -   name: Run PHPUnit
-                if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true
+                if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true && matrix.karma != true
                 run: php vendor/bin/phpunit
 
             -   name: Run Karma
-                if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true
+                if: matrix.karma
                 run: xvfb-run ./node_modules/.bin/karma start --single-run
 
             -   name: Run PHP CS Fixer
