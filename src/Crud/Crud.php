@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Crud;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\DisplaySettingsType;
@@ -863,12 +864,12 @@ final class Crud
 
         // Save in database
         if ($this->options['persistent_settings'] && $this->updateDatabase) {
-            $objectDatabase = $this->container->get('doctrine')->getRepository(UserCrudSettings::class)->findOneBy(
-                [
-                    'user' => $this->container->get('security.token_storage')->getToken()->getUser(),
-                    'crudName' => $this->getSessionName(),
-                ]
-            );
+            $repository = $this->container->get('doctrine')->getRepository(UserCrudSettings::class);
+            $criteria = [
+                'user' => $this->container->get('security.token_storage')->getToken()->getUser(),
+                'crudName' => $this->getSessionName(),
+            ];
+            $objectDatabase = $repository->findOneBy($criteria);
             $em = $this->container->get('doctrine')->getManager();
 
             if ($objectDatabase) {
@@ -890,8 +891,15 @@ final class Crud
                         $this->sessionValues->getSort(),
                         $this->sessionValues->getSortDirection()
                     );
-                    $em->persist($objectDatabase);
-                    $em->flush();
+                    try {
+                        $em->persist($objectDatabase);
+                        $em->flush();
+                    } catch (UniqueConstraintViolationException $exception) {
+                        // Race condition: if the settings have just been created by a concurrent request, they are kept
+                        if (null === $repository->findOneBy($criteria)) {
+                            throw $exception;
+                        }
+                    }
                 }
             }
         }
