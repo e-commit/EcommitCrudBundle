@@ -11,7 +11,7 @@ import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager'
 import $ from 'jquery'
 import wait from './../wait'
 const testEngine = require('./engine/test')
-const bootstrap3Engine = require('@ecommit/crud-bundle/js/modal/engine/bootstrap3')
+const emptyEngine = require('@ecommit/crud-bundle/js/modal/engine/empty')
 
 it('Get engine when not defined', function () {
   modalManager.defineEngine(null)
@@ -281,9 +281,9 @@ describe('Test Modal-manager with test engine', function () {
       expect(modalManager.getEngine()).toEqual(testEngine)
     })
 
-    it('Define bootstrap3 engine', function () {
-      modalManager.defineEngine(bootstrap3Engine)
-      expect(modalManager.getEngine()).toEqual(bootstrap3Engine)
+    it('Define empty engine', function () {
+      modalManager.defineEngine(emptyEngine)
+      expect(modalManager.getEngine()).toEqual(emptyEngine)
     })
 
     it('Test openModal with onOpen and onClose options', async function () {

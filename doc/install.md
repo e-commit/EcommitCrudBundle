@@ -9,8 +9,6 @@ Prérequis :
   * De configurer Webpack Encore pour activer Babel et core-js
   * D'utiliser un [polyfill pour Fetch](https://github.com/github/fetch)
 * Un gestionnaire de thème chargé par Webpack Encore parmi :
-    * Bootstrap 3
-    * Bootstrap 4
     * Bootstrap 5
     * Votre thème personnalisé (créer un thème Twig qui hérite `@EcommitCrud/Theme/base.html.twig`)
 * Un gestionnaire d'icones chargé par Webpack Encore parmi :
@@ -43,8 +41,6 @@ ecommit_crud:
     #Theme
     #Themes disponibles :
     #@EcommitCrud/Theme/base.html.twig
-    #@EcommitCrud/Theme/bootstrap3.html.twig (boostrap3 requis)
-    #@EcommitCrud/Theme/bootstrap4.html.twig (boostrap4 requis)
     #@EcommitCrud/Theme/bootstrap5.html.twig (boostrap5 requis)
     #Ou faire son propre terme (doit hériter de l'un des thèmes précédents)
     theme: '@EcommitCrud/Theme/bootstrap5.html.twig'
