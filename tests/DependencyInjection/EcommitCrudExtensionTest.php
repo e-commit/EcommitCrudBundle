@@ -17,6 +17,7 @@ use Ecommit\CrudBundle\DependencyInjection\EcommitCrudExtension;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Filter\MyFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -46,5 +47,49 @@ class EcommitCrudExtensionTest extends KernelTestCase
         (new ResolveInstanceofConditionalsPass())->process($container);
 
         $this->assertTrue($container->getDefinition(UserSearcher::class)->hasTag('container.excluded'));
+    }
+
+    public function testTwigFunctionsConfiguration(): void
+    {
+        $twigFunctionsConfiguration = [
+            'crud_td' => ['td_attr' => ['class' => 'my-class']],
+            'crud_th' => ['label' => 'my-label'],
+        ];
+        $container = $this->loadTwigFunctionsConfiguration($twigFunctionsConfiguration);
+
+        $this->assertSame($twigFunctionsConfiguration, $container->getParameter('ecommit_crud.twig_functions_configuration'));
+    }
+
+    /**
+     * @dataProvider getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider
+     */
+    public function testTdEscapeIsForbiddenInTwigFunctionsConfiguration(string $functionName, ?bool $escape): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The "escape" option of "crud_td" cannot be defined globally');
+
+        $this->loadTwigFunctionsConfiguration([$functionName => ['escape' => $escape]]);
+    }
+
+    public static function getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider(): array
+    {
+        return [
+            ['crud_td', false],
+            ['crud_td', true],
+            ['crud_td', null],
+            ['crud-td', false], // Key normalized by Symfony
+        ];
+    }
+
+    private function loadTwigFunctionsConfiguration(array $twigFunctionsConfiguration): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        (new EcommitCrudExtension())->load([[
+            'theme' => '@EcommitCrud/Theme/base.html.twig',
+            'icon_theme' => '@EcommitCrud/IconTheme/base.html.twig',
+            'twig_functions_configuration' => $twigFunctionsConfiguration,
+        ]], $container);
+
+        return $container;
     }
 }

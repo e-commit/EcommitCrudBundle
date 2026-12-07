@@ -30,8 +30,13 @@ ecommit_crud:
         #Nom de la fonction Twig
         crud_td:
             #Options par défaut
-            escape: false
+            td_attr:
+                class: 'my-class'
 ```
+
+> **Sécurité** : L'option `escape` de `crud_td` ne peut pas être définie dans l'application (une exception est levée) : elle
+> désactiverait l'échappement de toutes les cellules de tous les CRUD (faille XSS). Pour afficher du HTML de confiance, la
+> définir uniquement lors de l'appel de la fonction Twig : `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
 
 ## Options définies dans le CRUD
 
@@ -56,7 +61,7 @@ class MyCrudController extends AbstractCrudController
 +               //Nom de la fonction Twig
 +               'crud_td' => [
 +                   //Options par défaut
-+                   'escape' => false,
++                   'td_attr' => ['class' => 'my-class'],
 +               ],
 +           ])
             //...

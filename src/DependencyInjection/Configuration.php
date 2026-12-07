@@ -52,6 +52,11 @@ class Configuration implements ConfigurationInterface
                 ->arrayNode('twig_functions_configuration')
                     ->treatNullLike([])
                     ->prototype('variable')->end()
+                    ->validate()
+                        // Security: this would disable the escaping of all cells of all CRUDs (XSS)
+                        ->ifTrue(static fn (array $value) => \is_array($value['crud_td'] ?? null) && \array_key_exists('escape', $value['crud_td']))
+                        ->thenInvalid('The "escape" option of "crud_td" cannot be defined globally. Define it when calling the "crud_td" Twig function.')
+                    ->end()
                 ->end()
             ->end()
         ;
