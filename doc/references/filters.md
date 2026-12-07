@@ -110,6 +110,23 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 Voir la [documentation](entity_ajax_type.md) de `Ecommit\CrudBundle\Form\Type\EntityAjaxType`
 
+> **_SÉCURITÉ:_** Si la route Ajax restreint les entités proposées, les mêmes restrictions doivent être appliquées aux
+> entités acceptées à la soumission, avec l'option `query_builder` de `EntityAjaxType`
+> ([explications](entity_ajax_type.md#sécurité--restreindre-les-entités-acceptées)). Cette option se passe dans `type_options` :
+
+```php
+$builder->addFilter('client', Filter\EntityAjaxFilter::class, [
+    'class' => Client::class,
+    'route_name' => 'client_autocomplete',
+    'type_options' => [
+        'choice_label' => 'name',
+        'query_builder' => static fn (ClientRepository $repository) => $repository->createAllowedQueryBuilder($options['user']),
+    ],
+]);
+```
+
+`$options['user']` est ici une [option du formulaire de recherche](../cookbook/advanced-searcher.md#définir-les-options-du-formulaire-de-recherche).
+
 
 ## IntegerFilter
 
