@@ -30,4 +30,4 @@
 
 ## Migrations
 
-* [Mise à jour de 2.6 vers 3.0](upgrade/3.0.md)
+* [Mise à jour vers 3.0](upgrade/3.0.md)

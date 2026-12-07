@@ -64,7 +64,7 @@ function onClickButtonRemoteModalAuto (event) {
     return
   }
 
-  openRemoteModal(optionsResolver.getDataAttributes(button, 'ecCrudModal'))
+  openRemoteModal(getRemoteModalDataAttributes(button))
 }
 
 function onClickLinkRemoteModalAuto (event) {
@@ -84,10 +84,20 @@ function onClickLinkRemoteModalAuto (event) {
     {
       url: aLink.getAttribute('href')
     },
-    optionsResolver.getDataAttributes(aLink, 'ecCrudModal')
+    getRemoteModalDataAttributes(aLink)
   )
 
   openRemoteModal(options)
+}
+
+function getRemoteModalDataAttributes (element) {
+  const attributes = optionsResolver.getDataAttributes(element, 'ecCrudModal')
+  // Security: HTML must not be able to allow cross-origin requests (JavaScript only)
+  if (attributes.ajaxOptions instanceof Object) {
+    delete attributes.ajaxOptions.allowCrossOrigin
+  }
+
+  return attributes
 }
 
 export function defineEngine (newEngine) {

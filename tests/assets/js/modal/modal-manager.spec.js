@@ -121,6 +121,29 @@ describe('Test Modal-manager with spy engine', function () {
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
     expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
     expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+  });
+
+  [
+    '{"allowCrossOrigin": true}',
+    '{"__proto__": {"allowCrossOrigin": true}}'
+  ].forEach((ajaxOptions) => {
+    ['a', 'button'].forEach((tag) => {
+      it('Test auto openRemoteModal - allowCrossOrigin is ignored in data attributes - ' + tag + ' - ' + ajaxOptions, async function () {
+        $('body').append('<' + tag + ' class="html-test" data-ec-crud-toggle="remote-modal" id="elementToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="http://test.demo/goodRequest" data-ec-crud-modal-ajax-options=\'' + ajaxOptions + '\'>Go !</' + tag + '>')
+        let options = null
+        const listener = (event) => {
+          options = event.detail.options
+          event.preventDefault()
+        }
+        document.addEventListener('ec-crud-ajax-before-send', listener)
+
+        $('#elementToTest').get(0).click()
+        document.removeEventListener('ec-crud-ajax-before-send', listener)
+
+        expect(options.url).toBe('http://test.demo/goodRequest')
+        expect(options.allowCrossOrigin).toBe(false)
+      })
+    })
   })
 
   it('Test auto openRemoteModal - link with child', async function () {

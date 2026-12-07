@@ -107,6 +107,7 @@ export function sendRequest (options) {
       body: null,
       successfulResponseRequired: false,
       cache: false,
+      allowCrossOrigin: false,
       options: {}
     },
     options
@@ -182,7 +183,7 @@ export function sendRequest (options) {
 
   fetchOptions = optionsResolver.extend(fetchOptions, options.options)
 
-  const fetchPromise = fetch(options.urlResolved, fetchOptions)
+  const fetchPromise = executeFetch(options, fetchOptions)
   const ajaxPromise = new Promise((resolve, reject) => {
     fetchPromise.then(response => {
       if (response.ok) {
@@ -238,7 +239,7 @@ export function click (element, options) {
   // Options in data-* override options argument
   options = optionsResolver.resolve(
     options,
-    optionsResolver.getDataAttributes(element, 'ecCrudAjax')
+    getAjaxDataAttributes(element)
   )
 
   return sendRequest(options)
@@ -254,7 +255,7 @@ export function link (link, options) {
     },
     optionsResolver.resolve(
       options,
-      optionsResolver.getDataAttributes(link, 'ecCrudAjax')
+      getAjaxDataAttributes(link)
     )
   )
 
@@ -302,7 +303,7 @@ export function sendForm (form, options = {}) {
     },
     optionsResolver.resolve(
       options,
-      optionsResolver.getDataAttributes(form, 'ecCrudAjax')
+      getAjaxDataAttributes(form)
     )
   )
 
@@ -380,6 +381,32 @@ export function updateDom (element, updateMode, content) {
     }
   })
   element.dispatchEvent(eventAfter)
+}
+
+function getAjaxDataAttributes (element) {
+  const attributes = optionsResolver.getDataAttributes(element, 'ecCrudAjax')
+  // Security: HTML must not be able to allow cross-origin requests (JavaScript only)
+  delete attributes.allowCrossOrigin
+
+  return attributes
+}
+
+function executeFetch (options, fetchOptions) {
+  // An exception thrown in the executor rejects the promise
+  return new Promise((resolve, reject) => {
+    if (options.allowCrossOrigin !== true) {
+      // Security: the response can be injected into the DOM. Both checks are required:
+      // - URL check: "same-origin" mode accepts "data:" URLs
+      // - "same-origin" mode: blocks redirects to another origin
+      const origin = new URL(options.urlResolved, document.baseURI).origin
+      if (origin !== window.location.origin) {
+        throw new TypeError('Cross-origin request forbidden (see "allowCrossOrigin" option): ' + options.urlResolved)
+      }
+      fetchOptions.mode = 'same-origin'
+    }
+
+    resolve(fetch(options.urlResolved, fetchOptions))
+  })
 }
 
 function resolveUrl (options) {

@@ -1,5 +1,39 @@
 # Fonctions Ajax
 
+## Sécurité
+
+> **_SÉCURITÉ:_** Ne jamais autoriser les attributs `data-*` (au minimum `data-ec-crud-*`) dans du HTML provenant d'un
+> utilisateur (commentaire, éditeur WYSIWYG...), même assaini. Ces attributs permettent d'exécuter une requête avec la
+> session de l'utilisateur qui clique, puis d'injecter la réponse dans la page (faille XSS).
+
+Par défaut, les requêtes vers une autre origine (autre domaine, port ou protocole, URL `data:`), y compris après une
+redirection, sont refusées : les callbacks `onError` et `onComplete` sont exécutés et la promesse est rejetée.
+
+Cette protection ne remplace pas la règle ci-dessus : une réponse de la même origine peut aussi être dangereuse (exemple :
+fichier envoyé par un utilisateur).
+
+Pour autoriser une autre origine, utiliser l'option `allowCrossOrigin` en JavaScript, uniquement si cette origine est de
+confiance :
+
+```js
+ajax.sendRequest({
+    url: 'https://api.example.com/test',
+    allowCrossOrigin: true,
+});
+```
+
+L'option est ignorée dans les attributs `data-` (`data-ec-crud-ajax-*` et `data-ec-crud-modal-ajax-options`). Pour les
+éléments qui utilisent ces attributs, l'origine peut être autorisée avec l'événement `ec-crud-ajax` :
+
+```js
+document.addEventListener('ec-crud-ajax', (event) => {
+    const url = new URL(event.detail.options.url, window.location.origin);
+    if (url.origin === 'https://api.example.com') {
+        event.detail.options.allowCrossOrigin = true;
+    }
+});
+```
+
 ## Fonctions
 
 ### sendRequest
@@ -33,6 +67,7 @@ ajax.sendRequest({
 | body                       | Données envoyées dans le corps de la requête. Types de données acceptés: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Objet</li></ul>                                                                                                                                                                                                                                                                                                       | Non    |                   |
 | query                      | Paramètres à rajouter dans l'URL                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Non    | { }               |
 | cache                      | Utilise ou non le cache                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Non    | false             |
+| allowCrossOrigin           | Autorise les requêtes vers une autre origine (autre domaine, port ou protocole). Utilisable uniquement en JavaScript : ignorée dans les attributs `data-`. Voir [Sécurité](#sécurité) | Non | false |
 | options                    | Tableau d'options de la fonction [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch)                                                                                                                                                                                                                                                                                                                                                                                                    | Non    | { }               |
 
 **Différence entre `onValidate` et `onBeforeSend` :**
@@ -81,7 +116,7 @@ Fonction permettant de faire une requête AJAX lors d'un clic sur élément du D
 
 L'élément du DOM doit avoir l'attribut HTML `data-ec-crud-toggle="ajax-click"`.
 
-Toutes les options de la fonction `sendRequest` peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
+Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
 * Préfixer chaque option par `data-ec-crud-ajax-`
 * Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
 Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
@@ -96,7 +131,7 @@ Exemple :
 
 Fonction permettant de faire une requête AJAX lors d'un clic sur lien.
 
-Toutes les options de la fonction `sendRequest` peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
+Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
 * Préfixer chaque option par `data-ec-crud-ajax-`
 * Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
   Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
@@ -143,7 +178,7 @@ ajax.link($('#linkToTest'), {
 
 Fonction permettant de faire une requête AJAX depuis l'envoi d'un formulaire.
 
-Toutes les options de la fonction `sendRequest` peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
+Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
 * Préfixer chaque option par `data-ec-crud-ajax-`
 * Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
   Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
@@ -214,7 +249,7 @@ Les événements de `sendRequest` sont également dispatchés.
 Sauf erreur de programmation (voir *Limites* ci-dessous), chaque événement `ec-crud-ajax-form-before` dispatché par
 `sendForm` est suivi d'**exactement un** des événements suivants :
 * `ec-crud-ajax-form-complete` si la requête a été exécutée (appel à `fetch`), qu'elle aboutisse ou échoue (code HTTP
-  d'erreur, erreur réseau, erreur de lecture de la réponse, requête refusée par `fetch`)
+  d'erreur, erreur réseau, erreur de lecture de la réponse, requête refusée par `fetch` ou vers une autre origine)
 * `ec-crud-ajax-form-cancel` si la requête a été annulée (voir les causes ci-dessous)
 
 Une application peut ainsi préparer quelque chose sur `ec-crud-ajax-form-before` (exemple : poser un cookie CSRF de

@@ -1,5 +1,8 @@
 # Gestionnaire de fenêtre modale
 
+> **_SÉCURITÉ:_** Ne jamais autoriser les attributs `data-*` (au minimum `data-ec-crud-*`) dans du HTML provenant d'un
+> utilisateur. [En savoir plus](ajax.md#sécurité)
+
 ## Définition modale
 
 Avant d'utiliser une fenêtre modale, vous devez manuellement ajouter le code source HTML de celle-ci.

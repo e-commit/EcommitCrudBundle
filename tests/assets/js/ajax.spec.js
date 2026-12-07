@@ -626,7 +626,7 @@ describe('Test Ajax.sendRequest', function () {
 
   it('Send request with absolute URL', async function () {
     const promise = ajax.sendRequest({
-      url: 'http://test.demo/goodRequest',
+      url: window.location.origin + '/goodRequest',
       cache: true
     })
     expect(promise).toBeInstanceOf(Promise)
@@ -634,7 +634,79 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
+    expect(jasmine.Ajax.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest')
+  })
+
+  it('Send cross-origin request with allowCrossOrigin option', async function () {
+    const response = await ajax.sendRequest({
+      url: 'http://test.demo/goodRequest',
+      cache: true,
+      allowCrossOrigin: true
+    })
+
+    expect(response).toBeInstanceOf(Response)
     expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
+  })
+
+  it('Send cross-origin request allowed by ec-crud-ajax event', async function () {
+    const listener = (event) => {
+      event.detail.options.allowCrossOrigin = true
+    }
+    document.addEventListener('ec-crud-ajax', listener)
+
+    const response = await ajax.sendRequest({
+      url: 'http://test.demo/goodRequest',
+      cache: true
+    })
+    document.removeEventListener('ec-crud-ajax', listener)
+
+    expect(response).toBeInstanceOf(Response)
+    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
+  });
+
+  [
+    'http://test.demo/goodRequest',
+    '//test.demo/goodRequest',
+    '/\\test.demo/goodRequest',
+    'data:text/html,goodRequest'
+  ].forEach((url) => {
+    it('Cross-origin request is forbidden by default: ' + url, async function () {
+      $('body').append('<div id="ajax-result" class="html-test">BEFORE</div>')
+      const callbackSuccess = jasmine.createSpy('success')
+      const callbackError = jasmine.createSpy('error')
+      const callbackComplete = jasmine.createSpy('complete')
+
+      await expectAsync(ajax.sendRequest({
+        url,
+        update: '#ajax-result',
+        onSuccess: callbackSuccess,
+        onError: callbackError,
+        onComplete: callbackComplete
+      })).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
+
+      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      expect(callbackSuccess).not.toHaveBeenCalled()
+      expect(callbackError).toHaveBeenCalledTimes(1)
+      expect(callbackComplete).toHaveBeenCalledTimes(1)
+      expect($('#ajax-result').html()).toBe('BEFORE')
+    })
+  })
+
+  it('Cross-origin redirects are forbidden by default (same-origin mode)', async function () {
+    spyOn(window, 'fetch').and.callFake(() => Promise.resolve(new Response('OK')))
+
+    await ajax.sendRequest({
+      url: '/goodRequest',
+      options: { mode: 'cors' }
+    })
+    expect(window.fetch.calls.mostRecent().args[1].mode).toBe('same-origin')
+
+    await ajax.sendRequest({
+      url: '/goodRequest',
+      allowCrossOrigin: true,
+      options: { mode: 'cors' }
+    })
+    expect(window.fetch.calls.mostRecent().args[1].mode).toBe('cors')
   })
 
   it('Send request and update DOM with default mode', async function () {
@@ -1346,6 +1418,68 @@ describe('Test Ajax.click', function () {
 
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
     expect(window.console.error).toHaveBeenCalledWith(new TypeError('Value required: url'))
+  })
+})
+
+describe('Test allowCrossOrigin option with data attributes', function () {
+  const attributes = [
+    'data-ec-crud-ajax-allow-cross-origin="true"',
+    'data-ec-crud-ajax-__proto__=\'{"allowCrossOrigin": true}\''
+  ]
+
+  beforeEach(function () {
+    jasmine.Ajax.install()
+    addJasmineAjaxFormDataSupport()
+
+    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+      status: 200,
+      responseText: 'CONTENT'
+    })
+  })
+
+  afterEach(function () {
+    jasmine.Ajax.uninstall()
+    $('.html-test').remove()
+    $(document).off('ec-crud-ajax-form-complete')
+    $(document).off('ec-crud-ajax-form-cancel')
+  })
+
+  attributes.forEach((attribute) => {
+    it('Attribute is ignored by click: ' + attribute, async function () {
+      $('body').append('<button class="html-test" id="buttonToTest" data-ec-crud-ajax-url="http://test.demo/goodRequest" ' + attribute + '>Go !</button>')
+
+      await expectAsync(ajax.click('#buttonToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
+      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    })
+
+    it('Attribute is ignored by link: ' + attribute, async function () {
+      $('body').append('<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" ' + attribute + '>Go !</a>')
+
+      await expectAsync(ajax.link('#linkToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
+      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    })
+
+    it('Attribute is ignored by sendForm: ' + attribute, async function () {
+      $('body').append('<form action="http://test.demo/goodRequest" method="POST" class="html-test" id="formToTest" ' + attribute + '></form>')
+      const callbackFormComplete = jasmine.createSpy('form_complete')
+      const callbackFormCancel = jasmine.createSpy('form_cancel')
+      $(document).on('ec-crud-ajax-form-complete', () => callbackFormComplete())
+      $(document).on('ec-crud-ajax-form-cancel', () => callbackFormCancel())
+
+      await expectAsync(ajax.sendForm('#formToTest')).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
+      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      expect(callbackFormComplete).toHaveBeenCalledTimes(1)
+      expect(callbackFormCancel).not.toHaveBeenCalled()
+    })
+  })
+
+  it('JavaScript option is not ignored', async function () {
+    $('body').append('<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" data-ec-crud-ajax-allow-cross-origin="false">Go !</a>')
+
+    const response = await ajax.link('#linkToTest', { allowCrossOrigin: true })
+
+    expect(response).toBeInstanceOf(Response)
+    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('http://test.demo/goodRequest')
   })
 })
 
