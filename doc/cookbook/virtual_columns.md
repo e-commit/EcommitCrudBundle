@@ -25,7 +25,7 @@ class MyCrudController extends AbstractCrudController
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
         $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
             //...
-+           ->addVirtualColumn(['id' => my_virtual_column', 'alias' => c1.name'])
++           ->addVirtualColumn(['id' => 'my_virtual_column', 'alias' => 'c1.name'])
             ->setRoute('my_crud_ajax')
             //...
 

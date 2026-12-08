@@ -63,7 +63,7 @@ class MyCrudController extends AbstractCrudController
             ->setRoute('my_crud_ajax')
 +           ->setBuildPaginator(function (Crud $crud, int $page, int $resultsPerPage) {
 +               $queryBuilder = $crud->getQueryBuilder();
-+               $queryBuilder->andWhere('c1.active = 1');
++               $queryBuilder->andWhere('c1.active = true');
 +               $paginator = new DoctrineORMPaginator([
 +                   'query_builder' => $queryBuilder,
 +                   'page' => $page,

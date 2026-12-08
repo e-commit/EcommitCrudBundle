@@ -200,7 +200,7 @@ Exemple :
     * La valeur de l'attribut `data-ec-crud-ajax-method` (si présent)
     * Ou la valeur de `method`
 * Les données envoyées lors de la requête Ajax sont:
-    * La valeur de l'attribut `data-ec-crud-ajax-data` (si présent)
+    * La valeur de l'attribut `data-ec-crud-ajax-body` (si présent)
     * Ou les données du formulaire
 
 #### Mode manuel
@@ -229,8 +229,8 @@ ajax.sendForm($('#formToTest'), {
     * Ou la valeur de l'option `method` de la fonction `sendForm` (si présent)
     * Ou la valeur de `method`
 * Les données envoyées lors de la requête Ajax sont:
-    * La valeur de l'attribut `data-ec-crud-ajax-data` (si présent)
-    * Ou la valeur de l'option `data` de la fonction `sendForm` (si présent)
+    * La valeur de l'attribut `data-ec-crud-ajax-body` (si présent)
+    * Ou la valeur de l'option `body` de la fonction `sendForm` (si présent)
     * Ou les données du formulaire
 * Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `sendForm` (si présent)
 * La fonction retourne la promesse générée par `sendRequest`

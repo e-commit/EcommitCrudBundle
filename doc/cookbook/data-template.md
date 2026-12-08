@@ -14,6 +14,7 @@ Exemple :
 namespace App\Controller;
 
 use Ecommit\CrudBundle\Controller\AbstractCrudController;
+use Ecommit\CrudBundle\Crud\Crud;
 
 class MyCrudController extends AbstractCrudController
 {

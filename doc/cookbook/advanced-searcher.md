@@ -80,16 +80,25 @@ class CarSearcher extends AbstractSearcher
 //src/Form/Type/CarSearcherType
 namespace App\Form\Type;
 
+use App\Form\Searcher\CarSearcher;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CarSearcherType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->addField('name', TextType::class, [
+        $builder->add('name', TextType::class, [
             'required' => false,
+        ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => CarSearcher::class,
         ]);
     }
 }
