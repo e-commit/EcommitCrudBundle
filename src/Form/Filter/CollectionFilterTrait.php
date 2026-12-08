@@ -26,8 +26,8 @@ trait CollectionFilterTrait
         if ($options['multiple']) {
             $constraints = [
                 new Assert\Count(
-                    min: $options['min'],
-                    max: $options['max'],
+                    min: $options['min_elements'],
+                    max: $options['max_elements'],
                 ),
             ];
         }
@@ -51,18 +51,18 @@ trait CollectionFilterTrait
                 $value = [$value];
             }
             $value = ScalarValues::filterScalarValues($value);
-            if (\count($value) > $options['max'] || 0 === \count($value)) {
+            if (\count($value) > $options['max_elements'] || 0 === \count($value)) {
                 return;
             }
-            if ($options['min'] && \count($value) < $options['min']) {
+            if ($options['min_elements'] && \count($value) < $options['min_elements']) {
                 return;
             }
-            QueryBuilderFilter::addMultiFilter($queryBuilder, QueryBuilderFilter::SELECT_IN, $value, $options['alias_search'], $parameterName);
+            QueryBuilderFilter::addMultiFilter($queryBuilder, QueryBuilderFilter::SELECT_IN, $value, $options['search_alias'], $parameterName);
         } else {
             if (!\is_scalar($value)) {
                 return;
             }
-            $queryBuilder->andWhere(\sprintf('%s = :%s', $options['alias_search'], $parameterName))
+            $queryBuilder->andWhere(\sprintf('%s = :%s', $options['search_alias'], $parameterName))
                 ->setParameter($parameterName, $value);
         }
     }
@@ -71,8 +71,8 @@ trait CollectionFilterTrait
     {
         $resolver->setDefaults([
             'multiple' => false,
-            'min' => null,
-            'max' => 1000,
+            'min_elements' => null,
+            'max_elements' => 1000,
         ]);
     }
 }

@@ -141,7 +141,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
         $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
         $query->remove('sort');
-        $query->set('resetsettings', '1');
+        $query->set('reset-settings', '1');
         $crud = $this->createRealCrud();
 
         $this->assertSame('username', $crud->getSessionValues()->getSort());
@@ -205,7 +205,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
         // Delete settings
         $query->remove('sort');
-        $query->set('resetsettings', '1');
+        $query->set('reset-settings', '1');
         $this->createRealCrud();
         $this->assertSame(0, $this->countSettings());
 

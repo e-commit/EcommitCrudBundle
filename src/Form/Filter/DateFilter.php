@@ -55,7 +55,7 @@ class DateFilter extends AbstractFilter
             case self::GREATER_EQUAL:
                 $value = $value->format($startFormat);
                 $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['alias_search'], $options['comparator'], $parameterName)
+                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator'], $parameterName)
                 )
                     ->setParameter($parameterName, $value);
                 break;
@@ -66,7 +66,7 @@ class DateFilter extends AbstractFilter
                 }
                 $value = $value->format('Y-m-d H:i:s');
                 $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['alias_search'], $options['comparator'], $parameterName)
+                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator'], $parameterName)
                 )
                     ->setParameter($parameterName, $value);
                 break;
@@ -82,9 +82,9 @@ class DateFilter extends AbstractFilter
                 $queryBuilder->andWhere(
                     \sprintf(
                         '%s >= :%s AND %s <= :%s',
-                        $options['alias_search'],
+                        $options['search_alias'],
                         $parameterNameInf,
-                        $options['alias_search'],
+                        $options['search_alias'],
                         $parameterNameSup
                     )
                 )

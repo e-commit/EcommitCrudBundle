@@ -15,7 +15,7 @@ namespace Ecommit\CrudBundle\Crud;
 
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
-use Ecommit\CrudBundle\Form\Type\FormSearchType;
+use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
@@ -57,7 +57,7 @@ final class SearchFormBuilder
             $this->form = $formFactory->createBuilder($type, null, $formOptions);
         } else {
             $formName = \sprintf('crud_search_%s', $this->crud->getSessionName());
-            $this->form = $formFactory->createNamedBuilder($formName, FormSearchType::class, null, $formOptions);
+            $this->form = $formFactory->createNamedBuilder($formName, SearchFormType::class, null, $formOptions);
         }
     }
 
@@ -87,15 +87,15 @@ final class SearchFormBuilder
             'required' => false,
             'type_options' => [],
             'update_query_builder' => null,
-            'alias_search' => function (Options $options) {
+            'search_alias' => function (Options $options) {
                 $columns = $this->crud->getColumns();
                 if (\array_key_exists($options['column_id'], $columns)) {
-                    return $columns[$options['column_id']]->getAliasSearch();
+                    return $columns[$options['column_id']]->getSearchAlias();
                 }
 
                 $virtualColumns = $this->crud->getVirtualColumns();
                 if (\array_key_exists($options['column_id'], $virtualColumns)) {
-                    return $virtualColumns[$options['column_id']]->getAliasSearch();
+                    return $virtualColumns[$options['column_id']]->getSearchAlias();
                 }
 
                 return null;

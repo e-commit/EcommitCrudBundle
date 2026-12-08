@@ -128,14 +128,14 @@ final class CrudConfig implements \ArrayAccess
     /**
      * Set the default personalized sort.
      *
-     * @param array $criterias Criterias :
-     *                         If key is defined: Key = Sort  Value = Sort direction
-     *                         If key is not defined: Value = Sort
+     * @param array $criteria Criteria:
+     *                        If key is defined: Key = Sort  Value = Sort direction
+     *                        If key is not defined: Value = Sort
      */
-    public function setDefaultPersonalizedSort(array $criterias): self
+    public function setDefaultPersonalizedSort(array $criteria): self
     {
         $this->options['default_sort'] = 'defaultPersonalizedSort';
-        $this->options['default_personalized_sort'] = $criterias;
+        $this->options['default_personalized_sort'] = $criteria;
 
         return $this;
     }
@@ -188,16 +188,16 @@ final class CrudConfig implements \ArrayAccess
         return $this;
     }
 
-    public function setDivIdSearch(string $value): self
+    public function setSearchDivId(string $value): self
     {
-        $this->options['div_id_search'] = $value;
+        $this->options['search_div_id'] = $value;
 
         return $this;
     }
 
-    public function setDivIdList(string $value): self
+    public function setListDivId(string $value): self
     {
-        $this->options['div_id_list'] = $value;
+        $this->options['list_div_id'] = $value;
 
         return $this;
     }

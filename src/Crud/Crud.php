@@ -57,8 +57,8 @@ final class Crud
      *     display_results_only_if_search: bool,
      *     build_paginator: bool|\Closure|array,
      *     persistent_settings: bool,
-     *     div_id_search: string,
-     *     div_id_list: string,
+     *     search_div_id: string,
+     *     list_div_id: string,
      *     twig_functions_configuration: array,
      * }
      */
@@ -96,8 +96,8 @@ final class Crud
             'display_results_only_if_search' => false,
             'build_paginator' => true,
             'persistent_settings' => false,
-            'div_id_search' => 'crud_search',
-            'div_id_list' => 'crud_list',
+            'search_div_id' => 'crud_search',
+            'list_div_id' => 'crud_list',
             'twig_functions_configuration' => [],
         ]);
 
@@ -174,8 +174,8 @@ final class Crud
         $resolver->setAllowedTypes('persistent_settings', 'bool');
         $resolver->setNormalizer('persistent_settings', fn (Options $options, bool $value): bool => $value && null !== $this->getUserKey());
 
-        $resolver->setAllowedTypes('div_id_search', 'string');
-        $resolver->setAllowedTypes('div_id_list', 'string');
+        $resolver->setAllowedTypes('search_div_id', 'string');
+        $resolver->setAllowedTypes('list_div_id', 'string');
 
         $resolver->setAllowedTypes('twig_functions_configuration', 'array');
 
@@ -199,7 +199,7 @@ final class Crud
 
         // Display or not results
         if ($this->searchForm && $this->getDisplayResultsOnlyIfSearch()) {
-            $this->displayResults = $this->sessionValues->isSearchFormIsSubmittedAndValid();
+            $this->displayResults = $this->sessionValues->isSearchFormSubmittedAndValid();
         }
 
         $this->createDisplaySettingsForm();
@@ -419,14 +419,14 @@ final class Crud
         throw new \Exception('The object "FormView" exists only after the call of the method "Crud::createView".');
     }
 
-    public function getDivIdSearch(): string
+    public function getSearchDivId(): string
     {
-        return $this->options['div_id_search'];
+        return $this->options['search_div_id'];
     }
 
-    public function getDivIdList(): string
+    public function getListDivId(): string
     {
-        return $this->options['div_id_list'];
+        return $this->options['list_div_id'];
     }
 
     public function processSearchForm(): self
@@ -448,7 +448,7 @@ final class Crud
             $searchForm->handleRequest($request);
             if ($searchForm->isSubmitted() && $searchForm->isValid() && false !== $this->options['build_paginator']) {
                 $this->displayResults = true;
-                $this->sessionValues = $this->sessionValues->setSearchFormIsSubmittedAndValid(true);
+                $this->sessionValues = $this->sessionValues->setSearchFormSubmittedAndValid(true);
                 $this->changeSearchFormData($searchForm->getData());
                 $this->changePage(1);
                 $this->save();
@@ -483,7 +483,7 @@ final class Crud
                 $this->getQueryBuilder()->addOrderBy($sort, $sortDirection);
             }
         } else {
-            $columnSortAlias = $this->getColumn($columnSortId)->getAliasSort();
+            $columnSortAlias = $this->getColumn($columnSortId)->getSortAlias();
             if (\is_array($columnSortAlias)) {
                 // Sort alias in many columns
                 foreach ($columnSortAlias as $oneColumnSortAlias) {
@@ -553,7 +553,7 @@ final class Crud
             $newValue = clone $searchFormBuilder->getDefaultData();
             $this->changeSearchFormData($newValue);
             $searchFormBuilder->setData(clone $newValue);
-            $this->sessionValues = $this->sessionValues->setSearchFormIsSubmittedAndValid(false);
+            $this->sessionValues = $this->sessionValues->setSearchFormSubmittedAndValid(false);
         }
         $this->changePage(1);
         $this->save();
@@ -626,7 +626,7 @@ final class Crud
         return [];
     }
 
-    protected function testIfDatabaseMustMeUpdated(mixed $oldValue, mixed $newValue): void
+    protected function testIfDatabaseMustBeUpdated(mixed $oldValue, mixed $newValue): void
     {
         if ($oldValue != $newValue) {
             $this->updateDatabase = true;
@@ -645,13 +645,13 @@ final class Crud
         if (null !== $defaultData && null !== $searchFormData) {
             $defaultData = $this->sessionValues->setSearchFormData($defaultData)->getSearchFormData(); // Only serialized properties
             if ([] !== array_diff_key((array) $defaultData, (array) $searchFormData)) {
-                $this->sessionValues = $this->sessionValues->setSearchFormData(null)->setSearchFormIsSubmittedAndValid(false)->setPage(1);
+                $this->sessionValues = $this->sessionValues->setSearchFormData(null)->setSearchFormSubmittedAndValid(false)->setPage(1);
             }
         }
 
         // Forces change => checks
         $this->changeMaxPerPage($this->sessionValues->getMaxPerPage());
-        $this->changeColumnsDisplayed($this->sessionValues->getDisplayedColumns());
+        $this->changeDisplayedColumns($this->sessionValues->getDisplayedColumns());
         $this->changeSort($this->sessionValues->getSort());
         $this->changeSortDirection($this->sessionValues->getSortDirection());
         $this->changeSearchFormData($this->sessionValues->getSearchFormData());
@@ -669,13 +669,13 @@ final class Crud
         } else {
             $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage());
         }
-        $this->testIfDatabaseMustMeUpdated($oldValue, $value);
+        $this->testIfDatabaseMustBeUpdated($oldValue, $value);
     }
 
     /**
      * User Action: Changes displayed columns.
      */
-    protected function changeColumnsDisplayed(array $value): void
+    protected function changeDisplayedColumns(array $value): void
     {
         $oldValue = $this->sessionValues->getDisplayedColumns();
         $newDisplayedColumns = [];
@@ -689,7 +689,7 @@ final class Crud
             $newDisplayedColumns = $this->getDefaultDisplayedColumns();
         }
         $this->sessionValues = $this->sessionValues->setDisplayedColumns($newDisplayedColumns);
-        $this->testIfDatabaseMustMeUpdated($oldValue, $newDisplayedColumns);
+        $this->testIfDatabaseMustBeUpdated($oldValue, $newDisplayedColumns);
     }
 
     /**
@@ -702,10 +702,10 @@ final class Crud
         if ((\is_string($value) && \array_key_exists($value, $columns) && $columns[$value]->isSortable())
             || (\is_string($value) && 'defaultPersonalizedSort' === $value && $this->getDefaultPersonalizedSort())) {
             $this->sessionValues = $this->sessionValues->setSort($value);
-            $this->testIfDatabaseMustMeUpdated($oldValue, $value);
+            $this->testIfDatabaseMustBeUpdated($oldValue, $value);
         } else {
             $this->sessionValues = $this->sessionValues->setSort($this->getDefaultSort());
-            $this->testIfDatabaseMustMeUpdated($oldValue, $this->getDefaultSort());
+            $this->testIfDatabaseMustBeUpdated($oldValue, $this->getDefaultSort());
         }
     }
 
@@ -717,10 +717,10 @@ final class Crud
         $oldValue = $this->sessionValues->getSortDirection();
         if (\is_string($value) && (self::ASC === $value || self::DESC === $value)) {
             $this->sessionValues = $this->sessionValues->setSortDirection($value);
-            $this->testIfDatabaseMustMeUpdated($oldValue, $value);
+            $this->testIfDatabaseMustBeUpdated($oldValue, $value);
         } else {
             $this->sessionValues = $this->sessionValues->setSortDirection($this->getDefaultSortDirection());
-            $this->testIfDatabaseMustMeUpdated($oldValue, $this->getDefaultSortDirection());
+            $this->testIfDatabaseMustBeUpdated($oldValue, $this->getDefaultSortDirection());
         }
     }
 
@@ -759,7 +759,7 @@ final class Crud
     protected function processRequest(): void
     {
         $request = $this->container->get('request_stack')->getCurrentRequest();
-        if ($request->query->has('resetsettings')) {
+        if ($request->query->has('reset-settings')) {
             // Reset display settings
             $this->resetDisplaySettings();
 
@@ -776,7 +776,7 @@ final class Crud
         $displaySettingsForm->handleRequest($request);
         if ($displaySettingsForm->isSubmitted() && $displaySettingsForm->isValid()) {
             $displaySettingsData = $displaySettingsForm->getData();
-            $this->changeColumnsDisplayed($displaySettingsData['displayedColumns']);
+            $this->changeDisplayedColumns($displaySettingsData['displayedColumns']);
             $this->changeMaxPerPage($displaySettingsData['resultsPerPage']);
         }
         if ($request->query->has('sort')) {
@@ -818,7 +818,7 @@ final class Crud
             'results_per_page_choices' => $resultsPerPageChoices,
             'columns_choices' => $columnsChoices,
             'action' => $this->getUrl(['display-settings' => 1]),
-            'reset_settings_url' => $this->getUrl(['resetsettings' => 1]),
+            'reset_settings_url' => $this->getUrl(['reset-settings' => 1]),
         ]);
     }
 

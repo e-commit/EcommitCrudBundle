@@ -80,13 +80,13 @@ class CrudTest extends AbstractCrudTestCase
                 'label' => 'first_name',
                 'sortable' => false,
                 'displayed_by_default' => false,
-                'alias_search' => 'alias_search2',
-                'alias_sort' => 'alias_sort2',
+                'search_alias' => 'search_alias2',
+                'sort_alias' => 'sort_alias2',
             ]));
 
         $crud = $this->createCrud($crudConfig);
         $column1 = new CrudColumn(['id' => 'username', 'alias' => 'u.username', 'label' => 'username']);
-        $column2 = new CrudColumn(['id' => 'firstName', 'alias' => 'u.firstName', 'label' => 'first_name', 'sortable' => false, 'displayed_by_default' => false, 'alias_search' => 'alias_search2', 'alias_sort' => 'alias_sort2']);
+        $column2 = new CrudColumn(['id' => 'firstName', 'alias' => 'u.firstName', 'label' => 'first_name', 'sortable' => false, 'displayed_by_default' => false, 'search_alias' => 'search_alias2', 'sort_alias' => 'sort_alias2']);
         $this->assertEquals($column1, $crud->getColumn('username'));
         $this->assertEquals($column2, $crud->getColumn('firstName'));
         $columns = [
@@ -96,10 +96,10 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertEquals($columns, $crud->getColumns());
     }
 
-    public function testAddColumnWithAliasSort(): void
+    public function testAddColumnWithSortAlias(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn('my_column', 'u.alias', 'My Column', ['alias_sort' => 'u.lastName'])
+            ->addColumn('my_column', 'u.alias', 'My Column', ['sort_alias' => 'u.lastName'])
             ->setDefaultSort('my_column', Crud::ASC);
         $crud = $this->createCrud($crudConfig)->build();
 
@@ -588,41 +588,41 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertInstanceOf(Crud::class, $crud->build());
     }
 
-    public function testDivIdList(): void
+    public function testListDivId(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->setDivIdList('val');
+            ->setListDivId('val');
         $crud = $this->createCrud($crudConfig);
 
-        $this->assertSame('val', $crud->getDivIdList());
+        $this->assertSame('val', $crud->getListDivId());
     }
 
-    public function testSetBadDivIdList(): void
+    public function testSetBadListDivId(): void
     {
         $crudConfig = $this->createValidCrudConfig();
-        $crudConfig['div_id_list'] = 1;
+        $crudConfig['list_div_id'] = 1;
 
         $this->expectException(InvalidOptionsException::class);
-        $this->expectExceptionMessage('The option "div_id_list" with value 1 is expected to be of type "string"');
+        $this->expectExceptionMessage('The option "list_div_id" with value 1 is expected to be of type "string"');
         $this->createCrud($crudConfig);
     }
 
-    public function testDivIdSearch(): void
+    public function testSearchDivId(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->setDivIdSearch('val');
+            ->setSearchDivId('val');
         $crud = $this->createCrud($crudConfig);
 
-        $this->assertSame('val', $crud->getDivIdSearch());
+        $this->assertSame('val', $crud->getSearchDivId());
     }
 
-    public function testSetBadDivIdSearch(): void
+    public function testSetBadSearchDivId(): void
     {
         $crudConfig = $this->createValidCrudConfig();
-        $crudConfig['div_id_search'] = 1;
+        $crudConfig['search_div_id'] = 1;
 
         $this->expectException(InvalidOptionsException::class);
-        $this->expectExceptionMessage('The option "div_id_search" with value 1 is expected to be of type "string"');
+        $this->expectExceptionMessage('The option "search_div_id" with value 1 is expected to be of type "string"');
         $this->createCrud($crudConfig);
     }
 
@@ -935,30 +935,30 @@ class CrudTest extends AbstractCrudTestCase
         ];
     }
 
-    public function testChangeColumnsDisplayed(): void
+    public function testChangeDisplayedColumns(): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
 
-        $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeColumnsDisplayed');
+        $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeDisplayedColumns');
         $reflectionMethod->setAccessible(true);
         $reflectionMethod->invoke($crud, ['username']);
         $this->assertSame(['username'], $crud->getSessionValues()->getDisplayedColumns());
     }
 
     /**
-     * @dataProvider getTestChangeColumnsDisplayedWithBadValueProvider
+     * @dataProvider getTestChangeDisplayedColumnsWithBadValueProvider
      */
-    public function testChangeColumnsDisplayedWithBadValue(array $value): void
+    public function testChangeDisplayedColumnsWithBadValue(array $value): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
 
-        $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeColumnsDisplayed');
+        $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeDisplayedColumns');
         $reflectionMethod->setAccessible(true);
         $reflectionMethod->invoke($crud, $value);
         $this->assertSame(['firstName'], $crud->getSessionValues()->getDisplayedColumns());
     }
 
-    public static function getTestChangeColumnsDisplayedWithBadValueProvider(): array
+    public static function getTestChangeDisplayedColumnsWithBadValueProvider(): array
     {
         return [
             [['bad_column']],

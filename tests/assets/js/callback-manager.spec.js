@@ -38,48 +38,48 @@ describe('Test callback manager', function () {
     expect(window.console.error).toHaveBeenCalledWith('Invalid callback my_callback')
   })
 
-  it('Test callbackIsRegistred with invalid name', function () {
+  it('Test isCallbackRegistered with invalid name', function () {
     spyOn(window.console, 'error')
-    callbackManager.callbackIsRegistred(function () {})
+    callbackManager.isCallbackRegistered(function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
-  it('Test callbackIsRegistred with null name', function () {
+  it('Test isCallbackRegistered with null name', function () {
     spyOn(window.console, 'error')
-    callbackManager.callbackIsRegistred(null)
+    callbackManager.isCallbackRegistered(null)
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
-  it('Test callbackIsRegistred with found callback', function () {
+  it('Test isCallbackRegistered with found callback', function () {
     callbackManager.registerCallback('my_callback', function () {})
-    expect(callbackManager.callbackIsRegistred('my_callback')).toBeTrue()
+    expect(callbackManager.isCallbackRegistered('my_callback')).toBeTrue()
   })
 
-  it('Test callbackIsRegistred with not found callback', function () {
-    expect(callbackManager.callbackIsRegistred('my_callback')).toBeFalse()
+  it('Test isCallbackRegistered with not found callback', function () {
+    expect(callbackManager.isCallbackRegistered('my_callback')).toBeFalse()
   })
 
-  it('Test getRegistredCallback with invalid name', function () {
+  it('Test getRegisteredCallback with invalid name', function () {
     spyOn(window.console, 'error')
-    callbackManager.getRegistredCallback(function () {})
+    callbackManager.getRegisteredCallback(function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
-  it('Test getRegistredCallback with null name', function () {
+  it('Test getRegisteredCallback with null name', function () {
     spyOn(window.console, 'error')
-    callbackManager.getRegistredCallback(null)
+    callbackManager.getRegisteredCallback(null)
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
-  it('Test getRegistredCallback with found callback', function () {
+  it('Test getRegisteredCallback with found callback', function () {
     callbackManager.registerCallback('my_callback', function () {})
-    const callback = callbackManager.getRegistredCallback('my_callback')
+    const callback = callbackManager.getRegisteredCallback('my_callback')
     expect(callback).toBeInstanceOf(Function)
   })
 
-  it('Test getRegistredCallback with not found callback', function () {
+  it('Test getRegisteredCallback with not found callback', function () {
     spyOn(window.console, 'error')
-    const callback = callbackManager.getRegistredCallback('my_callback')
+    const callback = callbackManager.getRegisteredCallback('my_callback')
     expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback')
     expect(callback).toBeNull()
   })
@@ -87,24 +87,24 @@ describe('Test callback manager', function () {
   ;['constructor', 'sort', 'length', 'toString', '__proto__'].forEach((name) => {
     it('Test native property name: ' + name, function () {
       spyOn(window.console, 'error')
-      expect(callbackManager.callbackIsRegistred(name)).toBeFalse()
-      expect(callbackManager.getRegistredCallback(name)).toBeNull()
+      expect(callbackManager.isCallbackRegistered(name)).toBeFalse()
+      expect(callbackManager.getRegisteredCallback(name)).toBeNull()
       expect(window.console.error).toHaveBeenCalledWith('Callback not found: ' + name)
 
       const callback = function () {}
       callbackManager.registerCallback(name, callback)
-      expect(callbackManager.getRegistredCallback(name)).toBe(callback)
+      expect(callbackManager.getRegisteredCallback(name)).toBe(callback)
     })
   })
 
   it('Test clear', function () {
     callbackManager.registerCallback('my_callback', function () {})
-    expect(callbackManager.getRegistredCallback('my_callback')).toBeInstanceOf(Function)
+    expect(callbackManager.getRegisteredCallback('my_callback')).toBeInstanceOf(Function)
 
     callbackManager.clear()
 
     spyOn(window.console, 'error')
-    const callback = callbackManager.getRegistredCallback('my_callback')
+    const callback = callbackManager.getRegisteredCallback('my_callback')
     expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback')
     expect(callback).toBeNull()
   })

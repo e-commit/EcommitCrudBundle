@@ -44,26 +44,26 @@ class BooleanFilter extends AbstractFilter
         $parameterFalseName = 'value_boolean_false_'.str_replace(' ', '', $property);
 
         if (static::VALUE_TRUE === $value) {
-            $conditions = [\sprintf('%s = :%s', $options['alias_search'], $parameterTrueName)];
+            $conditions = [\sprintf('%s = :%s', $options['search_alias'], $parameterTrueName)];
             $queryBuilder->setParameter($parameterTrueName, $options['value_true']);
             if ($options['not_null_is_true'] && null === $options['value_false']) {
-                $conditions[] = \sprintf('%s IS NOT NULL', $options['alias_search']);
+                $conditions[] = \sprintf('%s IS NOT NULL', $options['search_alias']);
             } elseif ($options['not_null_is_true']) {
-                $conditions[] = \sprintf('%s IS NOT NULL AND %s != :%s', $options['alias_search'], $options['alias_search'], $parameterFalseName);
+                $conditions[] = \sprintf('%s IS NOT NULL AND %s != :%s', $options['search_alias'], $options['search_alias'], $parameterFalseName);
                 $queryBuilder->setParameter($parameterFalseName, $options['value_false']);
             }
             $queryBuilder->andWhere($this->createOr($queryBuilder, $conditions));
         } elseif (static::VALUE_FALSE === $value) {
             if (null === $options['value_false']) {
-                $queryBuilder->andWhere(\sprintf('%s IS NULL', $options['alias_search']));
+                $queryBuilder->andWhere(\sprintf('%s IS NULL', $options['search_alias']));
 
                 return;
             }
 
-            $conditions = [\sprintf('%s = :%s', $options['alias_search'], $parameterFalseName)];
+            $conditions = [\sprintf('%s = :%s', $options['search_alias'], $parameterFalseName)];
             $queryBuilder->setParameter($parameterFalseName, $options['value_false']);
             if ($options['null_is_false']) {
-                $conditions[] = \sprintf('%s IS NULL', $options['alias_search']);
+                $conditions[] = \sprintf('%s IS NULL', $options['search_alias']);
             }
             $queryBuilder->andWhere($this->createOr($queryBuilder, $conditions));
         }

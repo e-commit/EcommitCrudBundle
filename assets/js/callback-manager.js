@@ -27,7 +27,7 @@ export function registerCallback (name, callback) {
   global[ENGINE_KEY][name] = callback
 }
 
-export function callbackIsRegistred (name) {
+export function isCallbackRegistered (name) {
   if (typeof name !== 'string' && !(name instanceof String)) {
     console.error('Bad name')
   }
@@ -35,8 +35,8 @@ export function callbackIsRegistred (name) {
   return (undefined !== global[ENGINE_KEY][name])
 }
 
-export function getRegistredCallback (name) {
-  if (!callbackIsRegistred(name)) {
+export function getRegisteredCallback (name) {
+  if (!isCallbackRegistered(name)) {
     console.error('Callback not found: ' + name)
 
     return null

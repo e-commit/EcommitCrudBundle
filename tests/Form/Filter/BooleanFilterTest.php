@@ -60,7 +60,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
             'value_false' => 0,
             'not_null_is_true' => false,
             'null_is_false' => true,
-            'alias_search' => 't.active',
+            'search_alias' => 't.active',
         ], $options));
 
         $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn());

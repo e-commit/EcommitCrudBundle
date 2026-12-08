@@ -19,7 +19,7 @@ use Ecommit\CrudBundle\Crud\CrudResponseGenerator;
 use Ecommit\CrudBundle\Crud\UserSettingsManager;
 use Ecommit\CrudBundle\Form\Type\DisplaySettingsType;
 use Ecommit\CrudBundle\Form\Type\EntityAjaxType;
-use Ecommit\CrudBundle\Form\Type\FormSearchType;
+use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Twig\CrudExtension;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -46,9 +46,9 @@ return static function (ContainerConfigurator $container): void {
         ->args([service('ecommit_crud.locator')])
         ->alias(CrudFactory::class, 'ecommit_crud.factory')
 
-        ->set('ecommit_crud.response_generatror', CrudResponseGenerator::class)
+        ->set('ecommit_crud.response_generator', CrudResponseGenerator::class)
         ->tag('container.service_subscriber')
-        ->alias(CrudResponseGenerator::class, 'ecommit_crud.response_generatror')
+        ->alias(CrudResponseGenerator::class, 'ecommit_crud.response_generator')
 
         ->set('ecommit_crud.twig.crud_extension', CrudExtension::class)
         ->args([
@@ -72,7 +72,7 @@ return static function (ContainerConfigurator $container): void {
         ])
         ->tag('form.type')
 
-        ->set(FormSearchType::class)
+        ->set(SearchFormType::class)
         ->autoconfigure()
 
         ->set(DisplaySettingsType::class)

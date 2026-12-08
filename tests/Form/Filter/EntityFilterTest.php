@@ -187,7 +187,7 @@ class EntityFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => true,
-            'max' => 2,
+            'max_elements' => 2,
         ]);
 
         $form = $this->createAndGetForm($crud);

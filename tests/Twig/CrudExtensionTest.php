@@ -334,7 +334,7 @@ class CrudExtensionTest extends KernelTestCase
 
         $expected = '<nav><ul class="ec-crud-pagination"><li class="current"><a href="/user?p=1">1</a></li><li><a href="/user?p=2">2</a></li><li class="next"><a href="/user?p=2">›</a></li><li class="last"><a href="/user?p=20">»</a></li></ul></nav>';
         $result = $this->crudExtension->paginatorLinks($this->environment, $paginator, 'user_crud', [], [
-            'attribute_page' => 'p',
+            'page_parameter' => 'p',
             'max_pages_before' => 1,
             'max_pages_after' => 1,
         ]);
@@ -432,9 +432,9 @@ class CrudExtensionTest extends KernelTestCase
 
         $crud = $this->getMockBuilder(Crud::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getDivIdList', 'getPaginator', 'getRouteName', 'getRouteParameters'])
+            ->onlyMethods(['getListDivId', 'getPaginator', 'getRouteName', 'getRouteParameters'])
             ->getMock();
-        $crud->expects($this->once())->method('getDivIdList')->willReturn('myId');
+        $crud->expects($this->once())->method('getListDivId')->willReturn('myId');
         $crud->expects($this->exactly(2))->method('getPaginator')->willReturn($paginator);
         $crud->expects($this->once())->method('getRouteName')->willReturn('user_crud');
         $crud->expects($this->once())->method('getRouteParameters')->willReturn([]);
@@ -742,10 +742,10 @@ class CrudExtensionTest extends KernelTestCase
 
         $crud = $this->getMockBuilder(Crud::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getSessionName', 'getDivIdList', 'getRouteName', 'getRouteParameters', 'getSessionValues', 'getColumn'])
+            ->onlyMethods(['getSessionName', 'getListDivId', 'getRouteName', 'getRouteParameters', 'getSessionValues', 'getColumn'])
             ->getMock();
         $crud->expects($this->any())->method('getSessionName')->willReturn('sessionName');
-        $crud->expects($this->any())->method('getDivIdList')->willReturn('myId');
+        $crud->expects($this->any())->method('getListDivId')->willReturn('myId');
         $crud->expects($this->any())->method('getRouteName')->willReturn('user_crud');
         $crud->expects($this->any())->method('getRouteParameters')->willReturn([]);
         $crud->expects($this->any())->method('getSessionValues')->willReturn($crudSession);

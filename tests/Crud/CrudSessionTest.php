@@ -209,14 +209,14 @@ class CrudSessionTest extends TestCase
         $this->assertSame(2, $newCrudSession->getPage());
     }
 
-    public function testSearchFormIsSubmittedAndValid(): void
+    public function testSearchFormSubmittedAndValid(): void
     {
         $crudSession = $this->createCrudSession();
-        $newCrudSession = $crudSession->setSearchFormIsSubmittedAndValid(true);
+        $newCrudSession = $crudSession->setSearchFormSubmittedAndValid(true);
 
         $this->assertNotSame($crudSession, $newCrudSession);
-        $this->assertFalse($crudSession->isSearchFormIsSubmittedAndValid());
-        $this->assertTrue($newCrudSession->isSearchFormIsSubmittedAndValid());
+        $this->assertFalse($crudSession->isSearchFormSubmittedAndValid());
+        $this->assertTrue($newCrudSession->isSearchFormSubmittedAndValid());
     }
 
     protected function getPropertyWithoutGetter(CrudSession $crudSession, string $property): mixed
@@ -277,7 +277,7 @@ class CrudSessionTest extends TestCase
     protected function assertUnreadableSearcher(CrudSession $crudSession): void
     {
         $this->assertNull($crudSession->getSearchFormData());
-        $this->assertFalse($crudSession->isSearchFormIsSubmittedAndValid());
+        $this->assertFalse($crudSession->isSearchFormSubmittedAndValid());
         $this->assertSame(1, $crudSession->getPage());
 
         // Other values are kept
@@ -292,7 +292,7 @@ class CrudSessionTest extends TestCase
     {
         return (new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $withSearcher ? $this->createSearcher() : null, 'user1'))
             ->setPage(5)
-            ->setSearchFormIsSubmittedAndValid(true);
+            ->setSearchFormSubmittedAndValid(true);
     }
 
     /**

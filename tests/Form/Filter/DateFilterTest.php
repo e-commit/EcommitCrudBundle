@@ -97,7 +97,7 @@ class DateFilterTest extends AbstractFilterTestCase
             (new DateFilter())->updateQueryBuilder($queryBuilder, 'propertyName', new \DateTime('2021-04-01 10:00:00'), [
                 'comparator' => $comparator,
                 'with_time' => false,
-                'alias_search' => 't.'.$column,
+                'search_alias' => 't.'.$column,
             ]);
 
             $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn(), $column);

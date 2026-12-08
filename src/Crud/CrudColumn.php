@@ -28,8 +28,8 @@ final class CrudColumn
      *     label: string,
      *     sortable: bool,
      *     displayed_by_default: bool,
-     *     alias_sort: string|array,
-     *     alias_search: string
+     *     sort_alias: string|array,
+     *     search_alias: string
      * }
      */
     protected array $options;
@@ -43,8 +43,8 @@ final class CrudColumn
      *                       * label: Column label (used in the header table) (Default: id option)
      *                       * sortable: If the column is sortable (Défault: true)
      *                       * displayed_by_default: If the column is displayed, by default (Default: true)
-     *                       * alias_sort: Column(s) SQL alias (string or array of strings), used during sorting (Defaut: alias option)
-     *                       * alias_search: Column SQL alias, used during searchs (Defaut: alias option)
+     *                       * sort_alias: Column(s) SQL alias (string or array of strings), used during sorting (Defaut: alias option)
+     *                       * search_alias: Column SQL alias, used during searchs (Defaut: alias option)
      */
     public function __construct(array $options)
     {
@@ -57,8 +57,8 @@ final class CrudColumn
             'label' => static fn (Options $options): string|TranslatableInterface => $options['id'],
             'sortable' => true,
             'displayed_by_default' => true,
-            'alias_sort' => static fn (Options $options): string => $options['alias'],
-            'alias_search' => static fn (Options $options): string => $options['alias'],
+            'sort_alias' => static fn (Options $options): string => $options['alias'],
+            'search_alias' => static fn (Options $options): string => $options['alias'],
         ]);
         $resolver->setAllowedTypes('id', 'string');
         $resolver->setAllowedValues('id', Validation::createCallable(
@@ -68,8 +68,8 @@ final class CrudColumn
         $resolver->setAllowedTypes('label', ['string', TranslatableInterface::class]);
         $resolver->setAllowedTypes('sortable', 'bool');
         $resolver->setAllowedTypes('displayed_by_default', 'bool');
-        $resolver->setAllowedTypes('alias_sort', ['string', 'array']);
-        $resolver->setAllowedTypes('alias_search', 'string');
+        $resolver->setAllowedTypes('sort_alias', ['string', 'array']);
+        $resolver->setAllowedTypes('search_alias', 'string');
 
         $this->options = $resolver->resolve($options);
     }
@@ -99,13 +99,13 @@ final class CrudColumn
         return $this->options['displayed_by_default'];
     }
 
-    public function getAliasSearch(): string
+    public function getSearchAlias(): string
     {
-        return $this->options['alias_search'];
+        return $this->options['search_alias'];
     }
 
-    public function getAliasSort(): string|array
+    public function getSortAlias(): string|array
     {
-        return $this->options['alias_sort'];
+        return $this->options['sort_alias'];
     }
 }

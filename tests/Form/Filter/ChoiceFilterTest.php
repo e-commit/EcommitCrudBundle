@@ -58,7 +58,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
-            'min' => 3,
+            'min_elements' => 3,
         ]);
 
         $this->checkQueryBuilder($crud, null, []);
@@ -70,7 +70,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
-            'max' => 1,
+            'max_elements' => 1,
         ]);
 
         $this->checkQueryBuilder($crud, null, []);
@@ -153,7 +153,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
-            'min' => 3,
+            'min_elements' => 3,
         ]);
 
         $form = $this->createAndGetForm($crud);
@@ -173,7 +173,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
-            'max' => 1,
+            'max_elements' => 1,
         ]);
 
         $form = $this->createAndGetForm($crud);
@@ -193,7 +193,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
-            'min' => 3,
+            'min_elements' => 3,
             'autovalidate' => false,
         ]);
 

@@ -69,7 +69,7 @@
     {% if page -%}
         {% set li_attr_child = li_attr_child|default([]) -%}
         {% set a_attr_child = a_attr_child|default([]) -%}
-        <li{% with { attr: li_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}><a href="{{ path(route_name, route_parameters|merge({(attribute_page): page})) }}"{% with { attr: a_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}>
+        <li{% with { attr: li_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}><a href="{{ path(route_name, route_parameters|merge({(page_parameter): page})) }}"{% with { attr: a_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}>
             {{- page_label -}}
         </a></li>
     {%- endif %}
@@ -143,7 +143,7 @@
 
 {% block display_settings -%}
     {% if crud.displayResults -%}
-        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-crud-list-id': crud.divIdList} -%}
+        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-crud-list-id': crud.listDivId} -%}
         {% if modal -%}
             {{- block('display_settings_button_modal', template_name) -}}
             {{- block('display_settings_container_modal', template_name) -}}

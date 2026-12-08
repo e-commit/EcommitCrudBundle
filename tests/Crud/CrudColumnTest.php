@@ -66,16 +66,16 @@ class CrudColumnTest extends TestCase
         $this->assertTrue($crudColumn->isDisplayedByDefault());
     }
 
-    public function testDefaultAliasSortOption(): void
+    public function testDefaultSortAliasOption(): void
     {
         $crudColumn = new CrudColumn($this->createValidConfig());
-        $this->assertSame('alias1', $crudColumn->getAliasSort());
+        $this->assertSame('alias1', $crudColumn->getSortAlias());
     }
 
-    public function testDefaultAliasSearchOption(): void
+    public function testDefaultSearchAliasOption(): void
     {
         $crudColumn = new CrudColumn($this->createValidConfig());
-        $this->assertSame('alias1', $crudColumn->getAliasSearch());
+        $this->assertSame('alias1', $crudColumn->getSearchAlias());
     }
 
     public function testGetId(): void
@@ -124,20 +124,20 @@ class CrudColumnTest extends TestCase
         $this->assertSame($value, $crudColumn->isDisplayedByDefault());
     }
 
-    public function testGetAliasSort(): void
+    public function testGetSortAlias(): void
     {
         $options = $this->createValidConfig();
-        $options['alias_sort'] = 'val';
+        $options['sort_alias'] = 'val';
         $crudColumn = new CrudColumn($options);
-        $this->assertSame('val', $crudColumn->getAliasSort());
+        $this->assertSame('val', $crudColumn->getSortAlias());
     }
 
-    public function testGetAliasSearch(): void
+    public function testGetSearchAlias(): void
     {
         $options = $this->createValidConfig();
-        $options['alias_search'] = 'val';
+        $options['search_alias'] = 'val';
         $crudColumn = new CrudColumn($options);
-        $this->assertSame('val', $crudColumn->getAliasSearch());
+        $this->assertSame('val', $crudColumn->getSearchAlias());
     }
 
     public static function getBooleanProvier(): array

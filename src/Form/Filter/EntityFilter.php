@@ -64,7 +64,7 @@ class EntityFilter extends AbstractFilter
         if ($options['multiple']) {
             $field->addModelTransformer(
                 new ReversedTransformer(
-                    new EntitiesToIdsTransformer($typeOptions['query_builder'], $identifier, $typeOptions['choice_label'], false, $options['max'])
+                    new EntitiesToIdsTransformer($typeOptions['query_builder'], $identifier, $typeOptions['choice_label'], false, $options['max_elements'])
                 )
             );
         } else {

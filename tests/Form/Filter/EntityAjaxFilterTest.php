@@ -119,7 +119,7 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
-            'max' => 2,
+            'max_elements' => 2,
         ]);
 
         $form = $this->createAndGetForm($crud);

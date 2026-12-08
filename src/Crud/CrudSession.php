@@ -210,7 +210,7 @@ final class CrudSession
         return $this->userIdentifier;
     }
 
-    public function isSearchFormIsSubmittedAndValid(): bool
+    public function isSearchFormSubmittedAndValid(): bool
     {
         return $this->searchFormIsSubmittedAndValid;
     }
@@ -218,7 +218,7 @@ final class CrudSession
     /**
      * @internal
      */
-    public function setSearchFormIsSubmittedAndValid(bool $searchFormIsSubmittedAndValid): self
+    public function setSearchFormSubmittedAndValid(bool $searchFormIsSubmittedAndValid): self
     {
         $instance = clone $this; // Avoid modification by reference (by the user or an invalid form)
         $instance->searchFormIsSubmittedAndValid = $searchFormIsSubmittedAndValid;

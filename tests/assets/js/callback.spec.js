@@ -33,10 +33,10 @@ describe('Test callback', function () {
     callbackManager.clear()
   })
 
-  it('Test callback with string - Callback not registred', function () {
+  it('Test callback with string - Callback not registered', function () {
     spyOn(window.console, 'error')
-    runCallback('my_callback_never_registred', 3)
-    expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback_never_registred')
+    runCallback('my_callback_never_registered', 3)
+    expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback_never_registered')
   })
 
   it('Test callback with sub array', function () {

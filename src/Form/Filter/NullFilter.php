@@ -56,7 +56,7 @@ class NullFilter extends AbstractFilter
         }
 
         if (null !== $condition) {
-            $queryBuilder->andWhere(\sprintf('%s %s', $options['alias_search'], $condition));
+            $queryBuilder->andWhere(\sprintf('%s %s', $options['search_alias'], $condition));
         }
     }
 

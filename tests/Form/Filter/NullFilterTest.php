@@ -110,7 +110,7 @@ class NullFilterTest extends AbstractFilterTestCase
         $filterClass = static::TEST_FILTER;
         (new $filterClass())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [
             'yes_no' => $yesNo,
-            'alias_search' => 't.date',
+            'search_alias' => 't.date',
         ]);
 
         $this->assertSame($expectedNames, $queryBuilder->executeQuery()->fetchFirstColumn());

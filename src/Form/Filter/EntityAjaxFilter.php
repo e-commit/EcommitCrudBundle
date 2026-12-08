@@ -41,7 +41,7 @@ class EntityAjaxFilter extends AbstractFilter
             'class' => $options['class'],
             'route_name' => $options['route_name'],
             'route_parameters' => $options['route_parameters'],
-            'max_elements' => $options['max'],
+            'max_elements' => $options['max_elements'],
         ]));
 
         $builder->addField($property, EntityAjaxType::class, $typeOptions);

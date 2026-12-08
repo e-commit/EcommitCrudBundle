@@ -19,7 +19,7 @@ use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
-use Ecommit\CrudBundle\Form\Type\FormSearchType;
+use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -42,7 +42,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     public static function getTestCreateFormBuilderProvider(): array
     {
         return [
-            [null, 'crud_search_session_name', FormSearchType::class],
+            [null, 'crud_search_session_name', SearchFormType::class],
             [FormType::class, 'form', FormType::class],
         ];
     }
@@ -133,11 +133,11 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $this->assertSame(['my_group1'], $filters['property']['options']['validation_groups']);
     }
 
-    public function testAddFilterAliasSearch(): void
+    public function testAddFilterSearchAlias(): void
     {
         $crudConfig = $this->createValidCrudConfig()
             ->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-            ->addColumn(['id' => 'column2', 'alias' => 'alias2', 'alias_search' => 'custom_alias2'])
+            ->addColumn(['id' => 'column2', 'alias' => 'alias2', 'search_alias' => 'custom_alias2'])
             ->addVirtualColumn('virtual1', 'virtualalias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(crud: $crud)
@@ -145,9 +145,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             ->addFilter('column2', 'my_filter')
             ->addFilter('virtual1', 'my_filter');
         $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
-        $this->assertSame('alias1', $filters['column1']['options']['alias_search']);
-        $this->assertSame('custom_alias2', $filters['column2']['options']['alias_search']);
-        $this->assertSame('virtualalias1', $filters['virtual1']['options']['alias_search']);
+        $this->assertSame('alias1', $filters['column1']['options']['search_alias']);
+        $this->assertSame('custom_alias2', $filters['column2']['options']['search_alias']);
+        $this->assertSame('virtualalias1', $filters['virtual1']['options']['search_alias']);
     }
 
     public function testAddFilterLabel(): void

@@ -105,7 +105,7 @@ class MyCrudController extends AbstractCrudController
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
         $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
             ->addColumn(['id' => 'name', 'alias' => 'c1.name', 'label' => 'Name'])
-            ->addColumn(['id' => 'category', 'alias' =>  'c2.name', 'label' =>  'Category', 'alias_search' => 'c2.id'])
+            ->addColumn(['id' => 'category', 'alias' =>  'c2.name', 'label' =>  'Category', 'search_alias' => 'c2.id'])
             ->addColumn(['id' => 'purchase_date', 'alias' =>  'c1.purchaseDate', 'label' =>  'Purchase date'])
             ->addColumn(['id' => 'active', 'alias' =>  'c1.active', 'label' =>  'Active'])
             ->setQueryBuilder($queryBuilder)
@@ -145,10 +145,10 @@ Explications de getCrudOptions():
     * **label** : Label donné à la colonne (le label sera traduit si traduction est active sur le projet)
     * **sortable**: Booléen qui définit si on active (ou non) le tri sur cette colonne **Défaut: True**
     * **displayed_by_default**: Booléen qui définit si on affiche (ou non) cette colonne par défaut **Défaut: True**
-    * **alias_search**: Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
-    * **alias_sort**: Alias Doctrine (chaine de caractères ou tableau de chaines de caractères) utilisé(s) lors du tri sur cette colonne. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
+    * **search_alias**: Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
+    * **sort_alias**: Alias Doctrine (chaine de caractères ou tableau de chaines de caractères) utilisé(s) lors du tri sur cette colonne. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
 
-> **_SÉCURITÉ:_** Les options `alias`, `alias_search` et `alias_sort` sont injectées telles quelles (sans échappement)
+> **_SÉCURITÉ:_** Les options `alias`, `search_alias` et `sort_alias` sont injectées telles quelles (sans échappement)
 > dans la requête DQL/SQL générée. Elles doivent donc être des valeurs écrites en dur dans le code et ne jamais être
 > construites à partir de données provenant de l'utilisateur (requête HTTP, base de données, etc.), sous peine
 > d'injection SQL.
@@ -290,7 +290,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('name', Filter\TextFilter::class, [
-            'must_begin' => true,
+            'starts_with' => true,
         ]);
 
         $builder->addFilter('nameEmpty', Filter\NullFilter::class, [

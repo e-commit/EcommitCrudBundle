@@ -69,7 +69,7 @@ function processCallback (subject, args) {
     return
   }
 
-  subject = callbackManager.getRegistredCallback(subject)
+  subject = callbackManager.getRegisteredCallback(subject)
   if (subject) {
     subject(...args)
   }

@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\TextFilter;
-use Ecommit\CrudBundle\Form\Type\FormSearchType;
+use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
@@ -27,12 +27,12 @@ class TextFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
      */
-    public function testViewAndQueryBuilder($modelData, bool $mustBegin, bool $mustEnd, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder($modelData, bool $startsWith, bool $endsWith, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
         $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
-            'must_begin' => $mustBegin,
-            'must_end' => $mustEnd,
+            'starts_with' => $startsWith,
+            'ends_with' => $endsWith,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
@@ -100,7 +100,7 @@ class TextFilterTest extends AbstractFilterTestCase
         return [
             [str_repeat('é', 255), [], true],
             [str_repeat('é', 256), [], false],
-            [str_repeat('é', 256), ['must_begin' => true, 'must_end' => true], false],
+            [str_repeat('é', 256), ['starts_with' => true, 'ends_with' => true], false],
             ['éé', ['max_length' => 2], true],
             ['ééé', ['max_length' => 2], false],
             [str_repeat('é', 256), ['max_length' => 300], true],
@@ -111,14 +111,14 @@ class TextFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestLikeResultsProvider
      */
-    public function testLikeResults(string $value, bool $mustBegin, bool $mustEnd, array $expectedNames): void
+    public function testLikeResults(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
         $this->insertLikeEntities();
 
         $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
         $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
-            'must_begin' => $mustBegin,
-            'must_end' => $mustEnd,
+            'starts_with' => $startsWith,
+            'ends_with' => $endsWith,
         ]);
         $crud->build();
 
@@ -130,7 +130,7 @@ class TextFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestLikeResultsProvider
      */
-    public function testLikeResultsWithDbalQueryBuilder(string $value, bool $mustBegin, bool $mustEnd, array $expectedNames): void
+    public function testLikeResultsWithDbalQueryBuilder(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
         $this->insertLikeEntities();
 
@@ -138,9 +138,9 @@ class TextFilterTest extends AbstractFilterTestCase
             ->select('e.name')
             ->from('entity_many_to_one', 'e');
         (new TextFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [
-            'must_begin' => $mustBegin,
-            'must_end' => $mustEnd,
-            'alias_search' => 'e.name',
+            'starts_with' => $startsWith,
+            'ends_with' => $endsWith,
+            'search_alias' => 'e.name',
         ]);
 
         $names = $queryBuilder->executeQuery()->fetchFirstColumn();
@@ -291,7 +291,7 @@ class TextFilterTest extends AbstractFilterTestCase
 
     public function testFilterConstraintsAreCheckedWithValidationGroupsInFormType(): void
     {
-        $formType = new class extends FormSearchType {
+        $formType = new class extends SearchFormType {
             public function configureOptions(OptionsResolver $resolver): void
             {
                 parent::configureOptions($resolver);

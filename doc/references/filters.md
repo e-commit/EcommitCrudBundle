@@ -14,11 +14,11 @@
 | validation_groups | Groupe de validation | Non | [Valeur de validation_groups du formulaire](searcher.md) |
 | required | Si `true`, filtre obligatoire | Non | Non |
 | type_options | Options du champs du formulaire Symfony généré. Les contraintes (`constraints`) s'ajoutent à celles du filtre | Non | [ ] |
-| alias_search | Alias Doctrine à utiliser pour la recherche | Non | Valeur définie dans la déclaration de la colonne du CRUD associée |
+| search_alias | Alias Doctrine à utiliser pour la recherche | Non | Valeur définie dans la déclaration de la colonne du CRUD associée |
 | label | Label | Non | Valeur définie dans la déclaration de la colonne du CRUD associée |
 | update_query_builder | Si non nul, surchage la méthode `updateQueryBuilder` du filtre | Non | Null |
 
-> **_SÉCURITÉ:_** L'option `alias_search` est injectée telle quelle (sans échappement) dans la requête DQL/SQL
+> **_SÉCURITÉ:_** L'option `search_alias` est injectée telle quelle (sans échappement) dans la requête DQL/SQL
 > générée par les filtres. Elle doit donc être une valeur écrite en dur dans le code et ne jamais être construite
 > à partir de données provenant de l'utilisateur, sous peine d'injection SQL.
 
@@ -58,8 +58,8 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
-| min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
+| min_elements | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
+| max_elements | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | choices | Valeurs à proposer | Non | [ ] |
 | type | "Type" de formulaire Symfony à utiliser | Non | Symfony\Component\Form\Extension\Core\Type\ChoiceType |
 
@@ -93,8 +93,8 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
-| min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
+| min_elements | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
+| max_elements | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | class | Classe de l'entité Doctrine | Oui | |
 
 
@@ -112,8 +112,8 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
-| min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
+| min_elements | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
+| max_elements | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | class | Classe de l'entité Doctrine | Oui | |
 | route_name | Route à utiliser pour la recherche Ajax | Oui | |
 | route_parameters | Paramètres à utiliser pour la recherche Ajax | Non | [ ] |
@@ -218,8 +218,8 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
-| must_begin | Si `true`, utilise le filtre par "qui commence par" | Non | false |
-| must_end | Si `true`, utilise le filtre par "qui se termine par" | Non | false |
+| starts_with | Si `true`, utilise le filtre par "qui commence par" | Non | false |
+| ends_with | Si `true`, utilise le filtre par "qui se termine par" | Non | false |
 | min_length | Si définie, longueur minimale de la longueur du terme recherché | Non | null |
 | max_length | Si définie, longueur maximale de la longueur du terme recherché. Si l'option `autovalidate` est désactivée, un terme plus long est ignoré (aucun filtre appliqué) | Non | 255 |
 | type | "Type" de formulaire Symfony à utiliser | Non | Symfony\Component\Form\Extension\Core\Type\TextType |

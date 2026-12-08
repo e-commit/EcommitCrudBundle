@@ -145,7 +145,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      * @param array  $routeParameters Route parameters
      * @param array  $options         Options:
      *                                * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
-     *                                * attribute_page: Attribute inside url. Default: page
+     *                                * page_parameter: Name of the page parameter in the URL. Default: page
      *                                * type: Type of links paginator: elastic (all links) or sliding. Default: sliding
      *                                * max_pages_before: Max links before current page (only if sliding type is used). Default: 3
      *                                * max_pages_after: Max links after current page (only if sliding type is used). Default: 3
@@ -162,7 +162,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
             'ajax_options' => null,
-            'attribute_page' => 'page',
+            'page_parameter' => 'page',
             'type' => 'sliding',
             'max_pages_before' => 3,
             'max_pages_after' => 3,
@@ -270,7 +270,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             throw new \Exception('The paginator is not defined');
         }
         if (!isset($options['ajax_options']['update'])) {
-            $options['ajax_options']['update'] = '#'.$crud->getDivIdList();
+            $options['ajax_options']['update'] = '#'.$crud->getListDivId();
         }
 
         $options = $this->buildOptions('crud_paginator_links', $options, $crud);
@@ -336,7 +336,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $resolver->setAllowedTypes('ajax_options', ['null', 'array']);
         $resolver->addNormalizer('ajax_options', static function (Options $options, mixed $value) use ($crud): array {
             if (!isset($value['update'])) {
-                $value['update'] = '#'.$crud->getDivIdList();
+                $value['update'] = '#'.$crud->getListDivId();
             }
 
             return $value;
@@ -509,8 +509,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             $attr = array_merge(
                 [
                     'data-ec-crud-toggle' => 'search-form',
-                    'data-crud-search-id' => $crud->getDivIdSearch(),
-                    'data-crud-list-id' => $crud->getDivIdList(),
+                    'data-crud-search-id' => $crud->getSearchDivId(),
+                    'data-crud-list-id' => $crud->getListDivId(),
                 ],
                 $searchForm->vars['attr'],
                 $value,
@@ -593,8 +593,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $resolver->addNormalizer('button_attr', fn (Options $options, mixed $value): array => array_merge(
             [
                 'data-ec-crud-toggle' => 'search-reset',
-                'data-crud-search-id' => $crud->getDivIdSearch(),
-                'data-crud-list-id' => $crud->getDivIdList(),
+                'data-crud-search-id' => $crud->getSearchDivId(),
+                'data-crud-list-id' => $crud->getListDivId(),
                 'data-ec-crud-ajax-url' => $crud->getSearchUrl(['reset' => 1]),
             ],
             $value,

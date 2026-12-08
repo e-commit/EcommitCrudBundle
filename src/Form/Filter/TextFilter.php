@@ -47,14 +47,14 @@ class TextFilter extends AbstractFilter
 
         $parameterName = 'value_text_'.str_replace(' ', '', $property);
 
-        if ($options['must_begin'] && $options['must_end']) {
-            $queryBuilder->andWhere(\sprintf('%s = :%s', $options['alias_search'], $parameterName))
+        if ($options['starts_with'] && $options['ends_with']) {
+            $queryBuilder->andWhere(\sprintf('%s = :%s', $options['search_alias'], $parameterName))
                 ->setParameter($parameterName, $value);
         } else {
-            $after = (true === $options['must_begin']) ? '' : '%';
-            $before = (true === $options['must_end']) ? '' : '%';
+            $after = (true === $options['starts_with']) ? '' : '%';
+            $before = (true === $options['ends_with']) ? '' : '%';
             $like = $after.$this->escapeLike($queryBuilder, $value).$before;
-            $queryBuilder->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $options['alias_search'], $parameterName, self::LIKE_ESCAPE_CHAR))
+            $queryBuilder->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $options['search_alias'], $parameterName, self::LIKE_ESCAPE_CHAR))
                 ->setParameter($parameterName, $like);
         }
     }
@@ -76,8 +76,8 @@ class TextFilter extends AbstractFilter
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'must_begin' => false,
-            'must_end' => false,
+            'starts_with' => false,
+            'ends_with' => false,
             'min_length' => null,
             'max_length' => 255,
             'type' => TextType::class,

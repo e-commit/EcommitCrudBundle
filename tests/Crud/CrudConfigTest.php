@@ -152,16 +152,16 @@ class CrudConfigTest extends TestCase
         $this->assertSame(['persistent_settings' => true], $config->getOptions());
     }
 
-    public function testSetDivIdSearch(): void
+    public function testSetSearchDivId(): void
     {
-        $config = (new CrudConfig())->setDivIdSearch('id');
-        $this->assertSame(['div_id_search' => 'id'], $config->getOptions());
+        $config = (new CrudConfig())->setSearchDivId('id');
+        $this->assertSame(['search_div_id' => 'id'], $config->getOptions());
     }
 
-    public function testSetDivIdList(): void
+    public function testSetListDivId(): void
     {
-        $config = (new CrudConfig())->setDivIdList('id');
-        $this->assertSame(['div_id_list' => 'id'], $config->getOptions());
+        $config = (new CrudConfig())->setListDivId('id');
+        $this->assertSame(['list_div_id' => 'id'], $config->getOptions());
     }
 
     public function testSetTwigFunctionsConfiguration(): void
