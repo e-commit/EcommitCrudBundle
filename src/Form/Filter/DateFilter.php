@@ -47,13 +47,13 @@ class DateFilter extends AbstractFilter
         }
         $parameterName = 'value_date_'.str_replace(' ', '', $property);
 
+        // Start of the day: without time, because SQLite compares strings ("2020-01-10" < "2020-01-10 00:00:00")
+        $startFormat = ($options['with_time']) ? 'Y-m-d H:i:s' : 'Y-m-d';
+
         switch ($options['comparator']) {
             case self::SMALLER_THAN:
             case self::GREATER_EQUAL:
-                if (!$options['with_time']) {
-                    $value = $value->setTime(0, 0, 0);
-                }
-                $value = $value->format('Y-m-d H:i:s');
+                $value = $value->format($startFormat);
                 $queryBuilder->andWhere(
                     \sprintf('%s %s :%s', $options['alias_search'], $options['comparator'], $parameterName)
                 )
@@ -71,13 +71,11 @@ class DateFilter extends AbstractFilter
                     ->setParameter($parameterName, $value);
                 break;
             default:
-                $valueDateInf = $value;
+                $valueDateInf = $value->format($startFormat);
                 $valueDateSup = $value;
                 if (!$options['with_time']) {
-                    $valueDateInf = $valueDateInf->setTime(0, 0, 0);
                     $valueDateSup = $valueDateSup->setTime(23, 59, 59);
                 }
-                $valueDateInf = $valueDateInf->format('Y-m-d H:i:s');
                 $valueDateSup = $valueDateSup->format('Y-m-d H:i:s');
                 $parameterNameInf = 'value_date_inf_'.str_replace(' ', '', $property);
                 $parameterNameSup = 'value_date_sup_'.str_replace(' ', '', $property);

@@ -64,10 +64,10 @@ class DateFilterTest extends AbstractFilterTestCase
         foreach ([new \DateTimeImmutable('2021-04-01 13:10:20'), new \DateTime('2021-04-01 13:10:20')] as $inputDate) {
             $data = array_merge($data, [
                 [$inputDate, false, DateFilter::GREATER_THAN, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, false, DateFilter::GREATER_EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 00:00:00']],
-                [$inputDate, false, DateFilter::SMALLER_THAN, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 00:00:00']],
+                [$inputDate, false, DateFilter::GREATER_EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, false, DateFilter::SMALLER_THAN, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
                 [$inputDate, false, DateFilter::SMALLER_EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, false, DateFilter::EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 00:00:00', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, false, DateFilter::EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
 
                 [$inputDate, true, DateFilter::GREATER_THAN, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
                 [$inputDate, true, DateFilter::GREATER_EQUAL, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
@@ -78,6 +78,41 @@ class DateFilterTest extends AbstractFilterTestCase
         }
 
         return $data;
+    }
+
+    /**
+     * @dataProvider getTestResultsProvider
+     */
+    public function testResults(string $comparator, array $expectedIds): void
+    {
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('CREATE TEMPORARY TABLE test_date (id INTEGER, date DATE, datetime DATETIME)');
+        $connection->executeStatement("INSERT INTO test_date VALUES (1, '2021-03-31', '2021-03-31 23:59:59'), (2, '2021-04-01', '2021-04-01 00:00:00'), (3, '2021-04-01', '2021-04-01 23:59:59'), (4, '2021-04-02', '2021-04-02 00:00:00')");
+
+        foreach (['date', 'datetime'] as $column) {
+            $queryBuilder = $connection->createQueryBuilder()
+                ->select('t.id')
+                ->from('test_date', 't')
+                ->orderBy('t.id');
+            (new DateFilter())->updateQueryBuilder($queryBuilder, 'propertyName', new \DateTime('2021-04-01 10:00:00'), [
+                'comparator' => $comparator,
+                'with_time' => false,
+                'alias_search' => 't.'.$column,
+            ]);
+
+            $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn(), $column);
+        }
+    }
+
+    public static function getTestResultsProvider(): array
+    {
+        return [
+            [DateFilter::EQUAL, [2, 3]],
+            [DateFilter::GREATER_EQUAL, [2, 3, 4]],
+            [DateFilter::GREATER_THAN, [4]],
+            [DateFilter::SMALLER_EQUAL, [1, 2, 3]],
+            [DateFilter::SMALLER_THAN, [1]],
+        ];
     }
 
     /**
