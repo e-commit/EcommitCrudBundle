@@ -250,6 +250,7 @@ use App\Entity\Category;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\Filter as Filter;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class CarSearcher extends AbstractSearcher
 {
@@ -281,6 +282,10 @@ class CarSearcher extends AbstractSearcher
 
         $builder->addFilter('id', Filter\IntegerFilter::class, [
             'comparator' => Filter\IntegerFilter::EQUAL,
+            'type_options' => [
+                //Limites d'une colonne "integer" (une valeur hors limites provoque une erreur SQL avec PostgreSQL)
+                'constraints' => [new Assert\Range(min: -2147483648, max: 2147483647)],
+            ],
         ]);
 
         $builder->addFilter('name', Filter\TextFilter::class, [

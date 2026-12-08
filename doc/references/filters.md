@@ -148,6 +148,10 @@ $builder->addFilter('client', Filter\EntityAjaxFilter::class, [
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
+> **_REMARQUE:_** Avec PostgreSQL, une valeur hors des limites de la colonne (exemple : `3000000000` pour une colonne `integer`)
+> provoque une erreur SQL, à chaque affichage de la liste jusqu'à la réinitialisation de la recherche. Ajouter une contrainte
+> `Range` dans `type_options` ([exemple](../crud.md)).
+
 
 ## NotNullFilter
 
@@ -180,6 +184,9 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | comparator | Signe de comparaison (>, >= <, <=, =) à utiliser pour filtrer la valeur. Utiliser une constante de `Ecommit\CrudBundle\Form\Filter\NumberFilter` | Oui | |
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
+
+> **_REMARQUE:_** Pour une colonne de type entier, utiliser [IntegerFilter](#integerfilter). Avec PostgreSQL, une valeur décimale
+> provoquerait une erreur SQL.
 
 
 
