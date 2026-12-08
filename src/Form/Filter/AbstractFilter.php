@@ -69,7 +69,8 @@ abstract class AbstractFilter implements FilterInterface
             // Not possible if the groups are defined by a function
             $group = $typeOptions['validation_groups'] ?? null;
             while ($group instanceof GroupSequence || (\is_array($group) && !\is_callable($group))) {
-                $group = array_values($group instanceof GroupSequence ? $group->groups : $group)[0] ?? null;
+                $groups = $group instanceof GroupSequence ? $group->groups : (array) $group;
+                $group = reset($groups);
             }
             if (\is_string($group) && '' !== $group) {
                 foreach ($filterConstraints as $constraint) {
