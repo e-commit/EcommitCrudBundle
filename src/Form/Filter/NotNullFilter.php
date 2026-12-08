@@ -17,10 +17,6 @@ class NotNullFilter extends NullFilter
 {
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
     {
-        if (!$value) {
-            return;
-        }
-
-        $queryBuilder->andWhere(\sprintf('%s IS NOT NULL', $options['alias_search']));
+        $this->addCondition($queryBuilder, $value, $options, 'IS NOT NULL', 'IS NULL');
     }
 }

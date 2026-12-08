@@ -161,20 +161,32 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 ## NotNullFilter
 
-**Description** : Filtre toute valeur non nulle
+**Description** : Case à cocher (ou liste Oui / Non) pour filtrer toute valeur non nulle
 
 **Classe** : `Ecommit\CrudBundle\Form\Filter\NotNullFilter`
 
-**Options** : [Options générales](#options-générales-pour-tous-les-filtres)
+**Options** :
+
+| Option | Description | Requis  | Valeur par défaut |
+| ------ | ----------- | --------| ----------------- |
+| yes_no | Si `true`, la case à cocher est remplacée par une liste Oui (valeurs non nulles) / Non (valeurs nulles) | Non | false |
+
+Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 
 ## NullFilter
 
-**Description** : Filtre toute valeur nulle
+**Description** : Case à cocher (ou liste Oui / Non) pour filtrer toute valeur nulle
 
 **Classe** : `Ecommit\CrudBundle\Form\Filter\NullFilter`
 
-**Options** : [Options générales](#options-générales-pour-tous-les-filtres)
+**Options** :
+
+| Option | Description | Requis  | Valeur par défaut |
+| ------ | ----------- | --------| ----------------- |
+| yes_no | Si `true`, la case à cocher est remplacée par une liste Oui (valeurs nulles) / Non (valeurs non nulles) | Non | false |
+
+Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 
 ## NumberFilter

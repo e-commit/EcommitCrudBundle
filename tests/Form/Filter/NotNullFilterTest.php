@@ -32,4 +32,20 @@ class NotNullFilterTest extends NullFilterTest
             [true, true, 'e.name IS NOT NULL', []],
         ];
     }
+
+    public static function getTestResultsProvider(): array
+    {
+        return [
+            // Checkbox
+            [false, null, ['not null', 'null']],
+            [false, false, ['not null', 'null']],
+            [false, true, ['not null']],
+
+            // Yes / No
+            [true, null, ['not null', 'null']],
+            [true, 'T', ['not null']],
+            [true, 'F', ['null']],
+            [true, true, ['not null', 'null']], // Value of the checkbox (old session)
+        ];
+    }
 }
