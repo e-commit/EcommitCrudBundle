@@ -19,6 +19,9 @@
 > **_SÉCURITÉ:_** Si `autovalidate` est désactivée, les valeurs envoyées par l'utilisateur sont enregistrées en session sans
 > limite de taille. Ajouter vos propres contraintes de validation (exemple : `Length`) dans la classe Searcher.
 
+> **_REMARQUE:_** Si les groupes de validation sont définis par une fonction ou par une `GroupSequence`, leur ajouter le groupe
+> `Default`. Sinon, les contraintes des filtres (exemple : `max_length`) peuvent ne pas être vérifiées.
+
 
 ## BooleanFilter
 

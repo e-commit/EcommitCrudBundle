@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Form\Filter;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\GroupSequence;
 
 abstract class AbstractFilter implements FilterInterface
 {
@@ -64,13 +65,15 @@ abstract class AbstractFilter implements FilterInterface
         );
 
         if ([] !== $filterConstraints) {
-            // The constraints of the filter must be checked whatever the validation groups
-            $groups = $typeOptions['validation_groups'] ?? null;
-            if ((\is_string($groups) || \is_array($groups)) && !\in_array($groups, ['', []], true) && !\is_callable($groups)) {
+            // The constraints of the filter must be checked whatever the validation groups (one group is enough).
+            // Not possible if the groups are defined by a function
+            $group = $typeOptions['validation_groups'] ?? null;
+            while ($group instanceof GroupSequence || (\is_array($group) && !\is_callable($group))) {
+                $group = array_values($group instanceof GroupSequence ? $group->groups : $group)[0] ?? null;
+            }
+            if (\is_string($group) && '' !== $group) {
                 foreach ($filterConstraints as $constraint) {
-                    if ([Constraint::DEFAULT_GROUP] === $constraint->groups) {
-                        $constraint->groups = (array) $groups;
-                    }
+                    $constraint->addImplicitGroupName($group);
                 }
             }
 

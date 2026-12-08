@@ -72,11 +72,18 @@ final class SearchFormBuilder
         /** @var FilterInterface $filterService */
         $filterService = $this->container->get('ecommit_crud.filters')->get($filter);
 
+        // Groups defined in "form_options" or in the form type: used only if they are a name or a list (a function expects the
+        // search form, not the field)
+        $formGroups = $this->form->getOption('validation_groups');
+        if (!\is_string($formGroups) && (!\is_array($formGroups) || \is_callable($formGroups))) {
+            $formGroups = null;
+        }
+
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
             'column_id' => $property,
             'autovalidate' => $this->options['autovalidate'],
-            'validation_groups' => $this->options['validation_groups'],
+            'validation_groups' => $this->options['validation_groups'] ?? $formGroups,
             'required' => false,
             'type_options' => [],
             'update_query_builder' => null,

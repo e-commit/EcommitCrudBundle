@@ -14,9 +14,12 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\TextFilter;
+use Ecommit\CrudBundle\Form\Type\FormSearchType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
+use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class TextFilterTest extends AbstractFilterTestCase
@@ -272,9 +275,10 @@ class TextFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestFilterConstraintsAreCheckedProvider
      */
-    public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid): void
+    public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid, array $formOptions = []): void
     {
-        $crud = $this->createCrud($this->createCrudConfig('e.name'));
+        $crudConfig = $this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), null, ['form_options' => $formOptions]);
+        $crud = $this->createCrud($crudConfig);
         $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, $options);
 
         $form = $this->createAndGetForm($crud);
@@ -283,6 +287,26 @@ class TextFilterTest extends AbstractFilterTestCase
         ]);
 
         $this->assertSame($expectedValid, $form->get('propertyName')->isValid());
+    }
+
+    public function testFilterConstraintsAreCheckedWithValidationGroupsInFormType(): void
+    {
+        $formType = new class extends FormSearchType {
+            public function configureOptions(OptionsResolver $resolver): void
+            {
+                parent::configureOptions($resolver);
+                $resolver->setDefault('validation_groups', ['my_group']);
+            }
+        };
+        $crud = $this->createCrud($this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), $formType::class));
+        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+
+        $form = $this->createAndGetForm($crud);
+        $form->submit([
+            'propertyName' => str_repeat('a', 256),
+        ]);
+
+        $this->assertFalse($form->get('propertyName')->isValid());
     }
 
     public static function getTestFilterConstraintsAreCheckedProvider(): array
@@ -298,7 +322,14 @@ class TextFilterTest extends AbstractFilterTestCase
             [['validation_groups' => 'my_group'], $longValue, false],
             [['validation_groups' => ['my_group', 'Default']], $longValue, false],
             [['type_options' => ['validation_groups' => ['my_group']]], $longValue, false],
+            [['validation_groups' => new Assert\GroupSequence(['my_group', 'other'])], $longValue, false],
+            [['validation_groups' => 'date'], $longValue, false], // Name of a PHP function
+            [[], $longValue, false, ['validation_groups' => ['my_group']]],
+            [[], 'aaa', true, ['validation_groups' => ['my_group']]],
             [['validation_groups' => false], $longValue, true], // Validation disabled by the developer
+            [[], $longValue, true, ['validation_groups' => false]],
+            [[], $longValue, true, ['validation_groups' => static fn () => ['my_group']]], // Unknown groups
+            [[], $longValue, false, ['validation_groups' => static fn () => ['my_group', 'Default']]],
 
             // Constraints in type_options
             [['type_options' => ['constraints' => [$regex]]], 'aaa', true],
