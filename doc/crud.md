@@ -153,7 +153,7 @@ Explications de getCrudOptions():
 > construites à partir de données provenant de l'utilisateur (requête HTTP, base de données, etc.), sous peine
 > d'injection SQL.
 
-* Nous donnons la requête Doctrine (sous forme d'objet QueryBuilder ou d'une fonction anonyme) avec la méthode setQueryBuilder() Le moteur du CRUD modifiera automatiquement cette requête, en fonction des actions demandées par l'utilisateur
+* Nous donnons la requête Doctrine (sous forme d'objet QueryBuilder) avec la méthode `setQueryBuilder()`. Le moteur du CRUD modifiera automatiquement cette requête, en fonction des actions demandées par l'utilisateur
 * Nous définissions les paramètres du nombre de pages avec la méthode `setMaxPerPage()`. Cette méthode prend 2 paramètres :
     * Un tableau contenant les différents nombres possibles du nombre de résultats par page. **Requis**
     * Le nombre de résultats par page, par défaut. **Requis**
@@ -209,7 +209,7 @@ Explications de getCrudOptions():
 
 
     <div class="info-pagination">
-        {{ 'pagination_count_results'|trans({'count': crud.paginator.countResults}) }}<br />
+        {{ 'pagination_count_results'|trans({'count': crud.paginator.count}) }}<br />
         {{ 'pagination_indices'|trans({'first': crud.paginator.firstIndice, 'last': crud.paginator.lastIndice}) }}  -
         {{ 'pagination_pages'|trans({'page': crud.paginator.page, 'lastPage': crud.paginator.lastPage}) }}
     </div>

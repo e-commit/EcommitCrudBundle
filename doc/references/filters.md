@@ -14,7 +14,13 @@
 | validation_groups | Groupe de validation | Non | [Valeur de validation_groups du formulaire](searcher.md) |
 | required | Si `true`, filtre obligatoire | Non | Non |
 | type_options | Options du champs du formulaire Symfony généré. Les contraintes (`constraints`) s'ajoutent à celles du filtre | Non | [ ] |
+| alias_search | Alias Doctrine à utiliser pour la recherche | Non | Valeur définie dans la déclaration de la colonne du CRUD associée |
+| label | Label | Non | Valeur définie dans la déclaration de la colonne du CRUD associée |
 | update_query_builder | Si non nul, surchage la méthode `updateQueryBuilder` du filtre | Non | Null |
+
+> **_SÉCURITÉ:_** L'option `alias_search` est injectée telle quelle (sans échappement) dans la requête DQL/SQL
+> générée par les filtres. Elle doit donc être une valeur écrite en dur dans le code et ne jamais être construite
+> à partir de données provenant de l'utilisateur, sous peine d'injection SQL.
 
 > **_SÉCURITÉ:_** Si `autovalidate` est désactivée, les valeurs envoyées par l'utilisateur sont enregistrées en session sans
 > limite de taille. Ajouter vos propres contraintes de validation (exemple : `Length`) dans la classe Searcher.
