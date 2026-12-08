@@ -544,6 +544,10 @@ final class Crud
      */
     public function reset(): self
     {
+        if ($this->viewCreated) {
+            throw new \Exception('Crud::reset cannot be called after Crud::createView.');
+        }
+
         $searchFormBuilder = $this->getSearchFormBuilder();
         if ($searchFormBuilder) {
             $newValue = clone $searchFormBuilder->getDefaultData();
@@ -563,6 +567,10 @@ final class Crud
 
     public function resetSort(): self
     {
+        if ($this->viewCreated) {
+            throw new \Exception('Crud::resetSort cannot be called after Crud::createView.');
+        }
+
         $this->sessionValues = $this->sessionValues->setSortDirection($this->getDefaultSortDirection());
         $this->sessionValues = $this->sessionValues->setSort($this->getDefaultSort());
         $this->save();

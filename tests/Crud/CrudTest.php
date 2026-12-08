@@ -817,6 +817,28 @@ class CrudTest extends AbstractCrudTestCase
         $crud->createView();
     }
 
+    /**
+     * @dataProvider getTestResetAfterCreateViewProvider
+     */
+    public function testResetAfterCreateView(string $method, bool $withSearcher): void
+    {
+        $crud = $this->createCrud($this->createValidCrudConfig(withSearcher: $withSearcher))->createView();
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage(\sprintf('Crud::%s cannot be called after Crud::createView', $method));
+        $crud->{$method}();
+    }
+
+    public static function getTestResetAfterCreateViewProvider(): array
+    {
+        return [
+            ['reset', true],
+            ['reset', false],
+            ['resetSort', true],
+            ['resetSort', false],
+        ];
+    }
+
     public function testLoadSessionWithSearchForm(): void
     {
         $sessionValue = new CrudSession(10, ['username'], 'firstName', Crud::ASC, new UserSearcher());
