@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Form\Filter;
 
 return static function (ContainerConfigurator $container): void {
@@ -28,9 +29,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('ecommit_crud.filter')
 
         ->set('ecommit_crud.filter.entity_ajax', Filter\EntityAjaxFilter::class)
+        ->args([service(ManagerRegistry::class)])
         ->tag('ecommit_crud.filter')
 
         ->set('ecommit_crud.filter.entity', Filter\EntityFilter::class)
+        ->args([service(ManagerRegistry::class)])
         ->tag('ecommit_crud.filter')
 
         ->set('ecommit_crud.filter.integer', Filter\IntegerFilter::class)

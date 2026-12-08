@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Filter;
 
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
@@ -24,6 +26,14 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class EntityAjaxFilter extends AbstractFilter
 {
     use CollectionFilterTrait;
+    use EntityIdentifierTrait;
+
+    private ?ManagerRegistry $registry = null;
+
+    public function __construct(?ManagerRegistry $registry = null)
+    {
+        $this->registry = $registry;
+    }
 
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
     {
@@ -56,6 +66,13 @@ class EntityAjaxFilter extends AbstractFilter
 
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
     {
+        $emName = $options['type_options']['em'] ?? null;
+        $em = (null === $emName) ? $this->registry?->getManagerForClass($options['class']) : $this->registry?->getManager($emName);
+        if ($em instanceof EntityManagerInterface) {
+            $identifier = $options['type_options']['identifier'] ?? $em->getClassMetadata($options['class'])->getIdentifierFieldNames()[0];
+            $value = $this->convertIdentifiers($value, $em, $options['class'], $identifier);
+        }
+
         $this->updateCollectionQueryBuilder($queryBuilder, $property, $value, $options);
     }
 

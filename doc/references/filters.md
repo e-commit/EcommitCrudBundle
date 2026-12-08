@@ -53,7 +53,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
 | min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre mini d'éléments sélectionnables | Non | 1000 |
+| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | choices | Valeurs à proposer | Non | [ ] |
 | type | "Type" de formulaire Symfony à utiliser | Non | Symfony\Component\Form\Extension\Core\Type\ChoiceType |
 
@@ -88,7 +88,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
 | min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre mini d'éléments sélectionnables | Non | 1000 |
+| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | class | Classe de l'entité Doctrine | Oui | |
 
 
@@ -107,7 +107,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | ------ | ----------- | --------| ----------------- |
 | multiple | Si `true`, autorise le choix multiple | Non | false |
 | min | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
-| max | Nombre mini d'éléments sélectionnables | Non | 1000 |
+| max | Nombre maxi d'éléments sélectionnables | Non | 1000 |
 | class | Classe de l'entité Doctrine | Oui | |
 | route_name | Route à utiliser pour la recherche Ajax | Oui | |
 | route_parameters | Paramètres à utiliser pour la recherche Ajax | Non | [ ] |
