@@ -741,7 +741,7 @@ final class Crud
     protected function changePage(mixed $value): void
     {
         $page = filter_var($value, \FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 1000000000000],
+            'options' => ['min_range' => 1, 'max_range' => min(\PHP_INT_MAX, 1000000000000)],
         ]);
         $this->sessionValues = $this->sessionValues->setPage((false === $page) ? 1 : $page);
     }
