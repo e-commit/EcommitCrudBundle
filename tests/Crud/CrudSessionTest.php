@@ -17,6 +17,7 @@ use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
+use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use PHPUnit\Framework\TestCase;
 
@@ -174,6 +175,21 @@ class CrudSessionTest extends TestCase
         $this->assertEquals($searcherFormData, $crudSession->getSearchFormData());
         $this->assertNotSame($newSearcherFormData, $newCrudSession->getSearchFormData());
         $this->assertEquals($newSearcherFormData, $newCrudSession->getSearchFormData());
+    }
+
+    public function testSearchFormDataWithObject(): void
+    {
+        $searcherFormData = new NestedSearcher();
+        $searcherFormData->user->lastName = 'value';
+        $crudSession1 = new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $searcherFormData);
+        $crudSession2 = $crudSession1->setSearchFormData($searcherFormData);
+
+        $searcherFormData->user->lastName = 'modified';
+        foreach ([$crudSession1, $crudSession2, clone $crudSession1] as $crudSession) {
+            $this->assertSame('value', $crudSession->getSearchFormData()->user->lastName);
+            $crudSession->getSearchFormData()->user->lastName = 'modified';
+            $this->assertSame('value', $crudSession->getSearchFormData()->user->lastName);
+        }
     }
 
     public function testGetSearchFormDataNull(): void

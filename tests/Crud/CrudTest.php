@@ -20,6 +20,7 @@ use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Crud\QueryBuilderInterface;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
+use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use Ecommit\DoctrineUtils\Paginator\DoctrineORMPaginator;
 use Ecommit\Paginator\PaginatorInterface;
@@ -1092,6 +1093,42 @@ class CrudTest extends AbstractCrudTestCase
         $reflectionMethod->setAccessible(true);
         $reflectionMethod->invoke($crud, new UserSearcher());
         $this->assertNull($crud->getSessionValues()->getSearchFormData());
+    }
+
+    /**
+     * @dataProvider getTestProcessSearchFormWithObjectProvider
+     */
+    public function testProcessSearchFormWithObject(string $lastName, bool $withCsrfToken, ?string $expectedLastName): void
+    {
+        $crud = static::getContainer()->get('ecommit_crud.factory')->create(
+            $this->createValidCrudConfig()->createSearchForm(new NestedSearcher())->getOptions()
+        );
+
+        $formName = 'crud_search_session_name';
+        $data = ['user' => ['lastName' => $lastName]];
+        if ($withCsrfToken) {
+            $data['_token'] = static::getContainer()->get('security.csrf.token_manager')->getToken($formName)->getValue();
+        }
+        $request = static::getContainer()->get('request_stack')->getCurrentRequest();
+        $request->setMethod('POST');
+        $request->request->set($formName, $data);
+
+        $crud->processSearchForm();
+        $this->assertTrue($crud->getSearchFormBuilder()->getForm()->isSubmitted());
+        $this->assertSame(null !== $expectedLastName, $crud->getSearchFormBuilder()->getForm()->isValid());
+        $crud->build();
+
+        $this->assertSame($expectedLastName, $crud->getQueryBuilder()->getParameter('lastName')?->getValue());
+        $this->assertSame($expectedLastName, $crud->getSessionValues()->getSearchFormData()->user->lastName);
+    }
+
+    public static function getTestProcessSearchFormWithObjectProvider(): array
+    {
+        return [
+            'valid' => ['value', true, 'value'],
+            'invalid value' => ['value too long', true, null],
+            'without CSRF token' => ['value', false, null],
+        ];
     }
 
     public static function getBoolProvider(): array

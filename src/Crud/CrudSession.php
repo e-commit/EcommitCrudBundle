@@ -37,14 +37,12 @@ final class CrudSession
     public function __construct(protected int $maxPerPage, protected array $displayedColumns, protected string $sort, protected string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
     {
         $this->userIdentifier = $userIdentifier;
-        $this->searchFormData = ($searchFormData) ? clone $searchFormData : null; // Avoid modification by reference (by the user or an invalid form)
+        $this->searchFormData = $this->copySearchFormData($searchFormData);
     }
 
     public function __clone()
     {
-        if (null !== $this->searchFormData) {
-            $this->searchFormData = clone $this->searchFormData; // Avoid modification by reference (by the user or an invalid form)
-        }
+        $this->searchFormData = $this->copySearchFormData($this->searchFormData);
     }
 
     /**
@@ -162,11 +160,7 @@ final class CrudSession
 
     public function getSearchFormData(): ?SearcherInterface
     {
-        if (null === $this->searchFormData) {
-            return null;
-        }
-
-        return clone $this->searchFormData; // Avoid modification by reference (by the user or an invalid form)
+        return $this->copySearchFormData($this->searchFormData);
     }
 
     /**
@@ -175,13 +169,21 @@ final class CrudSession
     public function setSearchFormData(?SearcherInterface $searchFormData): self
     {
         $instance = clone $this; // Avoid modification by reference (by the user or an invalid form)
-        if (null === $searchFormData) {
-            $instance->searchFormData = null;
-        } else {
-            $instance->searchFormData = clone $searchFormData; // Avoid modification by reference (by the user or an invalid form)
-        }
+        $instance->searchFormData = $this->copySearchFormData($searchFormData);
 
         return $instance;
+    }
+
+    /**
+     * Avoid modification by reference (by the user or an invalid form).
+     * "clone" is not enough: the objects contained in the searcher would be shared.
+     */
+    protected function copySearchFormData(?SearcherInterface $searchFormData): ?SearcherInterface
+    {
+        /** @var ?SearcherInterface $copy */
+        $copy = unserialize(serialize($searchFormData));
+
+        return $copy;
     }
 
     public function getPage(): int
