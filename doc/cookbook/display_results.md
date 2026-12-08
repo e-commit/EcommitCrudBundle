@@ -22,7 +22,7 @@ class MyCrudController extends AbstractCrudController
         //...
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
 +           ->setDisplayResultsOnlyIfSearch(true)

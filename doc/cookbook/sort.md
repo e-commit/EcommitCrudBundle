@@ -17,7 +17,7 @@ class MyCrudController extends AbstractCrudController
         //...
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
             ->setDefaultSort('id', Crud::ASC)
@@ -47,7 +47,7 @@ class MyCrudController extends AbstractCrudController
         //...
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id',  'sort_alias' => ['c1.id', 'c1.name']])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id', sortAlias: ['c1.id', 'c1.name'])
             //...
             ->setRoute('my_crud_ajax')
             ->setDefaultSort('id', Crud::ASC)
@@ -60,7 +60,7 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-> **_SÉCURITÉ:_** Les valeurs de l'option `sort_alias` sont injectées telles quelles (sans échappement) dans la
+> **_SÉCURITÉ:_** Les valeurs de l'argument `sortAlias` sont injectées telles quelles (sans échappement) dans la
 > clause `ORDER BY` de la requête générée. Elles doivent donc être des valeurs écrites en dur dans le code et ne
 > jamais être construites à partir de données provenant de l'utilisateur.
 
@@ -81,7 +81,7 @@ class MyCrudController extends AbstractCrudController
         //...
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
             ->setDefaultPersonalizedSort([

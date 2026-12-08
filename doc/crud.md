@@ -103,11 +103,11 @@ class MyCrudController extends AbstractCrudController
             ->innerJoin('c1.category', 'c2');
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
-            ->addColumn(['id' => 'name', 'alias' => 'c1.name', 'label' => 'Name'])
-            ->addColumn(['id' => 'category', 'alias' =>  'c2.name', 'label' =>  'Category', 'search_alias' => 'c2.id'])
-            ->addColumn(['id' => 'purchase_date', 'alias' =>  'c1.purchaseDate', 'label' =>  'Purchase date'])
-            ->addColumn(['id' => 'active', 'alias' =>  'c1.active', 'label' =>  'Active'])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
+            ->addColumn(id: 'name', alias: 'c1.name', label: 'Name')
+            ->addColumn(id: 'category', alias: 'c2.name', label: 'Category', searchAlias: 'c2.id')
+            ->addColumn(id: 'purchase_date', alias: 'c1.purchaseDate', label: 'Purchase date')
+            ->addColumn(id: 'active', alias: 'c1.active', label: 'Active')
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([2, 5, 10], 5)
             ->setDefaultSort('id', Crud::ASC)
@@ -139,18 +139,18 @@ class MyCrudController extends AbstractCrudController
 Explications de getCrudOptions():
 
 * Avec `$this->createCrudConfig('my_crud')`, nous créons une configuration de CRUD (instance de `Ecommit\CrudBundle\Crud\CrudConfig`) dont le nom est `my_crud`.
-* Nous déclarons chaque colonne du CRUD par la méthode `addColumn()`. Cette méthode prend en paramètre un tableau d'options :
+* Nous déclarons chaque colonne du CRUD par la méthode `addColumn()`, avec les arguments suivants (il est conseillé d'utiliser les arguments nommés de PHP) :
     * **id** : Id de la colonne (Nous donnons un ID à la colonne). Cet ID est totalement indépendant des noms de colonnes DQL/SQL. **Dans ce document, à chaque fois que nous parlerons de l'ID d'une colonne, c'est ce paramètre qui sera concerné. Requis**
     * **alias** : Alias Doctrine (du query builder) utilisé pour la requête Doctrine **Requis**
     * **label** : Label donné à la colonne (le label sera traduit si traduction est active sur le projet)
     * **sortable**: Booléen qui définit si on active (ou non) le tri sur cette colonne **Défaut: True**
-    * **displayed_by_default**: Booléen qui définit si on affiche (ou non) cette colonne par défaut **Défaut: True**
-    * **search_alias**: Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
-    * **sort_alias**: Alias Doctrine (chaine de caractères ou tableau de chaines de caractères) utilisé(s) lors du tri sur cette colonne. Si pas défini, utilise l'alias Doctrine défini par l'option `alias`
+    * **displayedByDefault**: Booléen qui définit si on affiche (ou non) cette colonne par défaut **Défaut: True**
+    * **searchAlias**: Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'argument `alias`
+    * **sortAlias**: Alias Doctrine (chaine de caractères ou tableau de chaines de caractères) utilisé(s) lors du tri sur cette colonne. Si pas défini, utilise l'alias Doctrine défini par l'argument `alias`
 
-> **_SÉCURITÉ:_** Les options `alias`, `search_alias` et `sort_alias` sont injectées telles quelles (sans échappement)
-> dans la requête DQL/SQL générée. Elles doivent donc être des valeurs écrites en dur dans le code et ne jamais être
-> construites à partir de données provenant de l'utilisateur (requête HTTP, base de données, etc.), sous peine
+> **_SÉCURITÉ:_** Les arguments `alias`, `searchAlias` et `sortAlias` sont injectés tels quels (sans échappement)
+> dans la requête DQL/SQL générée. Ils doivent donc être des valeurs écrites en dur dans le code et ne jamais être
+> construits à partir de données provenant de l'utilisateur (requête HTTP, base de données, etc.), sous peine
 > d'injection SQL.
 
 * Nous donnons la requête Doctrine (sous forme d'objet QueryBuilder) avec la méthode `setQueryBuilder()`. Le moteur du CRUD modifiera automatiquement cette requête, en fonction des actions demandées par l'utilisateur
@@ -353,7 +353,7 @@ class MyCrudController extends AbstractCrudController
         //...
         
         $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
-        $crudConfig->addColumn(['id' => 'id', 'alias' => 'c1.id', 'label' => 'Id'])
+        $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
 +           ->createSearchForm(new CarSearcher())

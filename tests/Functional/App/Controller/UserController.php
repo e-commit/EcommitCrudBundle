@@ -30,7 +30,7 @@ class UserController extends AbstractCrudController
             ->select('u');
 
         $crudConfig = $this->createCrudConfig(static::getCrudName())
-            ->addColumn('username', 'u.username', 'username', ['displayed_by_default' => false])
+            ->addColumn('username', 'u.username', 'username', displayedByDefault: false)
             ->addColumn('firstName', 'u.firstName', 'first_name')
             ->addColumn('lastName', 'u.lastName', new TranslatableMessage('last_name'))
             ->setQueryBuilder($queryBuilder)

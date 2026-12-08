@@ -41,59 +41,31 @@ class CrudConfigTest extends TestCase
     public function testAddColumn(): void
     {
         $config = (new CrudConfig())
-            ->addColumn('val1') // 1 argument
-            ->addColumn('id2', 'alias2', 'label2') // 3 arguments
-            ->addColumn('id3', 'alias3', 'label3', ['optionA' => 'valueA']); // 4 arguments
+            ->addColumn('id1', 'alias1')
+            ->addColumn('id2', 'alias2', 'label2')
+            ->addColumn(id: 'id3', alias: 'alias3', label: 'label3', sortable: false, displayedByDefault: false, sortAlias: ['sort1', 'sort2'], searchAlias: 'search');
         $expected = [
             'columns' => [
-                'val1',
-                ['id' => 'id2', 'alias' => 'alias2', 'label' => 'label2'],
-                ['id' => 'id3', 'alias' => 'alias3', 'label' => 'label3', 'optionA' => 'valueA'],
+                ['id' => 'id1', 'alias' => 'alias1', 'sortable' => true, 'displayed_by_default' => true],
+                ['id' => 'id2', 'alias' => 'alias2', 'label' => 'label2', 'sortable' => true, 'displayed_by_default' => true],
+                ['id' => 'id3', 'alias' => 'alias3', 'label' => 'label3', 'sortable' => false, 'displayed_by_default' => false, 'sort_alias' => ['sort1', 'sort2'], 'search_alias' => 'search'],
             ],
         ];
         $this->assertSame($expected, $config->getOptions());
-    }
-
-    public function testAddColumnWithoutArgument(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Bad addColumn call');
-        (new CrudConfig())->addColumn();
-    }
-
-    public function testAddColumnWithTooManyArguments(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Bad addColumn call');
-        (new CrudConfig())->addColumn(1, 2, 3, 4, 5);
     }
 
     public function testAddVirtualColumn(): void
     {
         $config = (new CrudConfig())
-            ->addVirtualColumn('val1') // 1 argument
-            ->addVirtualColumn('id2', 'alias2'); // 2 arguments
+            ->addVirtualColumn('id1', 'alias1')
+            ->addVirtualColumn(id: 'id2', alias: 'alias2', searchAlias: 'search');
         $expected = [
             'virtual_columns' => [
-                'val1',
-                ['id' => 'id2', 'alias' => 'alias2'],
+                ['id' => 'id1', 'alias' => 'alias1'],
+                ['id' => 'id2', 'alias' => 'alias2', 'search_alias' => 'search'],
             ],
         ];
         $this->assertSame($expected, $config->getOptions());
-    }
-
-    public function testAddVirtualColumnWithoutArgument(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Bad addVirtualColumn call');
-        (new CrudConfig())->addVirtualColumn();
-    }
-
-    public function testAddVirtualColumnWithTooManyArguments(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Bad addVirtualColumn call');
-        (new CrudConfig())->addVirtualColumn(1, 2, 3);
     }
 
     public function testSetMaxPerPage(): void

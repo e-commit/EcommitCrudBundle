@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Crud;
 
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class CrudConfig implements \ArrayAccess
 {
@@ -34,73 +35,51 @@ final class CrudConfig implements \ArrayAccess
     }
 
     /**
-     * Usage:
-     *      ->addColumn(['id' => 'column_id', 'alias' => 'column_alias'])
-     *  Called with an array of options.
-     *
-     * @see CrudColumn for available options
-     *
-     * @psalm-suppress MissingParamType
+     * @param string                            $id                 Column id (used everywhere inside the crud)
+     * @param string                            $alias              Column SQL alias
+     * @param string|TranslatableInterface|null $label              Column label (used in the header table). Default: $id
+     * @param bool                              $sortable           If the column is sortable
+     * @param bool                              $displayedByDefault If the column is displayed, by default
+     * @param string|array|null                 $sortAlias          Column(s) SQL alias (string or array of strings), used during sorting. Default: $alias
+     * @param string|null                       $searchAlias        Column SQL alias, used during searches. Default: $alias
      */
-    public function addColumn(...$args): self
+    public function addColumn(string $id, string $alias, string|TranslatableInterface|null $label = null, bool $sortable = true, bool $displayedByDefault = true, string|array|null $sortAlias = null, ?string $searchAlias = null): self
     {
-        if (1 === \count($args)) {
-            $column = $args[0];
-        } elseif (3 === \count($args)) {
-            $column = [
-                'id' => $args[0],
-                'alias' => $args[1],
-                'label' => $args[2],
-            ];
-        } elseif (4 === \count($args) && \is_array($args[3])) {
-            $column = [
-                'id' => $args[0],
-                'alias' => $args[1],
-                'label' => $args[2],
-            ];
-            foreach ($args[3] as $optionName => $optionValue) {
-                $column[$optionName] = $optionValue;
-            }
-        } else {
-            throw new \Exception('Bad addColumn call');
-        }
-
-        if (!\array_key_exists('columns', $this->options)) {
-            $this->options['columns'] = [];
-        }
-        $this->options['columns'][] = $column;
+        $this->options['columns'][] = $this->removeNullValues([
+            'id' => $id,
+            'alias' => $alias,
+            'label' => $label,
+            'sortable' => $sortable,
+            'displayed_by_default' => $displayedByDefault,
+            'sort_alias' => $sortAlias,
+            'search_alias' => $searchAlias,
+        ]);
 
         return $this;
     }
 
     /**
-     * Usage:
-     *      ->addColumn(['id' => 'column_id', 'alias' => 'column_alias'])
-     *  Called with an array of options.
-     *
-     * @see CrudColumn for available options
-     *
-     * @psalm-suppress MissingParamType
+     * @param string      $id          Column id (used everywhere inside the crud)
+     * @param string      $alias       Column SQL alias
+     * @param string|null $searchAlias Column SQL alias, used during searches. Default: $alias
      */
-    public function addVirtualColumn(...$args): self
+    public function addVirtualColumn(string $id, string $alias, ?string $searchAlias = null): self
     {
-        if (1 === \count($args)) {
-            $column = $args[0];
-        } elseif (2 === \count($args)) {
-            $column = [
-                'id' => $args[0],
-                'alias' => $args[1],
-            ];
-        } else {
-            throw new \Exception('Bad addVirtualColumn call');
-        }
-
-        if (!\array_key_exists('virtual_columns', $this->options)) {
-            $this->options['virtual_columns'] = [];
-        }
-        $this->options['virtual_columns'][] = $column;
+        $this->options['virtual_columns'][] = $this->removeNullValues([
+            'id' => $id,
+            'alias' => $alias,
+            'search_alias' => $searchAlias,
+        ]);
 
         return $this;
+    }
+
+    /**
+     * Null: default value of CrudColumn.
+     */
+    protected function removeNullValues(array $options): array
+    {
+        return array_filter($options, static fn (mixed $value): bool => null !== $value);
     }
 
     public function setMaxPerPage(array $choices, int $defaultValue): self

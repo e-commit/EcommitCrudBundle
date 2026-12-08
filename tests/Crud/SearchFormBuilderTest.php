@@ -136,8 +136,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     public function testAddFilterSearchAlias(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-            ->addColumn(['id' => 'column2', 'alias' => 'alias2', 'search_alias' => 'custom_alias2'])
+            ->addColumn(id: 'column1', alias: 'alias1')
+            ->addColumn(id: 'column2', alias: 'alias2', searchAlias: 'custom_alias2')
             ->addVirtualColumn('virtual1', 'virtualalias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(crud: $crud)
@@ -153,8 +153,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     public function testAddFilterLabel(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1', 'label' => 'label1'])
-            ->addVirtualColumn(['id' => 'virtual1', 'alias' => 'virtualalias1']);
+            ->addColumn(id: 'column1', alias: 'alias1', label: 'label1')
+            ->addVirtualColumn(id: 'virtual1', alias: 'virtualalias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(crud: $crud)
             ->addFilter('column1', 'my_filter')
@@ -226,8 +226,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             self::assertIsArray($options);
         });
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-            ->addVirtualColumn(['id' => 'virtual1', 'alias' => 'alias1']);
+            ->addColumn(id: 'column1', alias: 'alias1')
+            ->addVirtualColumn(id: 'virtual1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
         $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
             ->addFilter('column1', 'my_filter')
@@ -250,8 +250,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             self::assertIsArray($options);
         });
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-            ->addVirtualColumn(['id' => 'virtual1', 'alias' => 'alias1']);
+            ->addColumn(id: 'column1', alias: 'alias1')
+            ->addVirtualColumn(id: 'virtual1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
         $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
             ->addFilter('property1', 'my_filter', [
@@ -389,7 +389,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $filter->expects($this->once())->method('supportsQueryBuilder')->with($queryBuilder)->willReturn(true);
 
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1']);
+            ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
             ->addFilter('property', 'my_filter', [
@@ -421,7 +421,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         );
 
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1']);
+            ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
             ->addFilter('property', 'my_filter', [
@@ -448,7 +448,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $filter->expects($this->once())->method('supportsQueryBuilder')->with($queryBuilder)->willReturn(false);
 
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn(['id' => 'column1', 'alias' => 'alias1']);
+            ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
             ->addFilter('property', 'my_filter', [

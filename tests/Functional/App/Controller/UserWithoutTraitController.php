@@ -34,7 +34,7 @@ class UserWithoutTraitController extends AbstractController
             ->select('u');
 
         $crudConfig = new CrudConfig($sessionName);
-        $crudConfig->addColumn('username', 'u.username', 'username', ['displayed_by_default' => false])
+        $crudConfig->addColumn('username', 'u.username', 'username', displayedByDefault: false)
             ->addColumn('firstName', 'u.firstName', 'first_name')
             ->addColumn('lastName', 'u.lastName', 'last_name')
             ->setQueryBuilder($queryBuilder)

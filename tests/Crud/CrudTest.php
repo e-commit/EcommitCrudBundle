@@ -73,16 +73,16 @@ class CrudTest extends AbstractCrudTestCase
     {
         $crudConfig = $this->createValidCrudConfig()
             ->resetOptions('columns')
-            ->addColumn(['id' => 'username', 'alias' => 'u.username', 'label' => 'username'])
-            ->addColumn(new CrudColumn([
-                'id' => 'firstName',
-                'alias' => 'u.firstName',
-                'label' => 'first_name',
-                'sortable' => false,
-                'displayed_by_default' => false,
-                'search_alias' => 'search_alias2',
-                'sort_alias' => 'sort_alias2',
-            ]));
+            ->addColumn(id: 'username', alias: 'u.username', label: 'username')
+            ->addColumn(
+                id: 'firstName',
+                alias: 'u.firstName',
+                label: 'first_name',
+                sortable: false,
+                displayedByDefault: false,
+                sortAlias: 'sort_alias2',
+                searchAlias: 'search_alias2',
+            );
 
         $crud = $this->createCrud($crudConfig);
         $column1 = new CrudColumn(['id' => 'username', 'alias' => 'u.username', 'label' => 'username']);
@@ -99,7 +99,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testAddColumnWithSortAlias(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn('my_column', 'u.alias', 'My Column', ['sort_alias' => 'u.lastName'])
+            ->addColumn('my_column', 'u.alias', 'My Column', sortAlias: 'u.lastName')
             ->setDefaultSort('my_column', Crud::ASC);
         $crud = $this->createCrud($crudConfig)->build();
 
@@ -123,20 +123,20 @@ class CrudTest extends AbstractCrudTestCase
     {
         return [
             [static function (CrudConfig $crudConfig): void {
-                $crudConfig->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-                    ->addColumn(['id' => 'column1', 'alias' => 'alias1']);
+                $crudConfig->addColumn(id: 'column1', alias: 'alias1')
+                    ->addColumn(id: 'column1', alias: 'alias1');
             }],
             [static function (CrudConfig $crudConfig): void {
-                $crudConfig->addVirtualColumn(['id' => 'column1', 'alias' => 'alias1'])
-                    ->addVirtualColumn(['id' => 'column1', 'alias' => 'alias1']);
+                $crudConfig->addVirtualColumn(id: 'column1', alias: 'alias1')
+                    ->addVirtualColumn(id: 'column1', alias: 'alias1');
             }],
             [static function (CrudConfig $crudConfig): void {
-                $crudConfig->addColumn(['id' => 'column1', 'alias' => 'alias1'])
-                    ->addVirtualColumn(['id' => 'column1', 'alias' => 'alias1']);
+                $crudConfig->addColumn(id: 'column1', alias: 'alias1')
+                    ->addVirtualColumn(id: 'column1', alias: 'alias1');
             }],
             [static function (CrudConfig $crudConfig): void {
-                $crudConfig->addVirtualColumn(['id' => 'column1', 'alias' => 'alias1'])
-                    ->addColumn(['id' => 'column1', 'alias' => 'alias1']);
+                $crudConfig->addVirtualColumn(id: 'column1', alias: 'alias1')
+                    ->addColumn(id: 'column1', alias: 'alias1');
             }],
         ];
     }
@@ -153,8 +153,8 @@ class CrudTest extends AbstractCrudTestCase
 
     public function testAddBadColumn(): void
     {
-        $crudConfig = $this->createValidCrudConfig()
-            ->addColumn('bad_value');
+        $crudConfig = $this->createValidCrudConfig();
+        $crudConfig['columns'] = ['bad_value'];
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('A column must be an array or a CrudColum instance');
@@ -202,12 +202,12 @@ class CrudTest extends AbstractCrudTestCase
     public function testVirtualColumns(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addVirtualColumn(['id' => 'columnv1', 'alias' => 'aliasv1'])
-            ->addVirtualColumn(new CrudColumn(['id' => 'columnv2', 'alias' => 'aliasv2']));
+            ->addVirtualColumn(id: 'columnv1', alias: 'aliasv1')
+            ->addVirtualColumn(id: 'columnv2', alias: 'aliasv2', searchAlias: 'search_aliasv2');
 
         $crud = $this->createCrud($crudConfig);
         $column1 = new CrudColumn(['id' => 'columnv1', 'alias' => 'aliasv1']);
-        $column2 = new CrudColumn(['id' => 'columnv2', 'alias' => 'aliasv2']);
+        $column2 = new CrudColumn(['id' => 'columnv2', 'alias' => 'aliasv2', 'search_alias' => 'search_aliasv2']);
         $this->assertEquals($column1, $crud->getVirtualColumn('columnv1'));
         $this->assertEquals($column2, $crud->getVirtualColumn('columnv2'));
 
@@ -230,8 +230,8 @@ class CrudTest extends AbstractCrudTestCase
 
     public function testAddBadVirtualColumn(): void
     {
-        $crudConfig = $this->createValidCrudConfig()
-            ->addVirtualColumn('bad');
+        $crudConfig = $this->createValidCrudConfig();
+        $crudConfig['virtual_columns'] = ['bad_value'];
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('A column must be an array or a CrudColum instance');
@@ -982,7 +982,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testChangeSortWithBadValue(mixed $value): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->addColumn('column_not_sortable', 'alias', 'label', ['sortable' => false]);
+            ->addColumn('column_not_sortable', 'alias', 'label', sortable: false);
         $crud = $this->createCrud($crudConfig);
 
         $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeSort');

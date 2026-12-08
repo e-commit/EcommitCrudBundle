@@ -96,8 +96,8 @@ abstract class AbstractCrudTestCase extends KernelTestCase
             ->select('u');
 
         $crudConfig = ($crudConfig) ?: new CrudConfig('session_name');
-        $crudConfig->addColumn(['id' => 'username', 'alias' => 'u.username',  'label' => 'username', 'displayed_by_default' => false])
-            ->addColumn(['id' => 'firstName', 'alias' => 'u.firstName', 'label' => 'first_name'])
+        $crudConfig->addColumn(id: 'username', alias: 'u.username', label: 'username', displayedByDefault: false)
+            ->addColumn(id: 'firstName', alias: 'u.firstName', label: 'first_name')
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([10, 50, 100], 50)
             ->setDefaultSort('username', Crud::DESC)
