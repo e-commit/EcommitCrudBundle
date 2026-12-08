@@ -95,10 +95,10 @@ final class UserSettingsManager
             return null;
         }
         $value = reset($identifier);
-        if (\is_scalar($value) || $value instanceof \Stringable) {
-            return (string) $value;
+        if (\is_object($value) && null !== $this->registry->getManagerForClass($value::class)) {
+            return $this->getIdentifier($value); // Identifier defined by an association
         }
 
-        return \is_object($value) ? $this->getIdentifier($value) : null; // Identifier defined by an association
+        return (\is_scalar($value) || $value instanceof \Stringable) ? (string) $value : null;
     }
 }

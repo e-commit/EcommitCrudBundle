@@ -39,6 +39,11 @@ class TestUser implements UserInterface, PasswordAuthenticatedUserInterface
      * Methods
      */
 
+    public function __toString(): string
+    {
+        return (string) $this->username;
+    }
+
     public function getRoles(): array
     {
         return ['ROLE_USER'];

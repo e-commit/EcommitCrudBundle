@@ -165,6 +165,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $query->set('sort', 'firstName');
         $this->createRealCrud();
         $this->assertSame(2, $this->countSettings());
+        $this->assertCount(2, $this->em->getRepository(UserCrudSettings::class)->findBy(['crudName' => self::CRUD_NAME, 'userId' => $this->user->getUserId()]));
 
         // The settings are deleted with the user
         $this->em->remove($admin);
