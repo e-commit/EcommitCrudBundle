@@ -72,7 +72,7 @@ class BooleanFilter extends AbstractFilter
     /**
      * @param non-empty-list<string> $conditions
      */
-    protected function createOr(mixed $queryBuilder, array $conditions): mixed
+    private function createOr(mixed $queryBuilder, array $conditions): mixed
     {
         if ($queryBuilder instanceof \Doctrine\ORM\QueryBuilder) {
             return $queryBuilder->expr()->orX(...$conditions);

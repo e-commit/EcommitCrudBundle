@@ -31,20 +31,8 @@ use Symfony\Component\Routing\RouterInterface;
 
 class EntityAjaxType extends AbstractType
 {
-    /**
-     * @var ManagerRegistry
-     */
-    protected $registry;
-
-    /**
-     * @var RouterInterface
-     */
-    protected $router;
-
-    public function __construct(ManagerRegistry $registry, RouterInterface $router)
+    public function __construct(private ManagerRegistry $registry, private RouterInterface $router)
     {
-        $this->registry = $registry;
-        $this->router = $router;
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -81,7 +69,7 @@ class EntityAjaxType extends AbstractType
         }
     }
 
-    protected function getChoices(iterable $entities, array $options): array
+    private function getChoices(iterable $entities, array $options): array
     {
         $accessor = PropertyAccess::createPropertyAccessor();
         $choiceLabel = $options['choice_label'];

@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 
-class EcommitCrudExtension extends Extension
+final class EcommitCrudExtension extends Extension
 {
     /**
      * Loads a specific configuration.

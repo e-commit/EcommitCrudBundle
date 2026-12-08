@@ -25,7 +25,7 @@ trait EntityIdentifierTrait
      *
      * @param class-string $class
      */
-    protected function convertIdentifiers(mixed $value, EntityManagerInterface $em, string $class, string $identifier): mixed
+    private function convertIdentifiers(mixed $value, EntityManagerInterface $em, string $class, string $identifier): mixed
     {
         $typeName = $em->getClassMetadata($class)->getTypeOfField($identifier);
         $type = (null === $typeName) ? null : Type::getType($typeName);

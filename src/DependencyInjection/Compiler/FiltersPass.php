@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
-class FiltersPass implements CompilerPassInterface
+final class FiltersPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {

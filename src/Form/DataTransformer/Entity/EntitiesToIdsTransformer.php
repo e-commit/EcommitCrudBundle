@@ -21,9 +21,9 @@ use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
-class EntitiesToIdsTransformer extends AbstractEntityTransformer
+final class EntitiesToIdsTransformer extends AbstractEntityTransformer
 {
-    public function __construct(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse, protected int $maxResults)
+    public function __construct(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse, private int $maxResults)
     {
         parent::__construct($queryBuilder, $identifier, $throwExceptionIfValueNotFoundInReverse);
     }

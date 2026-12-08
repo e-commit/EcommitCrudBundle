@@ -17,7 +17,7 @@ use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
-class EntityToIdTransformer extends AbstractEntityTransformer
+final class EntityToIdTransformer extends AbstractEntityTransformer
 {
     public function transform(mixed $value): mixed
     {

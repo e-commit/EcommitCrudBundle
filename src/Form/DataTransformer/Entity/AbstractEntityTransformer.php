@@ -19,6 +19,9 @@ use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 
+/**
+ * @internal
+ */
 abstract class AbstractEntityTransformer implements DataTransformerInterface
 {
     protected PropertyAccessor $accessor;
