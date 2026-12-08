@@ -1,211 +1,199 @@
 {# paginator_links / crud_paginator_links #}
 
-{% block paginator_links %}
-{% apply spaceless %}
-    {% if paginator.haveToPaginate %}
-        {% set ul_attr = ul_attr|merge({class: (ul_attr.class|default('') ~ ' ec-crud-pagination')|trim}) %}
-        <nav{% with { attr: nav_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-        <ul{% with { attr: ul_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-                {{ block('paginator_links_content', template_name) }}
-            </ul>
-        </nav>
-    {% endif %}
-{% endapply %}
-{% endblock %}
+{% block paginator_links -%}
+    {% if paginator.haveToPaginate -%}
+        {% set ul_attr = ul_attr|merge({class: (ul_attr.class|default('') ~ ' ec-crud-pagination')|trim}) -%}
+        <nav{% with { attr: nav_attr } %}{{ block('attributes', template_name) }}{% endwith %}><ul{% with { attr: ul_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
+            {{- block('paginator_links_content', template_name) -}}
+        </ul></nav>
+    {%- endif %}
+{%- endblock %}
 
-{% block paginator_links_content %}
-    {% with { page: pages.first } %}{{ block('paginator_links_first_page', template_name) }}{% endwith %}
-    {% with { page: pages.previous } %}{{ block('paginator_links_previous_page', template_name) }}{% endwith %}
-    {% for page in pages.before_current %}
-        {{ block('paginator_links_other_page', template_name) }}
-    {% endfor %}
-    {% with { page: pages.current } %}{{ block('paginator_links_current_page', template_name) }}{% endwith %}
-    {% for page in pages.after_current %}
-        {{ block('paginator_links_other_page', template_name) }}
-    {% endfor %}
-    {% with { page: pages.next } %}{{ block('paginator_links_next_page', template_name) }}{% endwith %}
-    {% with { page: pages.last } %}{{ block('paginator_links_last_page', template_name) }}{% endwith %}
-{% endblock %}
+{% block paginator_links_content -%}
+    {% with { page: pages.first } %}{{ block('paginator_links_first_page', template_name) }}{% endwith -%}
+    {% with { page: pages.previous } %}{{ block('paginator_links_previous_page', template_name) }}{% endwith -%}
+    {% for page in pages.before_current -%}
+        {{- block('paginator_links_other_page', template_name) -}}
+    {% endfor -%}
+    {% with { page: pages.current } %}{{ block('paginator_links_current_page', template_name) }}{% endwith -%}
+    {% for page in pages.after_current -%}
+        {{- block('paginator_links_other_page', template_name) -}}
+    {% endfor -%}
+    {% with { page: pages.next } %}{{ block('paginator_links_next_page', template_name) }}{% endwith -%}
+    {% with { page: pages.last } %}{{ block('paginator_links_last_page', template_name) }}{% endwith -%}
+{%- endblock %}
 
-{% block paginator_links_first_page %}
-    {% set li_attr_child = li_attr.first_page|merge({class: (li_attr.first_page.class|default('') ~ ' first')|trim}) %}
-    {% set a_attr_child = a_attr.first_page %}
-    {% set page_label = '«' %}
+{% block paginator_links_first_page -%}
+    {% set li_attr_child = li_attr.first_page|merge({class: (li_attr.first_page.class|default('') ~ ' first')|trim}) -%}
+    {% set a_attr_child = a_attr.first_page -%}
+    {% set page_label = '«' -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_previous_page %}
-    {% set li_attr_child = li_attr.previous_page|merge({class: (li_attr.previous_page.class|default('') ~ ' previous')|trim}) %}
-    {% set a_attr_child = a_attr.previous_page %}
-    {% set page_label = '‹' %}
+{% block paginator_links_previous_page -%}
+    {% set li_attr_child = li_attr.previous_page|merge({class: (li_attr.previous_page.class|default('') ~ ' previous')|trim}) -%}
+    {% set a_attr_child = a_attr.previous_page -%}
+    {% set page_label = '‹' -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_current_page %}
-    {% set li_attr_child = li_attr.current_page|merge({class: (li_attr.current_page.class|default('') ~ ' current')|trim}) %}
-    {% set a_attr_child = a_attr.current_page %}
-    {% set page_label = page %}
+{% block paginator_links_current_page -%}
+    {% set li_attr_child = li_attr.current_page|merge({class: (li_attr.current_page.class|default('') ~ ' current')|trim}) -%}
+    {% set a_attr_child = a_attr.current_page -%}
+    {% set page_label = page -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_next_page %}
-    {% set li_attr_child = li_attr.next_page|merge({class: (li_attr.next_page.class|default('') ~ ' next')|trim}) %}
-    {% set a_attr_child = a_attr.next_page %}
-    {% set page_label = '›' %}
+{% block paginator_links_next_page -%}
+    {% set li_attr_child = li_attr.next_page|merge({class: (li_attr.next_page.class|default('') ~ ' next')|trim}) -%}
+    {% set a_attr_child = a_attr.next_page -%}
+    {% set page_label = '›' -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_last_page %}
-    {% set li_attr_child = li_attr.last_page|merge({class: (li_attr.last_page.class|default('') ~ ' last')|trim}) %}
-    {% set a_attr_child = a_attr.last_page %}
-    {% set page_label = '»' %}
+{% block paginator_links_last_page -%}
+    {% set li_attr_child = li_attr.last_page|merge({class: (li_attr.last_page.class|default('') ~ ' last')|trim}) -%}
+    {% set a_attr_child = a_attr.last_page -%}
+    {% set page_label = '»' -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_other_page %}
-    {% set li_attr_child = li_attr.other_page %}
-    {% set a_attr_child = a_attr.other_page %}
-    {% set page_label = page %}
+{% block paginator_links_other_page -%}
+    {% set li_attr_child = li_attr.other_page -%}
+    {% set a_attr_child = a_attr.other_page -%}
+    {% set page_label = page -%}
     {{ block('paginator_links_page', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block paginator_links_page %}
-    {% if page %}
-        {% set li_attr_child = li_attr_child|default([]) %}
-        {% set a_attr_child = a_attr_child|default([]) %}
-        <li{% with { attr: li_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}>
-            <a href="{{ path(route_name, route_parameters|merge({(attribute_page): page})) }}"{% with { attr: a_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}>{{ page_label }}</a>
-        </li>
-    {% endif %}
-{% endblock %}
+{% block paginator_links_page -%}
+    {% if page -%}
+        {% set li_attr_child = li_attr_child|default([]) -%}
+        {% set a_attr_child = a_attr_child|default([]) -%}
+        <li{% with { attr: li_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}><a href="{{ path(route_name, route_parameters|merge({(attribute_page): page})) }}"{% with { attr: a_attr_child } %}{{ block('attributes', template_name) }}{% endwith %}>
+            {{- page_label -}}
+        </a></li>
+    {%- endif %}
+{%- endblock %}
 
 {# th #}
 
-{% block th %}
-{% apply spaceless %}
-    {% if not column.sortable %}
-        {{ block('th_not_sortable', template_name) }}
-    {% elseif crud.sessionValues.sort != column.id %}
-        {{ block('th_sortable_not_active', template_name) }}
-    {% elseif crud.sessionValues.sortDirection == constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') %}
-        {{ block('th_sortable_active_desc', template_name) }}
-    {% else %}
-        {{ block('th_sortable_active_asc', template_name) }}
-    {% endif %}
-{% endapply %}
-{% endblock %}
+{% block th -%}
+    {% if not column.sortable -%}
+        {{- block('th_not_sortable', template_name) -}}
+    {% elseif crud.sessionValues.sort != column.id -%}
+        {{- block('th_sortable_not_active', template_name) -}}
+    {% elseif crud.sessionValues.sortDirection == constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') -%}
+        {{- block('th_sortable_active_desc', template_name) -}}
+    {% else -%}
+        {{- block('th_sortable_active_asc', template_name) -}}
+    {% endif -%}
+{%- endblock %}
 
-{% block th_not_sortable %}
-    {% set th_attr = th_attr.not_sortable|merge({class: (th_attr.not_sortable.class|default('') ~ ' ec-crud-th ec-crud-th-not-sortable')|trim}) %}
+{% block th_not_sortable -%}
+    {% set th_attr = th_attr.not_sortable|merge({class: (th_attr.not_sortable.class|default('') ~ ' ec-crud-th ec-crud-th-not-sortable')|trim}) -%}
     <th{% with { attr: th_attr } %}{{ block('attributes', template_name) }}{% endwith %}>{{ (translate_label) ? label|trans : label }}</th>
-{% endblock %}
+{%- endblock %}
 
-{% block th_sortable_not_active %}
-    {% set th_attr = th_attr.sortable_not_active|merge({class: (th_attr.sortable_not_active.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-not-active')|trim}) %}
-    {% set a_attr = a_attr.sortable_not_active %}
-    <th{% with { attr: th_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-        <a href="{{ path(crud.routeName, crud.routeParameters|merge({('sort'): column.id})) }}"{% with { attr: a_attr } %}{{ block('attributes', template_name) }}{% endwith %}>{{ (translate_label) ? label|trans : label }}</a>
-    </th>
-{% endblock %}
+{% block th_sortable_not_active -%}
+    {% set th_attr = th_attr.sortable_not_active|merge({class: (th_attr.sortable_not_active.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-not-active')|trim}) -%}
+    {% set a_attr = a_attr.sortable_not_active -%}
+    <th{% with { attr: th_attr } %}{{ block('attributes', template_name) }}{% endwith %}><a href="{{ path(crud.routeName, crud.routeParameters|merge({('sort'): column.id})) }}"{% with { attr: a_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
+        {{- (translate_label) ? label|trans : label -}}
+    </a></th>
+{%- endblock %}
 
-{% block th_sortable_active_asc %}
-    {% set th_attr = th_attr.sortable_active_asc|merge({class: (th_attr.sortable_active_asc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-asc')|trim}) %}
-    {% set a_attr = a_attr.sortable_active_asc %}
-    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') %}
-    {% set icon_name = 'asc' %}
+{% block th_sortable_active_asc -%}
+    {% set th_attr = th_attr.sortable_active_asc|merge({class: (th_attr.sortable_active_asc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-asc')|trim}) -%}
+    {% set a_attr = a_attr.sortable_active_asc -%}
+    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') -%}
+    {% set icon_name = 'asc' -%}
     {{ block('th_sortable_active', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block th_sortable_active_desc %}
-    {% set th_attr = th_attr.sortable_active_desc|merge({class: (th_attr.sortable_active_desc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-desc')|trim}) %}
-    {% set a_attr = a_attr.sortable_active_desc %}
-    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::ASC') %}
-    {% set icon_name = 'desc' %}
+{% block th_sortable_active_desc -%}
+    {% set th_attr = th_attr.sortable_active_desc|merge({class: (th_attr.sortable_active_desc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-desc')|trim}) -%}
+    {% set a_attr = a_attr.sortable_active_desc -%}
+    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::ASC') -%}
+    {% set icon_name = 'desc' -%}
     {{ block('th_sortable_active', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block th_sortable_active %}
-    <th{% with { attr: th_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-        <a href="{{ path(crud.routeName, crud.routeParameters|merge({('sort'): column.id, 'sort-direction': new_sort_direction})) }}"{% with { attr: a_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-            {{- (translate_label) ? label|trans : label }} {{ crud_icon(icon_name) -}}
-        </a>
-    </th>
-{% endblock %}
+{% block th_sortable_active -%}
+    <th{% with { attr: th_attr } %}{{ block('attributes', template_name) }}{% endwith %}><a href="{{ path(crud.routeName, crud.routeParameters|merge({('sort'): column.id, 'sort-direction': new_sort_direction})) }}"{% with { attr: a_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
+        {{- (translate_label) ? label|trans : label }} {{ crud_icon(icon_name) -}}
+    </a></th>
+{%- endblock %}
 
 {# td #}
 
-{% block td %}
-{% apply spaceless %}
-    {% if repeated_value %}
-        {% if td_attr.title is not defined %}
-            {% set title_value = title_value|default(value) %}
-            {% set td_attr = td_attr|merge({title: title_value}) %}
-        {% endif %}
-        {% set value = options.repeated_values_string %}
-    {% endif %}
+{% block td -%}
+    {% if repeated_value -%}
+        {% if td_attr.title is not defined -%}
+            {% set title_value = title_value|default(value) -%}
+            {% set td_attr = td_attr|merge({title: title_value}) -%}
+        {% endif -%}
+        {% set value = options.repeated_values_string -%}
+    {% endif -%}
     <td{% with { attr: td_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{- (options.escape) ? value : value|raw -}}
     </td>
-{% endapply %}
-{% endblock %}
+{%- endblock %}
 
 {# Display settings #}
 
-{% block display_settings %}
-{% apply spaceless %}
-    {% if crud.displayResults %}
-        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-crud-list-id': crud.divIdList} %}
-        {% if modal %}
-            {{ block('display_settings_button_modal', template_name) }}
-            {{ block('display_settings_container_modal', template_name) }}
-        {% else %}
-            {{ block('display_settings_button_without_modal', template_name) }}
-            {{ block('display_settings_container_without_modal', template_name) }}
-        {% endif %}
-    {% endif %}
-{% endapply %}
-{% endblock %}
+{% block display_settings -%}
+    {% if crud.displayResults -%}
+        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-crud-list-id': crud.divIdList} -%}
+        {% if modal -%}
+            {{- block('display_settings_button_modal', template_name) -}}
+            {{- block('display_settings_container_modal', template_name) -}}
+        {% else -%}
+            {{- block('display_settings_button_without_modal', template_name) -}}
+            {{- block('display_settings_container_without_modal', template_name) -}}
+        {% endif -%}
+    {% endif -%}
+{%- endblock %}
 
-{% block display_settings_button_modal %}
-    {# Modal not available in this theme #}
+{% block display_settings_button_modal -%}
+    {# Modal not available in this theme -#}
     {{ block('display_settings_button_without_modal', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_button_without_modal %}
-    {% set button_attr = {'data-modal': '0'} %}
+{% block display_settings_button_without_modal -%}
+    {% set button_attr = {'data-modal': '0'} -%}
     {{ block('display_settings_button', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_button %}
-    {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) %}
-    {% set button_attr = button_attr|default([])|merge({'data-ec-crud-toggle': 'display-settings-button', 'data-display-settings': 'ec-crud-display-settings-'~crud.sessionName}) %}
+{% block display_settings_button -%}
+    {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) -%}
+    {% set button_attr = button_attr|default([])|merge({'data-ec-crud-toggle': 'display-settings-button', 'data-display-settings': 'ec-crud-display-settings-'~crud.sessionName}) -%}
     <button{% with { attr: button_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ crud_icon('display_settings') }} {{ display_settings_text }}
     </button>
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_container_modal %}
-    {# Modal not available in this theme #}
+{% block display_settings_container_modal -%}
+    {# Modal not available in this theme -#}
     {{ block('display_settings_container_without_modal', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_container_without_modal %}
-    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({'data-modal': '0', 'style': 'display: none;'}) %}
+{% block display_settings_container_without_modal -%}
+    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({'data-modal': '0', 'style': 'display: none;'}) -%}
     <div{% with { attr: display_settings_container_attributes } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ block('display_settings_content_without_modal', template_name) }}
     </div>
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_content_modal %}
-    {# Modal not available in this theme #}
+{% block display_settings_content_modal -%}
+    {# Modal not available in this theme -#}
     {{ block('display_settings_content_without_modal', template_name) }}
-{% endblock %}
+{%- endblock %}
 
-{% block display_settings_content_without_modal %}
+{% block display_settings_content_without_modal -%}
     <div>
-        {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) %}
-        {% set display_settings_check_all_text = display_settings_check_all_text|default('display_settings.check_all'|trans({}, 'EcommitCrudBundle')) %}
-        {% set display_settings_uncheck_all_text = display_settings_uncheck_all_text|default('display_settings.uncheck_all'|trans({}, 'EcommitCrudBundle')) %}
+        {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) -%}
+        {% set display_settings_check_all_text = display_settings_check_all_text|default('display_settings.check_all'|trans({}, 'EcommitCrudBundle')) -%}
+        {% set display_settings_uncheck_all_text = display_settings_uncheck_all_text|default('display_settings.uncheck_all'|trans({}, 'EcommitCrudBundle')) -%}
         <h4>{{ display_settings_text }}</h4>
 
         {{ form_start(form) }}
@@ -222,45 +210,39 @@
             </div>
         {{ form_end(form) }}
     </div>
-{% endblock %}
+{%- endblock %}
 
 {# search_form_start #}
 
-{% block search_form_start %}
-{% apply spaceless %}
-    {% if form_attr.novalidate is not defined %}
-        {% set form_attr = form_attr|merge({novalidate: 'novalidate'}) %}
-    {% endif %}
+{% block search_form_start -%}
+    {% if form_attr.novalidate is not defined -%}
+        {% set form_attr = form_attr|merge({novalidate: 'novalidate'}) -%}
+    {% endif -%}
     {{ form_start(crud.searchForm, {'attr': form_attr}) }}
-{% endapply %}
-{% endblock %}
+{%- endblock %}
 
 {# search_form_submit #}
 
-{% block search_form_submit %}
-    {% apply spaceless %}
-        {# The CSRF token is rendered here because templates may close the form with a raw "</form>" tag (without form_end) #}
-        {% if crud.searchForm._token is defined and not crud.searchForm._token.rendered %}
-            {{ form_widget(crud.searchForm._token) }}
-        {% endif %}
+{% block search_form_submit -%}
+    {# The CSRF token is rendered here because templates may close the form with a raw "</form>" tag (without form_end) -#}
+    {% if crud.searchForm._token is defined and not crud.searchForm._token.rendered -%}
+        {{- form_widget(crud.searchForm._token) -}}
+    {% endif -%}
 
-        {% set submit_text = submit_text|default('search.submit'|trans({}, 'EcommitCrudBundle')) %}
-        <button type="submit" {% with { attr: button_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
-            {{ crud_icon('search') }} {{ submit_text }}
-        </button>
-    {% endapply %}
-{% endblock %}
+    {% set submit_text = submit_text|default('search.submit'|trans({}, 'EcommitCrudBundle')) -%}
+    <button type="submit" {% with { attr: button_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
+        {{ crud_icon('search') }} {{ submit_text }}
+    </button>
+{%- endblock %}
 
 {# search_form_reset #}
 
-{% block search_form_reset %}
-{% apply spaceless %}
-    {% set reset_text = reset_text|default('search.reset'|trans({}, 'EcommitCrudBundle')) %}
+{% block search_form_reset -%}
+    {% set reset_text = reset_text|default('search.reset'|trans({}, 'EcommitCrudBundle')) -%}
     <button type="button" {% with { attr: button_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ crud_icon('reset') }} {{ reset_text }}
     </button>
-{% endapply %}
-{% endblock %}
+{%- endblock %}
 
 {# Attributes #}
 
