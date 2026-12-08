@@ -64,13 +64,13 @@ class EntityFilter extends AbstractFilter
         if ($options['multiple']) {
             $field->addModelTransformer(
                 new ReversedTransformer(
-                    new EntitiesToIdsTransformer($typeOptions['query_builder'], $identifier, $typeOptions['choice_label'], false, $options['max_elements'])
+                    new EntitiesToIdsTransformer($typeOptions['query_builder'], $identifier, false, $options['max_elements'])
                 )
             );
         } else {
             $field->addModelTransformer(
                 new ReversedTransformer(
-                    new EntityToIdTransformer($typeOptions['query_builder'], $identifier, $typeOptions['choice_label'], false)
+                    new EntityToIdTransformer($typeOptions['query_builder'], $identifier, false)
                 )
             );
         }

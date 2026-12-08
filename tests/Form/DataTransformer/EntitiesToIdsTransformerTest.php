@@ -15,39 +15,170 @@ namespace Ecommit\CrudBundle\Tests\Form\DataTransformer;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
-use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Symfony\Component\Form\DataTransformerInterface;
+use Symfony\Component\Form\Exception\TransformationFailedException;
+use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
-class EntitiesToIdsTransformerTest extends EntitiesToChoicesTransformerTest
+class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
 {
     protected function createTransformer(...$args): DataTransformerInterface
     {
         return new EntitiesToIdsTransformer(...$args);
     }
 
-    public static function getTestTransformProvider(): array
+    public function testTransform(): void
     {
-        $closure = static fn (Tag $tag) => \sprintf('name: %s', $tag->getName());
+        $collection = new ArrayCollection();
+        $collection->add($this->em->find(Tag::class, 1));
+        $collection->add($this->em->find(Tag::class, 3));
 
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $this->assertSame(['1', '3'], $transformer->transform($collection));
+    }
+
+    public function testTransformNullValue(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $this->assertSame([], $transformer->transform(null));
+    }
+
+    public function testTransformNotCollection(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $this->expectException(UnexpectedTypeException::class);
+        $transformer->transform([]);
+    }
+
+    public function testReverseTransform(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $collection = $transformer->reverseTransform(['1', '3']);
+        $this->assertEquals(new ArrayCollection([
+            $this->em->find(Tag::class, 1),
+            $this->em->find(Tag::class, 3),
+        ]), $collection);
+    }
+
+    /**
+     * @dataProvider getTestReverseTransformNullValueProvider
+     */
+    public function testReverseTransformNullValue($value): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform($value));
+    }
+
+    public static function getTestReverseTransformNullValueProvider(): array
+    {
         return [
-            [null, ['1', '3']], // Choice label: null
-            ['name', ['1', '3']], // Choice label: property
-            [$closure, ['1', '3']], // Choice label: closure
+            [''],
+            [null],
+            [[]],
         ];
     }
 
-    public function testTransformWithChoiceLabelError(): void
+    public function testReverseTransformNotArray(): void
     {
-        $entity = $this->em->getRepository(EntityManyToOne::class)->find(1);
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
-        $collection = new ArrayCollection();
-        $collection->add($entity);
+        $this->expectException(TransformationFailedException::class);
+        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform('string'));
+    }
 
-        $queryBuilder = $this->em->getRepository(EntityManyToOne::class)->createQueryBuilder('e')->select('e');
-        $transformer = $this->createTransformer($queryBuilder, 'id', null, false, 10);
+    public function testReverseTransformRemoveNotScalarValues(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
-        // No throws exception
-        $this->assertSame(['1'], $transformer->transform($collection));
+        $collection = $transformer->reverseTransform(['1', ['val'], '3']);
+        $this->assertEquals(new ArrayCollection([
+            $this->em->find(Tag::class, 1),
+            $this->em->find(Tag::class, 3),
+        ]), $collection);
+    }
+
+    public function testReverseTransformWithEntityNotFoundIgnore(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $collection = $transformer->reverseTransform(['1', '999999', '3']);
+        $this->assertEquals(new ArrayCollection([
+            $this->em->find(Tag::class, 1),
+            $this->em->find(Tag::class, 3),
+        ]), $collection);
+    }
+
+    public function testReverseTransformWithEntityNotFoundThrowsException(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', true, 10);
+
+        $this->expectException(TransformationFailedException::class);
+        $this->expectExceptionMessage('Entities not found');
+        $transformer->reverseTransform(['1', '999999', '3']);
+    }
+
+    public function testReverseTransformWithAllEntitiesNotFoundIgnore(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $collection = $transformer->reverseTransform(['1000', '999999', '3000']);
+        $this->assertEquals(new ArrayCollection(), $collection);
+    }
+
+    public function testReverseTransformWithAllEntitiesNotFoundThrowsException(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', true, 10);
+
+        $this->expectException(TransformationFailedException::class);
+        $this->expectExceptionMessage('Entities not found');
+        $transformer->reverseTransform(['1000', '999999', '3000']);
+    }
+
+    public function testReverseTransformWithDuplicates(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
+
+        $collection = $transformer->reverseTransform(['1', '1', '3']);
+        $this->assertEquals(new ArrayCollection([
+            $this->em->find(Tag::class, 1),
+            $this->em->find(Tag::class, 3),
+        ]), $collection);
+    }
+
+    public function testReverseTransformMaxError(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'id', false, 2);
+
+        $this->expectException(TransformationFailedException::class);
+        $this->expectExceptionMessage('This collection should contain 2 elements or less.');
+        $transformer->reverseTransform(['1', '2', '3']);
+    }
+
+    public function testReverseTransformQueryError(): void
+    {
+        $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
+        $transformer = $this->createTransformer($queryBuilder, 'badIdentifier', false, 10);
+
+        $this->expectException(TransformationFailedException::class);
+        $this->expectExceptionMessage('Tranformation: Query Error');
+        $transformer->reverseTransform(['1', '1', '3']);
     }
 }

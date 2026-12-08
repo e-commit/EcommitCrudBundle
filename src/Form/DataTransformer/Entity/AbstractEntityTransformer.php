@@ -24,7 +24,7 @@ abstract class AbstractEntityTransformer implements DataTransformerInterface
     protected PropertyAccessor $accessor;
     protected array $cachedResults = [];
 
-    public function __construct(protected QueryBuilder $queryBuilder, protected string $identifier, protected mixed $choiceLabel, protected bool $throwExceptionIfValueNotFoundInReverse)
+    public function __construct(protected QueryBuilder $queryBuilder, protected string $identifier, protected bool $throwExceptionIfValueNotFoundInReverse)
     {
         $this->accessor = PropertyAccess::createPropertyAccessor();
     }
@@ -46,20 +46,5 @@ abstract class AbstractEntityTransformer implements DataTransformerInterface
             $this->identifier,
             $id,
         ]));
-    }
-
-    protected function extractLabel(object $entity): string
-    {
-        if ($this->choiceLabel) {
-            if ($this->choiceLabel instanceof \Closure) {
-                return (string) $this->choiceLabel->__invoke($entity);
-            }
-
-            return (string) $this->accessor->getValue($entity, $this->choiceLabel);
-        } elseif (method_exists($entity, '__toString')) {
-            return (string) $entity;
-        }
-
-        throw new \Exception('"choice_label" option or "__toString" method must be defined"');
     }
 }

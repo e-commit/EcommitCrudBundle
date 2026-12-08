@@ -18,6 +18,7 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Form\Type\EntityAjaxType;
+use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -117,7 +118,7 @@ class EntityAjaxTypeTest extends KernelTestCase
         $this->assertTrue($field->isValid());
         $expectedModelData = $this->buildData($this->em, $expectedModelData, $expectedDataBuilderName);
         $this->assertEquals($expectedModelData, $field->getData());
-        $this->assertEquals($expectedViewData, $field->getViewData());
+        $this->assertEquals($expectedViewData, $field->createView()->vars['value']);
     }
 
     public static function getTestSubmitProvider(): array
@@ -185,7 +186,7 @@ class EntityAjaxTypeTest extends KernelTestCase
 
         $this->assertTrue($field->isSynchronized());
         $this->assertFalse($field->isValid());
-        $this->assertSame(['2' => 'tag2'], $field->getViewData());
+        $this->assertSame(['2' => 'tag2'], $field->createView()->vars['value']);
     }
 
     /**
@@ -216,7 +217,7 @@ class EntityAjaxTypeTest extends KernelTestCase
         $this->assertSame($expectedValid, $field->isValid());
         $expectedModelData = $this->buildData($this->em, $expectedModelData, $expectedDataBuilderName);
         $this->assertEquals($expectedModelData, $field->getData());
-        $this->assertEquals($expectedViewData, $field->getViewData()); // Twig doesn't display invalid list
+        $this->assertEquals($expectedViewData, $field->createView()->vars['value']); // Twig doesn't display invalid list
     }
 
     public static function getTestSubmitWithQueryBuilderProvider(): array
@@ -266,6 +267,19 @@ class EntityAjaxTypeTest extends KernelTestCase
             ['name', ['2' => 'tag2']],
             [$closure, ['2' => 'name: tag2']],
         ];
+    }
+
+    public function testViewWithChoiceLabelError(): void
+    {
+        $field = $this->factory->create(EntityAjaxType::class, $this->em->find(EntityManyToOne::class, 1), [
+            'class' => EntityManyToOne::class,
+            'route_name' => 'fake_route',
+            'data_class' => null,
+        ]);
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('"choice_label" option or "__toString" method must be defined"');
+        $field->createView();
     }
 
     public function testViewWithRouteParameters(): void

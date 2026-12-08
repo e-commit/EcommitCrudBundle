@@ -16,8 +16,8 @@ namespace Ecommit\CrudBundle\Form\Type;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
-use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToChoicesTransformer;
-use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToChoiceTransformer;
+use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
+use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Exception\InvalidConfigurationException;
 use Symfony\Component\Form\Exception\RuntimeException;
@@ -26,6 +26,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Routing\RouterInterface;
 
 class EntityAjaxType extends AbstractType
@@ -50,11 +51,11 @@ class EntityAjaxType extends AbstractType
     {
         if ($options['multiple']) {
             $builder->addViewTransformer(
-                new EntitiesToChoicesTransformer($options['query_builder'], $options['identifier'], $options['choice_label'], true, $options['max_elements'])
+                new EntitiesToIdsTransformer($options['query_builder'], $options['identifier'], true, $options['max_elements'])
             );
         } else {
             $builder->addViewTransformer(
-                new EntityToChoiceTransformer($options['query_builder'], $options['identifier'], $options['choice_label'], true)
+                new EntityToIdTransformer($options['query_builder'], $options['identifier'], true)
             );
         }
     }
@@ -68,6 +69,38 @@ class EntityAjaxType extends AbstractType
         if ($options['multiple']) {
             $view->vars['full_name'] .= '[]';
         }
+
+        if ($form->isSynchronized()) {
+            // Selected entities (id => label)
+            $data = $form->getNormData();
+            if ($options['multiple']) {
+                $view->vars['value'] = $this->getChoices($data ?? [], $options);
+            } elseif (\is_object($data)) {
+                $view->vars['value'] = $this->getChoices([$data], $options);
+            }
+        }
+    }
+
+    protected function getChoices(iterable $entities, array $options): array
+    {
+        $accessor = PropertyAccess::createPropertyAccessor();
+        $choiceLabel = $options['choice_label'];
+
+        $choices = [];
+        foreach ($entities as $entity) {
+            if ($choiceLabel instanceof \Closure) {
+                $label = $choiceLabel($entity);
+            } elseif (null !== $choiceLabel && '' !== $choiceLabel) {
+                $label = $accessor->getValue($entity, $choiceLabel);
+            } elseif (method_exists($entity, '__toString')) {
+                $label = $entity;
+            } else {
+                throw new \Exception('"choice_label" option or "__toString" method must be defined"');
+            }
+            $choices[(string) $accessor->getValue($entity, $options['identifier'])] = (string) $label;
+        }
+
+        return $choices;
     }
 
     public function configureOptions(OptionsResolver $resolver): void

@@ -13,11 +13,21 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\DataTransformer\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\QueryBuilder;
+use Ecommit\ScalarValues\ScalarValues;
+use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
+use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
-class EntitiesToIdsTransformer extends EntitiesToChoicesTransformer
+class EntitiesToIdsTransformer extends AbstractEntityTransformer
 {
+    public function __construct(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse, protected int $maxResults)
+    {
+        parent::__construct($queryBuilder, $identifier, $throwExceptionIfValueNotFoundInReverse);
+    }
+
     public function transform(mixed $value): mixed
     {
         if (null === $value) {
@@ -36,5 +46,52 @@ class EntitiesToIdsTransformer extends EntitiesToChoicesTransformer
         }
 
         return $results;
+    }
+
+    public function reverseTransform(mixed $value): mixed
+    {
+        $collection = new ArrayCollection();
+
+        if ('' === $value || null === $value) {
+            return $collection;
+        }
+
+        if (!\is_array($value)) {
+            throw new TransformationFailedException('This collection must be an array');
+        }
+        $value = ScalarValues::filterScalarValues($value);
+
+        if (0 === \count($value)) {
+            return $collection;
+        }
+        $value = array_unique($value);
+        if (\count($value) > $this->maxResults) {
+            throw new TransformationFailedException(\sprintf('This collection should contain %s elements or less.', $this->maxResults));
+        }
+
+        $hash = $this->getCacheHash($value);
+        if (\array_key_exists($hash, $this->cachedResults)) {
+            $collection = $this->cachedResults[$hash];
+        } else {
+            // Result not in cache
+
+            try {
+                $queryBuilderLoader = new ORMQueryBuilderLoader($this->queryBuilder);
+
+                foreach ($queryBuilderLoader->getEntitiesByIds($this->identifier, $value) as $entity) {
+                    $collection->add($entity);
+                }
+            } catch (\Exception $exception) {
+                throw new TransformationFailedException('Tranformation: Query Error');
+            }
+
+            if ($collection->count() !== \count($value) && $this->throwExceptionIfValueNotFoundInReverse) {
+                throw new TransformationFailedException('Entities not found');
+            }
+
+            $this->cachedResults[$hash] = $collection; // Saves result in cache
+        }
+
+        return $collection;
     }
 }

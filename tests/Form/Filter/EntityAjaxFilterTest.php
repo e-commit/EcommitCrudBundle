@@ -90,7 +90,7 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->assertTrue($field->isSynchronized());
         $this->assertTrue($field->isValid());
         $this->assertSame($expectedModelData, $field->getData());
-        $this->assertSame($expectedViewData, $field->getViewData());
+        $this->assertSame($expectedViewData, $field->createView()->vars['value']);
     }
 
     public static function getTestSubmitProvider(): array
@@ -239,7 +239,7 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedValid, $field->isSynchronized());
         $this->assertSame($expectedValid, $field->isValid());
         $this->assertSame($expectedModelData, $field->getData());
-        $this->assertSame($expectedViewData, $field->getViewData()); // Twig doesn't display invalid list
+        $this->assertSame($expectedViewData, $field->createView()->vars['value']); // Twig doesn't display invalid list
     }
 
     public static function getTestSubmitWithQueryBuilderProvider(): array
