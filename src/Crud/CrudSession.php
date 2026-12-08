@@ -96,17 +96,6 @@ final class CrudSession
         return $instance;
     }
 
-    /**
-     * @internal
-     */
-    public function updateUserCrudSettings(UserCrudSettings $crudSettings): void
-    {
-        $crudSettings->setMaxPerPage($this->maxPerPage);
-        $crudSettings->setDisplayedColumns($this->displayedColumns);
-        $crudSettings->setSort($this->sort);
-        $crudSettings->setSortDirection($this->sortDirection);
-    }
-
     public function getMaxPerPage(): int
     {
         return $this->maxPerPage;

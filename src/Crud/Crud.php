@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Crud;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Entity\UserCrudInterface;
@@ -579,17 +580,8 @@ final class Crud
 
         if ($this->options['persistent_settings']) {
             // Remove settings in database
-            $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);
-            $user = $this->container->get('security.token_storage')->getToken()->getUser();
-            $userMetadata = $em->getClassMetadata($user::class);
-            $userIdentifier = $userMetadata->getSingleIdentifierFieldName();
-            $em->createQueryBuilder()
-                ->delete(UserCrudSettings::class, 's')
-                ->andWhere('s.user = :user AND s.crudName = :crud_name')
-                ->setParameter('user', $userMetadata->getIdentifierValues($user)[$userIdentifier], $userMetadata->getTypeOfField($userIdentifier)) // The type is required (e.g. UUID)
-                ->setParameter('crud_name', $this->getSessionName())
-                ->getQuery()
-                ->execute();
+            [$connection, $table, $identifier, $types] = $this->getSettingsTable();
+            $connection->delete($table, $identifier, $types);
         }
 
         $this->createDisplaySettingsForm();
@@ -868,62 +860,98 @@ final class Crud
 
         // Save in database
         if ($this->options['persistent_settings'] && $this->updateDatabase) {
-            $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);
-            if ($this->hasPendingChanges($em)) {
-                // The flush would also save the entities of the application (e.g. modified by an invalid form)
-                return;
+            $this->saveInDatabase();
+        }
+    }
+
+    /**
+     * Direct SQL queries: a flush would also save the entities of the application (e.g. modified by an invalid form).
+     */
+    protected function saveInDatabase(): void
+    {
+        [$connection, $table, $identifier, $types, $values] = $this->getSettingsTable();
+
+        if ($this->settingsExist($connection, $table, $identifier, $types)) {
+            $connection->update($table, $values, $identifier, $types);
+
+            return;
+        }
+
+        // Create settings in database only if not default values
+        if ($this->sessionValues->getDisplayedColumns() != $this->getDefaultDisplayedColumns()
+            || $this->sessionValues->getMaxPerPage() != $this->getDefaultMaxPerPage()
+            || $this->sessionValues->getSortDirection() != $this->getDefaultSortDirection()
+            || $this->sessionValues->getSort() != $this->getDefaultSort()
+        ) {
+            // If the application has already started a transaction, it must remain usable after an error
+            $savepoint = $connection->isTransactionActive() ? 'ecommit_crud_settings' : null;
+            if (null !== $savepoint) {
+                $connection->createSavepoint($savepoint);
             }
-
-            $repository = $this->container->get('doctrine')->getRepository(UserCrudSettings::class);
-            $criteria = [
-                'user' => $this->container->get('security.token_storage')->getToken()->getUser(),
-                'crudName' => $this->getSessionName(),
-            ];
-            $objectDatabase = $repository->findOneBy($criteria);
-
-            if ($objectDatabase) {
-                // Update object in database
-                $this->sessionValues->updateUserCrudSettings($objectDatabase);
-                $em->flush();
-            } else {
-                // Create object in database only if not default values
-                if ($this->sessionValues->getDisplayedColumns() != $this->getDefaultDisplayedColumns()
-                    || $this->sessionValues->getMaxPerPage() != $this->getDefaultMaxPerPage()
-                    || $this->sessionValues->getSortDirection() != $this->getDefaultSortDirection()
-                    || $this->sessionValues->getSort() != $this->getDefaultSort()
-                ) {
-                    $objectDatabase = new UserCrudSettings(
-                        $this->container->get('security.token_storage')->getToken()->getUser(),
-                        $this->getSessionName(),
-                        $this->sessionValues->getMaxPerPage(),
-                        $this->sessionValues->getDisplayedColumns(),
-                        $this->sessionValues->getSort(),
-                        $this->sessionValues->getSortDirection()
-                    );
-                    try {
-                        $em->persist($objectDatabase);
-                        $em->flush();
-                    } catch (UniqueConstraintViolationException $exception) {
-                        // Race condition: if the settings have just been created by a concurrent request, they are kept
-                        if (null === $repository->findOneBy($criteria)) {
-                            throw $exception;
-                        }
-                    }
+            try {
+                $connection->insert($table, $identifier + $values, $types);
+            } catch (UniqueConstraintViolationException) {
+                // Race condition: the settings have just been created by a concurrent request
+                if (null !== $savepoint) {
+                    $connection->rollbackSavepoint($savepoint);
                 }
+                $connection->update($table, $values, $identifier, $types);
             }
         }
     }
 
-    protected function hasPendingChanges(EntityManagerInterface $em): bool
+    protected function settingsExist(Connection $connection, string $table, array $identifier, array $types): bool
     {
-        // Clone: computeChangeSets must not change the state of the application (e.g. refresh would no longer cancel the changes)
-        $unitOfWork = clone $em->getUnitOfWork();
-        $unitOfWork->computeChangeSets();
+        $queryBuilder = $connection->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from($table);
+        foreach ($identifier as $column => $value) {
+            $queryBuilder->andWhere(\sprintf('%s = %s', $column, $queryBuilder->createNamedParameter($value, $types[$column])));
+        }
 
-        return [] !== $unitOfWork->getScheduledEntityInsertions()
-            || [] !== $unitOfWork->getScheduledEntityUpdates()
-            || [] !== $unitOfWork->getScheduledEntityDeletions()
-            || [] !== $unitOfWork->getScheduledCollectionUpdates()
-            || [] !== $unitOfWork->getScheduledCollectionDeletions();
+        return (int) $queryBuilder->executeQuery()->fetchOne() > 0;
+    }
+
+    /**
+     * The columns are read from the Doctrine mapping.
+     *
+     * @return array{Connection, string, array<string, mixed>, array<string, string>, array<string, mixed>} Connection, table, identifier, types, values
+     */
+    protected function getSettingsTable(): array
+    {
+        /** @var EntityManagerInterface $em */
+        $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);
+        $platform = $em->getConnection()->getDatabasePlatform();
+        $quoteStrategy = $em->getConfiguration()->getQuoteStrategy();
+        $metadata = $em->getClassMetadata(UserCrudSettings::class);
+
+        /** @var UserCrudInterface $user */
+        $user = $this->container->get('security.token_storage')->getToken()->getUser();
+        $userMetadata = $em->getClassMetadata($user::class);
+        $userField = $userMetadata->getSingleIdentifierFieldName();
+        $userColumn = $metadata->getSingleAssociationJoinColumnName('user');
+        $identifier = [$userColumn => $userMetadata->getIdentifierValues($user)[$userField]];
+        $types = [$userColumn => (string) $userMetadata->getTypeOfField($userField)];
+
+        $settings = new UserCrudSettings(
+            $user,
+            $this->getSessionName(),
+            $this->sessionValues->getMaxPerPage(),
+            $this->sessionValues->getDisplayedColumns(),
+            $this->sessionValues->getSort(),
+            $this->sessionValues->getSortDirection()
+        );
+        $values = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            $column = $quoteStrategy->getColumnName($field, $metadata, $platform);
+            $types[$column] = (string) $metadata->getTypeOfField($field);
+            if ($metadata->isIdentifier($field)) {
+                $identifier[$column] = $metadata->getFieldValue($settings, $field);
+            } else {
+                $values[$column] = $metadata->getFieldValue($settings, $field);
+            }
+        }
+
+        return [$em->getConnection(), $quoteStrategy->getTableName($metadata, $platform), $identifier, $types, $values];
     }
 }

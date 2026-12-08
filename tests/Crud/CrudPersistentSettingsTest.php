@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Tests\Crud;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
@@ -91,19 +92,43 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort());
     }
 
-    public function testCreateSettingsWithConcurrentRequest(): void
+    /**
+     * @dataProvider getBoolProvider
+     */
+    public function testCreateSettingsWithConcurrentRequest(bool $inTransaction): void
     {
-        $this->simulateConcurrentRequest();
+        $connection = $this->em->getConnection();
+        $connection->insert('user_crud_settings', [
+            'user_id' => $this->user->getUserId(),
+            'crud_name' => self::CRUD_NAME,
+            'max_per_page' => 50,
+            'displayed_columns' => '["firstName"]',
+            'sort' => 'username',
+            'sort_direction' => Crud::ASC,
+        ]);
+        if ($inTransaction) {
+            $connection->beginTransaction();
+        }
 
-        $crud = $this->createRealCrud();
+        // The settings are not found: they are created by a concurrent request just after the search
+        $crudConfig = $this->createValidCrudConfig(new CrudConfig(self::CRUD_NAME))
+            ->setPersistentSettings(true);
+        static::getContainer()->get('request_stack')->getCurrentRequest()->query->set('sort-direction', Crud::DESC);
+        $this->getMockBuilder(Crud::class)
+            ->setConstructorArgs([$crudConfig->getOptions(), static::getContainer()->get('ecommit_crud.locator')])
+            ->onlyMethods(['settingsExist'])
+            ->getMock();
 
-        $this->assertFalse($this->em->isOpen()); // The unique constraint has been violated
-        $this->assertSettings('username'); // Settings of the concurrent request
-        $this->assertSame('firstName', $crud->getSessionValues()->getSort());
+        if ($inTransaction) {
+            $connection->commit();
+        }
+        $this->assertTrue($this->em->isOpen());
+        $this->assertSettings('firstName');
+    }
 
-        // The results can be displayed
-        $crud->build();
-        $this->assertGreaterThan(0, \count($crud->getPaginator()));
+    public static function getBoolProvider(): array
+    {
+        return [[false], [true]];
     }
 
     public function testResetSettings(): void
@@ -120,51 +145,53 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSame(0, $this->countSettings());
     }
 
-    public function testSettingsAreNotSavedIfEntityIsModified(): void
+    public function testEntitiesOfApplicationAreNotSaved(): void
     {
         $lastName = $this->user->getLastName();
-        $property = new \ReflectionProperty(TestUser::class, 'lastName');
         $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $listener = new class {
+            public int $calls = 0;
 
-        // Create settings: entity modified by an invalid form
-        $property->setValue($this->user, 'INVALID');
-        $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort()); // Saved in session
+            public function onFlush(): void
+            {
+                ++$this->calls;
+            }
+        };
+        $this->em->getEventManager()->addEventListener(Events::onFlush, $listener);
+
+        // Entity modified by an invalid form
+        (new \ReflectionProperty(TestUser::class, 'lastName'))->setValue($this->user, 'INVALID');
+
+        // Create settings
+        $this->createRealCrud();
+        $this->assertSettings('firstName');
+
+        // Update settings
+        $query->set('sort', 'username');
+        $this->createRealCrud();
+        $this->assertSettings('username');
+
+        // Delete settings
+        $query->remove('sort');
+        $query->set('resetsettings', '1');
+        $this->createRealCrud();
         $this->assertSame(0, $this->countSettings());
+
         $this->assertSame($lastName, $this->getLastNameInDatabase());
+        $this->assertSame(0, $listener->calls);
 
         // The application can cancel the changes
         $this->em->refresh($this->user);
         $this->em->flush();
         $this->assertSame($lastName, $this->getLastNameInDatabase());
-
-        // Not modified: settings are saved
-        $query->set('sort-direction', Crud::ASC);
-        $this->createRealCrud();
-        $this->assertSame(1, $this->countSettings());
-
-        // Update settings: entity modified by an invalid form
-        $property->setValue($this->user, 'INVALID');
-        $query->set('sort-direction', Crud::DESC);
-        $this->createRealCrud();
-        $this->assertSame(Crud::ASC, $this->em->getConnection()->fetchOne('SELECT sort_direction FROM user_crud_settings WHERE crud_name = ?', [self::CRUD_NAME]));
-        $this->assertSame($lastName, $this->getLastNameInDatabase());
-
-        // The application can save the changes
-        $this->em->getConnection()->beginTransaction();
-        $this->em->flush();
-        $this->assertSame('INVALID', $this->getLastNameInDatabase());
-        $this->em->getConnection()->rollBack();
     }
 
-    public function testSettingsAreNotSavedIfEntityIsPersisted(): void
+    public function testCreateSettingsWithDetachedUser(): void
     {
-        $newUser = clone $this->user;
-        (new \ReflectionProperty(TestUser::class, 'userId'))->setValue($newUser, null);
-        $this->em->persist($newUser);
+        $this->em->clear();
 
         $this->createRealCrud();
-        $this->assertSame(0, $this->countSettings());
-        $this->assertNull($newUser->getUserId());
+        $this->assertSettings('firstName');
     }
 
     protected function countSettings(): int
@@ -185,34 +212,16 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         return static::getContainer()->get('ecommit_crud.factory')->create($crudConfig->getOptions());
     }
 
-    /**
-     * Creates the settings between the search and the insertion of the settings by the CRUD.
-     */
-    protected function simulateConcurrentRequest(): void
-    {
-        $listener = new class($this->user->getUserId()) {
-            public function __construct(private int $userId)
-            {
-            }
-
-            public function onFlush($args): void
-            {
-                $args->getObjectManager()->getConnection()->insert('user_crud_settings', [
-                    'user_id' => $this->userId,
-                    'crud_name' => 'persistent_settings_test',
-                    'max_per_page' => 50,
-                    'displayed_columns' => '["firstName"]',
-                    'sort' => 'username',
-                    'sort_direction' => 'DESC',
-                ]);
-            }
-        };
-        $this->em->getEventManager()->addEventListener(Events::onFlush, $listener);
-    }
-
     protected function assertSettings(string $expectedSort): void
     {
-        $settings = $this->em->getRepository(UserCrudSettings::class)->findBy(['crudName' => self::CRUD_NAME]);
+        $settings = $this->em->createQueryBuilder()
+            ->select('s')
+            ->from(UserCrudSettings::class, 's')
+            ->andWhere('s.crudName = :crud_name')
+            ->setParameter('crud_name', self::CRUD_NAME)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
 
         $this->assertCount(1, $settings);
         $this->assertSame($expectedSort, $settings[0]->getSort());

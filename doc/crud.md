@@ -163,8 +163,6 @@ Explications de getCrudOptions():
 * On définit par la fonction `setRoute` la route Ajax utilisée pour mettre à jour notre liste
 * On active par la fonction `setPersistentSettings` l'enregistrement des propriétés d'affichage des utilisateurs en base de données. Par défaut, désactivé.
   Ignoré si l'utilisateur connecté n'implémente pas [`UserCrudInterface`](install.md) (exemple : utilisateur en mémoire).
-  Pas d'enregistrement non plus si l'application a des entités Doctrine modifiées et pas encore enregistrées (`flush`) lors de la
-  création du CRUD : les propriétés restent alors en session.
 * On retourne notre objet créé pour la création du CRUD
 
 ## Ajout templates

@@ -118,26 +118,6 @@ class CrudSessionTest extends TestCase
         );
     }
 
-    public function testUpdateUserCrudSettings(): void
-    {
-        $crudSession = $this->createCrudSession($this->createSearcher());
-
-        $userCrudSettings = new UserCrudSettings(
-            $this->createMock(UserCrudInterface::class),
-            'crud_name',
-            10,
-            ['col2'],
-            'sort2',
-            Crud::DESC,
-        );
-        $crudSession->updateUserCrudSettings($userCrudSettings);
-
-        $this->assertSame(100, $userCrudSettings->getMaxPerPage());
-        $this->assertSame(['col1'], $userCrudSettings->getDisplayedColumns());
-        $this->assertSame('sort1', $userCrudSettings->getSort());
-        $this->assertSame(Crud::ASC, $userCrudSettings->getSortDirection());
-    }
-
     public function testMaxPerPage(): void
     {
         $crudSession = $this->createCrudSession();
