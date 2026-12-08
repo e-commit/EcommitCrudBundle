@@ -631,6 +631,17 @@ final class Crud
      */
     protected function checkCrudSession(): void
     {
+        // Typed property added to the searcher since the session was saved: it is not initialized ("unserialize" does not
+        // call the constructor) => The search is lost
+        $defaultData = $this->getSearchFormBuilder()?->getDefaultData();
+        $searchFormData = $this->sessionValues->getSearchFormData();
+        if (null !== $defaultData && null !== $searchFormData) {
+            $defaultData = $this->sessionValues->setSearchFormData($defaultData)->getSearchFormData(); // Only serialized properties
+            if ([] !== array_diff_key((array) $defaultData, (array) $searchFormData)) {
+                $this->sessionValues = $this->sessionValues->setSearchFormData(null)->setSearchFormIsSubmittedAndValid(false)->setPage(1);
+            }
+        }
+
         // Forces change => checks
         $this->changeMaxPerPage($this->sessionValues->getMaxPerPage());
         $this->changeColumnsDisplayed($this->sessionValues->getDisplayedColumns());
