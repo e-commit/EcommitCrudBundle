@@ -27,6 +27,7 @@
 * [Tri par défaut personnalisé](cookbook/sort.md)
 * [Configuration par défaut des templates des CRUD](cookbook/template_configuration.md)
 * [Colonnes virtuelles](cookbook/virtual_columns.md)
+* [Suppression des propriétés d'affichage d'un utilisateur](cookbook/persistent_settings.md)
 
 ## Migrations
 

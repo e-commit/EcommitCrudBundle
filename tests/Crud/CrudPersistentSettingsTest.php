@@ -19,7 +19,9 @@ use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
+use Ecommit\CrudBundle\Crud\UserSettingsManager;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
+use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestAdmin;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -56,7 +58,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSettings('firstName');
     }
 
-    public function testPersistentSettingsAreDisabledIfUserIsNotUserCrudInterface(): void
+    public function testPersistentSettingsAreDisabledIfUserIsNotEntity(): void
     {
         $user = new InMemoryUser('AudeJavel', null, ['ROLE_USER']);
         static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
@@ -99,6 +101,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
     {
         $connection = $this->em->getConnection();
         $connection->insert('user_crud_settings', [
+            'user_class' => TestUser::class,
             'user_id' => $this->user->getUserId(),
             'crud_name' => self::CRUD_NAME,
             'max_per_page' => 50,
@@ -142,6 +145,34 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $crud = $this->createRealCrud();
 
         $this->assertSame('username', $crud->getSessionValues()->getSort());
+        $this->assertSame(0, $this->countSettings());
+    }
+
+    public function testSeveralUserClasses(): void
+    {
+        $admin = new TestAdmin($this->user); // Same identifier
+        $this->em->persist($admin);
+        $this->em->flush();
+        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+
+        $this->createRealCrud();
+        $this->assertSettings('firstName');
+
+        // The settings of the first class are not used
+        static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
+        $query->remove('sort');
+        $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort());
+        $query->set('sort', 'firstName');
+        $this->createRealCrud();
+        $this->assertSame(2, $this->countSettings());
+
+        // The settings are deleted with the user
+        $this->em->remove($admin);
+        $this->em->flush();
+        $this->assertSettings('firstName');
+
+        // Manual deletion
+        static::getContainer()->get(UserSettingsManager::class)->deleteForUser($this->user);
         $this->assertSame(0, $this->countSettings());
     }
 

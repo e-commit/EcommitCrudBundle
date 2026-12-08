@@ -27,12 +27,5 @@
                 <file name="src/Crud/CrudConfig.php" />
             </errorLevel>
         </MissingTemplateParam>
-        <UndefinedClass>
-            <errorLevel type="suppress">
-                <!-- Doctrine ORM v2 support -->
-                <referencedClass name="Doctrine\ORM\Mapping\ClassMetadataInfo"/>
-                <file name="src/EventListener/MappingEntities.php" />
-            </errorLevel>
-        </UndefinedClass>
     </issueHandlers>
 </psalm>

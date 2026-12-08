@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
+use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\PantherTestCase;
 
@@ -319,7 +320,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         $queryBuilder = static::getContainer()->get('doctrine')->getRepository(UserCrudSettings::class)->createQueryBuilder('ucs');
 
         return $queryBuilder->select('ucs')
-            ->leftJoin('ucs.user', 'u')
+            ->innerJoin(TestUser::class, 'u', 'WITH', 'ucs.userId = u.userId')
             ->andWhere('u.username = :username')
             ->setParameter('username', $username)
             ->andWhere('ucs.crudName = :crudName')

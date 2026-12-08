@@ -46,8 +46,11 @@ class TestUserFixtures extends Fixture
             $this->addReference('user_'.$data[0].$data[1], $user);
         }
 
+        $manager->flush();
+
         $userCrudSettings = new UserCrudSettings(
-            $this->getReference('user_EveReste', TestUser::class),
+            TestUser::class,
+            (string) $this->getReference('user_EveReste', TestUser::class)->getUserId(),
             'crud_persistent_settings',
             50,
             ['username', 'firstName'],

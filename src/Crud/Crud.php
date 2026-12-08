@@ -16,7 +16,6 @@ namespace Ecommit\CrudBundle\Crud;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\DisplaySettingsType;
@@ -173,7 +172,7 @@ final class Crud
         $resolver->setAllowedTypes('build_paginator', ['bool', \Closure::class, 'array']);
 
         $resolver->setAllowedTypes('persistent_settings', 'bool');
-        $resolver->setNormalizer('persistent_settings', fn (Options $options, bool $value): bool => $value && $this->container->get('security.token_storage')->getToken()?->getUser() instanceof UserCrudInterface);
+        $resolver->setNormalizer('persistent_settings', fn (Options $options, bool $value): bool => $value && null !== $this->getUserKey());
 
         $resolver->setAllowedTypes('div_id_search', 'string');
         $resolver->setAllowedTypes('div_id_list', 'string');
@@ -846,10 +845,7 @@ final class Crud
         // If persistent settings is enabled -> Retrieve from database
         if ($this->options['persistent_settings']) {
             $objectDatabase = $this->container->get('doctrine')->getRepository(UserCrudSettings::class)->findOneBy(
-                [
-                    'user' => $this->container->get('security.token_storage')->getToken()->getUser(),
-                    'crudName' => $this->getSessionName(),
-                ]
+                $this->getUserKey() + ['crudName' => $this->getSessionName()]
             );
             if ($objectDatabase) {
                 $this->sessionValues = $this->sessionValues->updateFromUserCrudSettings($objectDatabase);
@@ -924,6 +920,14 @@ final class Crud
     }
 
     /**
+     * @return array{userClass: string, userId: string}|null
+     */
+    protected function getUserKey(): ?array
+    {
+        return $this->container->get('ecommit_crud.user_settings_manager')->getUserKey($this->container->get('security.token_storage')->getToken()?->getUser());
+    }
+
+    /**
      * The columns are read from the Doctrine mapping.
      *
      * @return array{Connection, string, array<string, mixed>, array<string, string>, array<string, mixed>} Connection, table, identifier, types, values
@@ -936,22 +940,19 @@ final class Crud
         $quoteStrategy = $em->getConfiguration()->getQuoteStrategy();
         $metadata = $em->getClassMetadata(UserCrudSettings::class);
 
-        /** @var UserCrudInterface $user */
-        $user = $this->container->get('security.token_storage')->getToken()->getUser();
-        $userMetadata = $em->getClassMetadata($user::class);
-        $userField = $userMetadata->getSingleIdentifierFieldName();
-        $userColumn = $metadata->getSingleAssociationJoinColumnName('user');
-        $identifier = [$userColumn => $userMetadata->getIdentifierValues($user)[$userField]];
-        $types = [$userColumn => (string) $userMetadata->getTypeOfField($userField)];
-
+        /** @var array{userClass: string, userId: string} $userKey */
+        $userKey = $this->getUserKey();
         $settings = new UserCrudSettings(
-            $user,
+            $userKey['userClass'],
+            $userKey['userId'],
             $this->getSessionName(),
             $this->sessionValues->getMaxPerPage(),
             $this->sessionValues->getDisplayedColumns(),
             $this->sessionValues->getSort(),
             $this->sessionValues->getSortDirection()
         );
+        $identifier = [];
+        $types = [];
         $values = [];
         foreach ($metadata->getFieldNames() as $field) {
             $column = $quoteStrategy->getColumnName($field, $metadata, $platform);

@@ -55,34 +55,6 @@ ecommit_crud:
     icon_theme: '@EcommitCrud/IconTheme/fontawesome6_solid.html.twig'
 ```
 
-Votre entité Doctrine "utilisateur" doit implémenter l'interface `Ecommit\CrudBundle\Entity\UserCrudInterface`. Exemple :
-
-```php
-<?php
-
-namespace App\Entity;
-
-use Ecommit\CrudBundle\Entity\UserCrudInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
-
-class User implements UserInterface, UserCrudInterface
-{
-    //...
-}
-```
-
-La configuration Doctrine doit être adaptée en conséquence :
-
-```yaml
-#config/packages/doctrine.yaml
-
-doctrine:
-    orm:
-        resolve_target_entities:
-            #Adaptez App\Entity\User en fonction du nom de votre classe utilisateur
-            Ecommit\CrudBundle\Entity\UserCrudInterface: App\Entity\User
-```
-
 Dans votre entrée principale [Webpack Encore](https://symfony.com/doc/current/frontend.html), rajoutez les instructions suivantes :
 
 ```js

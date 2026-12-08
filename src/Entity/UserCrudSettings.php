@@ -15,16 +15,17 @@ namespace Ecommit\CrudBundle\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @psalm-suppress ArgumentTypeCoercion
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'user_crud_settings')]
 class UserCrudSettings
 {
     #[ORM\Id]
-    #[ORM\ManyToOne(targetEntity: 'Ecommit\CrudBundle\Entity\UserCrudInterface')]
-    protected UserCrudInterface $user;
+    #[ORM\Column(type: 'string', length: 255, name: 'user_class')]
+    protected string $userClass;
+
+    #[ORM\Id]
+    #[ORM\Column(type: 'string', length: 255, name: 'user_id')]
+    protected string $userId;
 
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 255, name: 'crud_name')]
@@ -42,14 +43,25 @@ class UserCrudSettings
     #[ORM\Column(type: 'string', length: 4)]
     protected string $sortDirection;
 
-    public function __construct(UserCrudInterface $user, string $crudName, int $maxPerPage, array $displayedColumns, string $sort, string $sortDirection)
+    public function __construct(string $userClass, string $userId, string $crudName, int $maxPerPage, array $displayedColumns, string $sort, string $sortDirection)
     {
-        $this->user = $user;
+        $this->userClass = $userClass;
+        $this->userId = $userId;
         $this->crudName = $crudName;
         $this->maxPerPage = $maxPerPage;
         $this->displayedColumns = $displayedColumns;
         $this->sort = $sort;
         $this->sortDirection = $sortDirection;
+    }
+
+    public function getUserClass(): string
+    {
+        return $this->userClass;
+    }
+
+    public function getUserId(): string
+    {
+        return $this->userId;
     }
 
     public function setCrudName(string $crudName): self
@@ -110,17 +122,5 @@ class UserCrudSettings
     public function getSortDirection(): string
     {
         return $this->sortDirection;
-    }
-
-    public function setUser(\Ecommit\CrudBundle\Entity\UserCrudInterface $user): self
-    {
-        $this->user = $user;
-
-        return $this;
-    }
-
-    public function getUser(): \Ecommit\CrudBundle\Entity\UserCrudInterface
-    {
-        return $this->user;
     }
 }

@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Functional\App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'user')]
-class TestUser implements UserCrudInterface, UserInterface, PasswordAuthenticatedUserInterface
+class TestUser implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]

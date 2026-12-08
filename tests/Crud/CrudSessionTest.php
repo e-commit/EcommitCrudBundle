@@ -15,7 +15,6 @@ namespace Ecommit\CrudBundle\Tests\Crud;
 
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudSession;
-use Ecommit\CrudBundle\Entity\UserCrudInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
@@ -90,7 +89,8 @@ class CrudSessionTest extends TestCase
         $crudSession = $this->createCrudSession($this->createSearcher());
 
         $userCrudSettings = new UserCrudSettings(
-            $this->createMock(UserCrudInterface::class),
+            'user_class',
+            '1',
             'crud_name',
             10,
             ['col2'],
