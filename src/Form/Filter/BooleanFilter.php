@@ -46,7 +46,9 @@ class BooleanFilter extends AbstractFilter
         if (static::VALUE_TRUE === $value) {
             $conditions = [\sprintf('%s = :%s', $options['alias_search'], $parameterTrueName)];
             $queryBuilder->setParameter($parameterTrueName, $options['value_true']);
-            if ($options['not_null_is_true']) {
+            if ($options['not_null_is_true'] && null === $options['value_false']) {
+                $conditions[] = \sprintf('%s IS NOT NULL', $options['alias_search']);
+            } elseif ($options['not_null_is_true']) {
                 $conditions[] = \sprintf('%s IS NOT NULL AND %s != :%s', $options['alias_search'], $options['alias_search'], $parameterFalseName);
                 $queryBuilder->setParameter($parameterFalseName, $options['value_false']);
             }

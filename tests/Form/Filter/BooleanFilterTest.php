@@ -72,6 +72,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
             ['', [], [1, 2, 3, 4]],
             ['T', [], [1]],
             ['T', ['not_null_is_true' => true], [1, 4]],
+            ['T', ['not_null_is_true' => true, 'value_false' => null], [1, 2, 4]],
             ['F', [], [2, 3]],
             ['F', ['null_is_false' => false], [2]],
             ['F', ['value_false' => null], [3]],
