@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Type;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
@@ -29,6 +30,22 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @phpstan-type EntityAjaxTypeResolvedOptions array{
+ *     class: class-string,
+ *     route_name: string,
+ *     route_parameters: array<string, mixed>,
+ *     multiple: bool,
+ *     em: EntityManagerInterface,
+ *     query_builder: QueryBuilder,
+ *     choice_label: (\Closure(object): (scalar|\Stringable|null))|string|null,
+ *     max_elements: int,
+ *     identifier: string,
+ *     ...<string, mixed>
+ * }
+ *
+ * @extends AbstractType<object>
+ */
 class EntityAjaxType extends AbstractType
 {
     public function __construct(private ManagerRegistry $registry, private RouterInterface $router)
@@ -37,38 +54,50 @@ class EntityAjaxType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        if ($options['multiple']) {
-            $builder->addViewTransformer(
-                new EntitiesToIdsTransformer($options['query_builder'], $options['identifier'], true, $options['max_elements'])
-            );
-        } else {
-            $builder->addViewTransformer(
-                new EntityToIdTransformer($options['query_builder'], $options['identifier'], true)
-            );
-        }
+        /** @var EntityAjaxTypeResolvedOptions $options */
+        $transformer = $options['multiple']
+            ? new EntitiesToIdsTransformer($options['query_builder'], $options['identifier'], true, $options['max_elements'])
+            : new EntityToIdTransformer($options['query_builder'], $options['identifier'], true);
+
+        $builder->addViewTransformer($transformer);
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $view->vars['url'] = $this->router->generate($options['route_name'], $options['route_parameters']);
-        $view->vars['multiple'] = $options['multiple'];
-        $view->vars['list_is_synchronized'] = $form->isSynchronized();
+        /**
+         * @var EntityAjaxTypeResolvedOptions                $options
+         * @var array{full_name: string, ...<string, mixed>} $vars
+         */
+        $vars = $view->vars;
+        $vars['url'] = $this->router->generate($options['route_name'], $options['route_parameters']);
+        $vars['multiple'] = $options['multiple'];
+        $vars['list_is_synchronized'] = $form->isSynchronized();
 
         if ($options['multiple']) {
-            $view->vars['full_name'] .= '[]';
+            $vars['full_name'] .= '[]';
         }
 
         if ($form->isSynchronized()) {
             // Selected entities (id => label)
             $data = $form->getNormData();
             if ($options['multiple']) {
-                $view->vars['value'] = $this->getChoices($data ?? [], $options);
+                /** @var iterable<object>|null $entities */
+                $entities = $data;
+                $vars['value'] = $this->getChoices($entities ?? [], $options);
             } elseif (\is_object($data)) {
-                $view->vars['value'] = $this->getChoices([$data], $options);
+                $vars['value'] = $this->getChoices([$data], $options);
             }
         }
+
+        $view->vars = $vars;
     }
 
+    /**
+     * @param iterable<object>              $entities
+     * @param EntityAjaxTypeResolvedOptions $options
+     *
+     * @return array<string> Labels, by id
+     */
     private function getChoices(iterable $entities, array $options): array
     {
         $accessor = PropertyAccess::createPropertyAccessor();
@@ -79,13 +108,16 @@ class EntityAjaxType extends AbstractType
             if ($choiceLabel instanceof \Closure) {
                 $label = $choiceLabel($entity);
             } elseif (null !== $choiceLabel && '' !== $choiceLabel) {
+                /** @var scalar|\Stringable|null $label */
                 $label = $accessor->getValue($entity, $choiceLabel);
             } elseif (method_exists($entity, '__toString')) {
                 $label = $entity;
             } else {
                 throw new \Exception('"choice_label" option or "__toString" method must be defined"');
             }
-            $choices[(string) $accessor->getValue($entity, $options['identifier'])] = (string) $label;
+            /** @var int|string|\Stringable $id */
+            $id = $accessor->getValue($entity, $options['identifier']);
+            $choices[(string) $id] = (string) $label;
         }
 
         return $choices;
@@ -113,9 +145,11 @@ class EntityAjaxType extends AbstractType
                 return $this->registry->getManager($em);
             }
 
-            $em = $this->registry->getManagerForClass($options['class']);
+            /** @var class-string $class */
+            $class = $options['class'];
+            $em = $this->registry->getManagerForClass($class);
             if (null === $em) {
-                throw new RuntimeException(\sprintf('Class "%s" : Entity manager not found', $options['class']));
+                throw new RuntimeException(\sprintf('Class "%s" : Entity manager not found', $class));
             }
 
             return $em;
@@ -123,7 +157,9 @@ class EntityAjaxType extends AbstractType
         $resolver->setNormalizer('em', $emNormalizer);
 
         $queryBuilderNormalizer = static function (Options $options, QueryBuilder|\Closure|null $queryBuilder): QueryBuilder {
+            /** @var EntityManagerInterface $em */
             $em = $options['em'];
+            /** @var class-string $class */
             $class = $options['class'];
 
             if (null === $queryBuilder) {
@@ -133,6 +169,7 @@ class EntityAjaxType extends AbstractType
             }
 
             if ($queryBuilder instanceof \Closure) {
+                /** @var QueryBuilder $queryBuilder */
                 $queryBuilder = $queryBuilder($em->getRepository($class));
             }
 
@@ -145,8 +182,11 @@ class EntityAjaxType extends AbstractType
                 return $identifier;
             }
 
+            /** @var EntityManagerInterface $em */
             $em = $options['em'];
-            $identifiers = $em->getClassMetadata($options['class'])->getIdentifierFieldNames();
+            /** @var class-string $class */
+            $class = $options['class'];
+            $identifiers = $em->getClassMetadata($class)->getIdentifierFieldNames();
             if (1 !== \count($identifiers)) {
                 throw new InvalidConfigurationException('Identifier not unique');
             }

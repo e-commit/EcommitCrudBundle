@@ -23,26 +23,33 @@ class DateFilterTest extends AbstractFilterTestCase
         $this->expectException(MissingOptionsException::class);
 
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class);
     }
 
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param DateFilter::GREATER_*|DateFilter::SMALLER_*|DateFilter::EQUAL $comparator
+     * @param array<string, mixed>                                          $expectedViewData
+     * @param array<string, mixed>                                          $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, bool $withTime, string $comparator, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, bool $withTime, string $comparator, array $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => $comparator,
             'with_time' => $withTime,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         $data = [
@@ -82,6 +89,8 @@ class DateFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestResultsProvider
+     *
+     * @param array<int> $expectedIds
      */
     public function testResults(string $comparator, array $expectedIds): void
     {
@@ -94,7 +103,7 @@ class DateFilterTest extends AbstractFilterTestCase
                 ->select('t.id')
                 ->from('test_date', 't')
                 ->orderBy('t.id');
-            (new DateFilter())->updateQueryBuilder($queryBuilder, 'propertyName', new \DateTime('2021-04-01 10:00:00'), [
+            (new DateFilter())->updateQueryBuilder($queryBuilder, 'propertyName', new \DateTime('2021-04-01 10:00:00'), [ // @phpstan-ignore argument.type (Only the used options)
                 'comparator' => $comparator,
                 'with_time' => false,
                 'search_alias' => 't.'.$column,
@@ -104,6 +113,9 @@ class DateFilterTest extends AbstractFilterTestCase
         }
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestResultsProvider(): array
     {
         return [
@@ -117,17 +129,22 @@ class DateFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestInvalidInputProvider
+     *
+     * @param array<string>|string $modelData
      */
-    public function testInvalidInput($modelData): void
+    public function testInvalidInput(array|string $modelData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => DateFilter::GREATER_THAN,
         ]);
 
         $this->checkQueryBuilder($crud, null, []);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestInvalidInputProvider(): array
     {
         return [
@@ -138,11 +155,14 @@ class DateFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitProvider
+     *
+     * @param array<string, mixed>|null $submittedData
+     * @param array<string, mixed>      $expectedViewData
      */
-    public function testSubmit($withTime, $submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(bool $withTime, ?array $submittedData, ?\DateTime $expectedModelData, array $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => DateFilter::GREATER_THAN,
             'with_time' => $withTime,
         ]);
@@ -159,6 +179,9 @@ class DateFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -176,11 +199,13 @@ class DateFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidFormatProvider
+     *
+     * @param array<string, string>|string $submittedData
      */
-    public function testSubmitInvalidFormat($submittedData): void
+    public function testSubmitInvalidFormat(array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => DateFilter::GREATER_THAN,
         ]);
 
@@ -195,6 +220,9 @@ class DateFilterTest extends AbstractFilterTestCase
         $this->assertNull($field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidFormatProvider(): array
     {
         return [
@@ -205,11 +233,14 @@ class DateFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestViewAndQueryBuilderWithSingleTextWidgetProvider
+     *
+     * @param DateFilter::GREATER_*|DateFilter::SMALLER_*|DateFilter::EQUAL $comparator
+     * @param array<string, mixed>                                          $parametersExpected
      */
-    public function testViewAndQueryBuilderWithSingleTextWidget($modelData, bool $withTime, string $comparator, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilderWithSingleTextWidget(?\DateTime $modelData, bool $withTime, string $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => $comparator,
             'with_time' => $withTime,
             'type_options' => [
@@ -220,11 +251,14 @@ class DateFilterTest extends AbstractFilterTestCase
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderWithSingleTextWidgetProvider(): array
     {
         $inputValue = new \DateTime('2021-04-01 13:10:20');
@@ -243,10 +277,10 @@ class DateFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestSubmitWithSingleTextWidgetProvider
      */
-    public function testSubmitWithSingleTextWidget($withTime, $submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmitWithSingleTextWidget(bool $withTime, ?string $submittedData, ?\DateTime $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', DateFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
             'comparator' => DateFilter::GREATER_THAN,
             'with_time' => $withTime,
             'type_options' => [
@@ -268,6 +302,9 @@ class DateFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitWithSingleTextWidgetProvider(): array
     {
         return [

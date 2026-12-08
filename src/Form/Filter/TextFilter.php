@@ -15,9 +15,36 @@ namespace Ecommit\CrudBundle\Form\Filter;
 
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @phpstan-type TextFilterOptions array{
+ *     starts_with?: bool,
+ *     ends_with?: bool,
+ *     min_length?: int<0, max>|null,
+ *     max_length?: int<1, max>|null,
+ *     type?: class-string<FormTypeInterface<*>>,
+ * }
+ * @phpstan-type TextFilterResolvedOptions array{
+ *     starts_with: bool,
+ *     ends_with: bool,
+ *     min_length: int<0, max>|null,
+ *     max_length: int<1, max>|null,
+ *     type: class-string<FormTypeInterface<*>>,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     TextFilterOptions|TOptions,
+ *     TextFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class TextFilter extends AbstractFilter
 {
     protected const LIKE_ESCAPE_CHAR = '!';

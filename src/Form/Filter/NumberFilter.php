@@ -16,6 +16,12 @@ namespace Ecommit\CrudBundle\Form\Filter;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 
+/**
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends IntegerFilter<TOptions, TResolvedOptions>
+ */
 class NumberFilter extends IntegerFilter
 {
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void

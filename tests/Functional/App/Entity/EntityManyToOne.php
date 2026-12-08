@@ -20,16 +20,16 @@ class EntityManyToOne
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
-    protected $id;
+    protected ?int $id;
 
     #[ORM\Column(type: 'string', length: 255)]
-    protected $name;
+    protected ?string $name;
 
-    #[ORM\ManyToOne(targetEntity: 'Tag')]
-    protected $tag;
+    #[ORM\ManyToOne(targetEntity: Tag::class)]
+    protected ?Tag $tag;
 
     #[ORM\Column(type: 'datetime')]
-    protected $createdAt;
+    protected ?\DateTime $createdAt;
 
     public function __construct(int $id, string $name, Tag $tag)
     {

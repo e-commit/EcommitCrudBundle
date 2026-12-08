@@ -16,21 +16,32 @@ namespace Ecommit\CrudBundle\Tests\Crud;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Crud\Crud;
+use Ecommit\CrudBundle\Crud\CrudFilters;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\SearchFormType;
-use Psr\Container\ContainerInterface;
+use Ecommit\CrudBundle\Tests\Functional\App\Form\Filter\MyFilter;
+use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\FormView;
 
+/**
+ * @phpstan-import-type CommonFilterResolvedOptions from FilterInterface
+ */
 class SearchFormBuilderTest extends AbstractCrudTestCase
 {
     /**
      * @dataProvider getTestCreateFormBuilderProvider
+     *
+     * @param class-string<FormTypeInterface<*>>|null $type
+     * @param class-string<FormTypeInterface<*>> $expectedType
      */
     public function testCreateFormBuilder(?string $type, string $expectedName, string $expectedType): void
     {
@@ -39,6 +50,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $this->assertInstanceOf($expectedType, $searchFormBuilder->getFormBuilder()->getFormConfig()->getType()->getInnerType());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestCreateFormBuilderProvider(): array
     {
         return [
@@ -49,6 +63,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
 
     /**
      * @dataProvider getTestCreateFormBuilderProvider
+     *
+     * @param class-string<FormTypeInterface<*>>|null $type
      */
     public function testCreateFormBuilderWithFormOptions(?string $type, string $expectedName, string $expectedType): void
     {
@@ -62,6 +78,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
 
     /**
      * @dataProvider getTestCreateFormBuilderProvider
+     *
+     * @param class-string<FormTypeInterface<*>>|null $type
      */
     public function testCreateFormBuilderWithValidationGroups(?string $type, string $expectedName, string $expectedType): void
     {
@@ -73,6 +91,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
 
     /**
      * @dataProvider getTestCreateFormBuilderProvider
+     *
+     * @param class-string<FormTypeInterface<*>>|null $type
      */
     public function testCreateFormBuilderWithValidationGroupsAndFormOptions(?string $type, string $expectedName, string $expectedType): void
     {
@@ -92,25 +112,25 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
 
         $this->createSearchFormBuilder()
             ->createForm()
-            ->addFilter('property', 'my_filter');
+            ->addFilter('property', MyFilter::class);
     }
 
     public function testAddFilterNotExists(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('The filter "bad_filter" does not exist');
+        $this->expectExceptionMessage(\sprintf('The filter "%s" does not exist', MyFilter::class));
 
-        $this->createSearchFormBuilder()->addFilter('property', 'bad_filter');
+        $this->createSearchFormBuilder(filters: [])->addFilter('property', MyFilter::class);
     }
 
     public function testAddFilter(): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder();
-        $this->assertSame($searchFormBuilder, $searchFormBuilder->addFilter('property', 'my_filter'));
-        $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
+        $this->assertSame($searchFormBuilder, $searchFormBuilder->addFilter('property', MyFilter::class));
+        $filters = $this->getFilters($searchFormBuilder);
         $this->assertCount(1, $filters);
         $this->assertArrayHasKey('property', $filters);
-        $this->assertSame('my_filter', $filters['property']['name']);
+        $this->assertSame(MyFilter::class, $filters['property']['name']);
     }
 
     public function testAddFilterAutovalidateDefaultValueFromBuilder(): void
@@ -118,8 +138,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $searchFormBuilder = $this->createSearchFormBuilder(options: [
             'autovalidate' => false,
         ])
-            ->addFilter('property', 'my_filter');
-        $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
+            ->addFilter('property', MyFilter::class);
+        $filters = $this->getFilters($searchFormBuilder);
         $this->assertFalse($filters['property']['options']['autovalidate']);
     }
 
@@ -128,8 +148,8 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $searchFormBuilder = $this->createSearchFormBuilder(options: [
             'validation_groups' => ['my_group1'],
         ])
-            ->addFilter('property', 'my_filter');
-        $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
+            ->addFilter('property', MyFilter::class);
+        $filters = $this->getFilters($searchFormBuilder);
         $this->assertSame(['my_group1'], $filters['property']['options']['validation_groups']);
     }
 
@@ -141,10 +161,10 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             ->addVirtualColumn('virtual1', 'virtualalias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(crud: $crud)
-            ->addFilter('column1', 'my_filter')
-            ->addFilter('column2', 'my_filter')
-            ->addFilter('virtual1', 'my_filter');
-        $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
+            ->addFilter('column1', MyFilter::class)
+            ->addFilter('column2', MyFilter::class)
+            ->addFilter('virtual1', MyFilter::class);
+        $filters = $this->getFilters($searchFormBuilder);
         $this->assertSame('alias1', $filters['column1']['options']['search_alias']);
         $this->assertSame('custom_alias2', $filters['column2']['options']['search_alias']);
         $this->assertSame('virtualalias1', $filters['virtual1']['options']['search_alias']);
@@ -157,9 +177,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             ->addVirtualColumn(id: 'virtual1', alias: 'virtualalias1');
         $crud = $this->createCrud($crudConfig);
         $searchFormBuilder = $this->createSearchFormBuilder(crud: $crud)
-            ->addFilter('column1', 'my_filter')
-            ->addFilter('virtual1', 'my_filter');
-        $filters = $this->getPrivateValue($searchFormBuilder, 'filters');
+            ->addFilter('column1', MyFilter::class)
+            ->addFilter('virtual1', MyFilter::class);
+        $filters = $this->getFilters($searchFormBuilder);
         $this->assertSame('label1', $filters['column1']['options']['label']);
         $this->assertNull($filters['virtual1']['options']['label']);
     }
@@ -170,7 +190,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $this->assertSame($searchFormBuilder, $searchFormBuilder->addField('property', TextType::class, [
             'label' => 'my_label',
         ]));
-        $form = $this->getPrivateValue($searchFormBuilder, 'form');
+        $form = $searchFormBuilder->getFormBuilder();
         $this->assertCount(1, $form);
         $this->assertTrue($form->has('property'));
         $field = $form->get('property');
@@ -194,7 +214,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     public function testCreateFormColumnNotExists(): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder()
-            ->addFilter('column1', 'my_filter');
+            ->addFilter('column1', MyFilter::class);
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('The column "column1" does not exist');
@@ -229,9 +249,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             ->addColumn(id: 'column1', alias: 'alias1')
             ->addVirtualColumn(id: 'virtual1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
-        $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
-            ->addFilter('column1', 'my_filter')
-            ->addFilter('virtual1', 'my_filter')
+        $this->createSearchFormBuilder(filters: [MyFilter::class => $filter], crud: $crud)
+            ->addFilter('column1', MyFilter::class)
+            ->addFilter('virtual1', MyFilter::class)
             ->createForm();
     }
 
@@ -253,11 +273,11 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
             ->addColumn(id: 'column1', alias: 'alias1')
             ->addVirtualColumn(id: 'virtual1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
-        $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
-            ->addFilter('property1', 'my_filter', [
+        $this->createSearchFormBuilder(filters: [MyFilter::class => $filter], crud: $crud)
+            ->addFilter('property1', MyFilter::class, [
                 'column_id' => 'column1',
             ])
-            ->addFilter('property2', 'my_filter', [
+            ->addFilter('property2', MyFilter::class, [
                 'column_id' => 'virtual1',
             ])
             ->createForm();
@@ -382,7 +402,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $filter = $this->createMock(FilterInterface::class);
         $filter->expects($this->once())->method('updateQueryBuilder')->with(
             self::equalTo($queryBuilder),
-            'property',
+            'propertyName',
             'value',
             self::callback(static fn ($value): bool => \is_array($value))
         );
@@ -391,16 +411,13 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $crudConfig = $this->createValidCrudConfig()
             ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
-        $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
-            ->addFilter('property', 'my_filter', [
+        $searchFormBuilder = $this->createSearchFormBuilder(filters: [MyFilter::class => $filter], crud: $crud)
+            ->addFilter('propertyName', MyFilter::class, [
                 'column_id' => 'column1',
             ]);
 
-        $searcherData = $this->getMockBuilder(SearcherInterface::class)
-            ->addMethods(['getProperty'])
-            ->onlyMethods(['buildForm', 'updateQueryBuilder', 'configureOptions'])
-            ->getMock();
-        $searcherData->expects($this->once())->method('getProperty')->willReturn('value');
+        $searcherData = new EntityToManyToOneSearcher();
+        $searcherData->propertyName = 'value';
         $this->assertSame($searchFormBuilder, $searchFormBuilder->updateQueryBuilder($queryBuilder, $searcherData));
     }
 
@@ -412,31 +429,22 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $filter->expects($this->never())->method('updateQueryBuilder');
         $filter->expects($this->never())->method('supportsQueryBuilder');
 
-        $callback = $this->getMockBuilder(\stdClass::class)->addMethods(['getCallback'])->getMock();
-        $callback->expects($this->once())->method('getCallback')->with(
-            self::equalTo($queryBuilder),
-            'property',
-            'value',
-            self::callback(static fn ($value): bool => \is_array($value))
-        );
-
+        $calls = [];
         $crudConfig = $this->createValidCrudConfig()
             ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
-        $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
-            ->addFilter('property', 'my_filter', [
+        $searchFormBuilder = $this->createSearchFormBuilder(filters: [MyFilter::class => $filter], crud: $crud)
+            ->addFilter('propertyName', MyFilter::class, [
                 'column_id' => 'column1',
-                'update_query_builder' => static function ($queryBuilder, $property, $value, $options) use ($callback): void {
-                    $callback->getCallback($queryBuilder, $property, $value, $options);
+                'update_query_builder' => static function (QueryBuilder $queryBuilder, string $property, mixed $value, array $options) use (&$calls): void {
+                    $calls[] = [$queryBuilder, $property, $value, $options['column_id']];
                 },
             ]);
 
-        $searcherData = $this->getMockBuilder(SearcherInterface::class)
-            ->addMethods(['getProperty'])
-            ->onlyMethods(['buildForm', 'updateQueryBuilder', 'configureOptions'])
-            ->getMock();
-        $searcherData->expects($this->once())->method('getProperty')->willReturn('value');
+        $searcherData = new EntityToManyToOneSearcher();
+        $searcherData->propertyName = 'value';
         $searchFormBuilder->updateQueryBuilder($queryBuilder, $searcherData);
+        $this->assertSame([[$queryBuilder, 'propertyName', 'value', 'column1']], $calls);
     }
 
     public function testUpdateQueryBuilderNotSuported(): void
@@ -450,54 +458,61 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $crudConfig = $this->createValidCrudConfig()
             ->addColumn(id: 'column1', alias: 'alias1');
         $crud = $this->createCrud($crudConfig);
-        $searchFormBuilder = $this->createSearchFormBuilder(filters: ['my_filter' => $filter], crud: $crud)
-            ->addFilter('property', 'my_filter', [
+        $searchFormBuilder = $this->createSearchFormBuilder(filters: [MyFilter::class => $filter], crud: $crud)
+            ->addFilter('propertyName', MyFilter::class, [
                 'column_id' => 'column1',
             ]);
 
-        $searcherData = $this->getMockBuilder(SearcherInterface::class)
-            ->addMethods(['getProperty'])
-            ->onlyMethods(['buildForm', 'updateQueryBuilder', 'configureOptions'])
-            ->getMock();
-        $searcherData->expects($this->once())->method('getProperty')->willReturn('value');
+        $searcherData = new EntityToManyToOneSearcher();
+        $searcherData->propertyName = 'value';
 
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('The filter "my_filter" does not support "Doctrine\ORM\QueryBuilder" query builder');
+        $this->expectExceptionMessage(\sprintf('The filter "%s" does not support "Doctrine\ORM\QueryBuilder" query builder', MyFilter::class));
 
         $searchFormBuilder->updateQueryBuilder($queryBuilder, $searcherData);
     }
 
-    protected function createCrudContainer(array $filters = []): ContainerInterface
+    /**
+     * @param array<string, FilterInterface<*, *, *>> $filters
+     *
+     * @return ServiceLocator<mixed>
+     */
+    protected function createCrudContainer(array $filters = []): ServiceLocator
     {
-        $crudFilters = $this->createMock(ContainerInterface::class);
-        $crudFilters->method('has')->willReturnCallback(static fn (string $id) => \array_key_exists($id, $filters));
-        $crudFilters->method('get')->willReturnCallback(static fn (string $id) => $filters[$id]);
+        $crudFilters = new CrudFilters(new ServiceLocator(array_map(
+            static fn (FilterInterface $filter): \Closure => static fn (): FilterInterface => $filter,
+            $filters
+        )));
 
-        $services = [
-            'form.factory' => self::getContainer()->get('form.factory'),
-            'ecommit_crud.filters' => $crudFilters,
-        ];
-        $container = $this->createMock(ContainerInterface::class);
-        $container->method('has')->willReturnCallback(static fn (string $id) => \array_key_exists($id, $services));
-        $container->method('get')->willReturnCallback(static fn (string $id) => $services[$id]);
-
-        return $container;
+        return new ServiceLocator([
+            'form.factory' => static fn (): FormFactoryInterface => self::getContainer()->get('form.factory'),
+            'ecommit_crud.filters' => static fn (): CrudFilters => $crudFilters,
+        ]);
     }
 
+    /**
+     * @param array<string, FilterInterface<*, *, *>>|null $filters
+     * @param SearcherInterface<*, *, *>|null              $defaultData
+     * @param class-string<FormTypeInterface<*>>|null $type
+     * @param array<string, mixed> $options
+     */
     protected function createSearchFormBuilder(?array $filters = null, ?Crud $crud = null, ?SearcherInterface $defaultData = null, ?string $type = null, array $options = []): SearchFormBuilder
     {
-        $filters = (null !== $filters) ? $filters : ['my_filter' => $this->createMock(FilterInterface::class)];
+        $filters = (null !== $filters) ? $filters : [MyFilter::class => $this->createMock(FilterInterface::class)];
         $crud = ($crud) ?: $this->createCrud($this->createValidCrudConfig());
         $defaultData = ($defaultData) ?: $this->createMock(SearcherInterface::class);
 
         return new SearchFormBuilder($this->createCrudContainer($filters), $crud, $defaultData, $type, $options);
     }
 
-    protected function getPrivateValue(SearchFormBuilder $searchFormBuilder, string $property): mixed
+    /**
+     * @return array<string, array{name: string, options: CommonFilterResolvedOptions}>
+     */
+    protected function getFilters(SearchFormBuilder $searchFormBuilder): array
     {
-        $reflectionProperty = (new \ReflectionClass($searchFormBuilder))->getProperty($property);
-        $reflectionProperty->setAccessible(true);
+        /** @var array<string, array{name: string, options: CommonFilterResolvedOptions}> $filters */
+        $filters = (new \ReflectionProperty($searchFormBuilder, 'filters'))->getValue($searchFormBuilder);
 
-        return $reflectionProperty->getValue($searchFormBuilder);
+        return $filters;
     }
 }

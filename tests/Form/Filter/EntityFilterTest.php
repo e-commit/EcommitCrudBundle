@@ -27,31 +27,34 @@ class EntityFilterTest extends AbstractFilterTestCase
         $this->expectException(MissingOptionsException::class);
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class);
     }
 
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<int>|int|null  $modelData
+     * @param array<string>|string $expectedViewData
+     * @param array<int>           $expectedIdsFound
      */
-    public function testViewAndQueryBuilder(bool $multiple, $modelData, $expectedViewData, array $expectedIdsFound): void
+    public function testViewAndQueryBuilder(bool $multiple, array|int|null $modelData, array|string $expectedViewData, array $expectedIdsFound): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => $multiple,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $crud->build();
-        $idsFound = [];
-        foreach ($crud->getQueryBuilder()->getQuery()->getResult() as $entity) {
-            $idsFound[] = $entity->getId();
-        }
-        $this->assertSame($expectedIdsFound, $idsFound);
+        $this->assertSame($expectedIdsFound, $this->getIdsFound($crud));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -72,6 +75,9 @@ class EntityFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestQueryBuilderWithUuidProvider
+     *
+     * @param class-string<EntityFilter>|class-string<EntityAjaxFilter>       $filter
+     * @param array{route_name?: string, type_options?: array<string, mixed>} $options
      */
     public function testQueryBuilderWithUuid(string $filter, array $options, bool $multiple, string $field = 'id'): void
     {
@@ -85,7 +91,7 @@ class EntityFilterTest extends AbstractFilterTestCase
         $dbalQueryBuilder = $this->em->getConnection()->createQueryBuilder()->select('e.code')->from('uuid_tag', 'e');
         foreach ([$ormQueryBuilder, $dbalQueryBuilder] as $queryBuilder) {
             $crud = $this->createCrud($this->createCrudConfig('e.'.$field, $multiple ? [$id] : $id)->setQueryBuilder($queryBuilder));
-            $crud->getSearchFormBuilder()->addFilter('propertyName', $filter, $options + [
+            $this->getSearchFormBuilder($crud)->addFilter('propertyName', $filter, $options + [ // @phpstan-ignore argument.type (Several filters)
                 'class' => UuidTag::class,
                 'multiple' => $multiple,
             ]);
@@ -97,6 +103,9 @@ class EntityFilterTest extends AbstractFilterTestCase
         $this->assertSame([$tag->getCode()], $dbalQueryBuilder->executeQuery()->fetchFirstColumn());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestQueryBuilderWithUuidProvider(): array
     {
         return [
@@ -111,11 +120,15 @@ class EntityFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitProvider
+     *
+     * @param array<string>|string|null $submittedData
+     * @param array<string>|string|null $expectedModelData
+     * @param array<string>|string      $expectedViewData
      */
-    public function testSubmit(bool $multiple, $submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(bool $multiple, array|string|null $submittedData, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => $multiple,
         ]);
@@ -132,6 +145,9 @@ class EntityFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -149,11 +165,13 @@ class EntityFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidProvider
+     *
+     * @param array<string>|string $submittedData
      */
-    public function testSubmitInvalid(bool $multiple, $submittedData): void
+    public function testSubmitInvalid(bool $multiple, array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => $multiple,
         ]);
@@ -167,6 +185,9 @@ class EntityFilterTest extends AbstractFilterTestCase
         $this->assertFalse($field->isValid());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidProvider(): array
     {
         return [
@@ -184,7 +205,7 @@ class EntityFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidMaxCount(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', []));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => true,
             'max_elements' => 2,
@@ -202,8 +223,12 @@ class EntityFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestViewWithQueryBuilderProvider
+     *
+     * @param array<string>|string $modelData
+     * @param array<string>|string $expectedViewData
+     * @param array<int>           $expectedIdsFound
      */
-    public function testViewWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, $modelData, $expectedViewData, array $expectedIdsFound): void
+    public function testViewWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $modelData, array|string $expectedViewData, array $expectedIdsFound): void
     {
         if ($queryBuilderIsClosure) {
             $queryBuilder = static fn (EntityRepository $entityRepository) => $entityRepository->createQueryBuilder('t')
@@ -216,7 +241,7 @@ class EntityFilterTest extends AbstractFilterTestCase
         }
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => $multiple,
             'type_options' => [
@@ -225,16 +250,15 @@ class EntityFilterTest extends AbstractFilterTestCase
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $crud->build();
-        $idsFound = [];
-        foreach ($crud->getQueryBuilder()->getQuery()->getResult() as $entity) {
-            $idsFound[] = $entity->getId();
-        }
-        $this->assertSame($expectedIdsFound, $idsFound);
+        $this->assertSame($expectedIdsFound, $this->getIdsFound($crud));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewWithQueryBuilderProvider(): array
     {
         return [
@@ -258,8 +282,12 @@ class EntityFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitWithQueryBuilderProvider
+     *
+     * @param array<string>|string      $submittedData
+     * @param array<string>|string|null $expectedModelData
+     * @param array<string>|string      $expectedViewData
      */
-    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, $submittedData, $expectedValid, $expectedModelData, $expectedViewData): void
+    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $submittedData, bool $expectedValid, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         if ($queryBuilderIsClosure) {
             $queryBuilder = static fn (EntityRepository $entityRepository) => $entityRepository->createQueryBuilder('t')
@@ -272,7 +300,7 @@ class EntityFilterTest extends AbstractFilterTestCase
         }
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityFilter::class, [
             'class' => Tag::class,
             'multiple' => $multiple,
             'type_options' => [
@@ -293,6 +321,9 @@ class EntityFilterTest extends AbstractFilterTestCase
         }
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitWithQueryBuilderProvider(): array
     {
         return [

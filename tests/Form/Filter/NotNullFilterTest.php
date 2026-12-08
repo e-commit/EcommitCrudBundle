@@ -19,6 +19,9 @@ class NotNullFilterTest extends NullFilterTest
 {
     public const TEST_FILTER = NotNullFilter::class;
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -33,6 +36,9 @@ class NotNullFilterTest extends NullFilterTest
         ];
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestResultsProvider(): array
     {
         return [

@@ -15,6 +15,9 @@ use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
+ */
 class CarSearcher extends AbstractSearcher
 {
     public $id;
@@ -56,6 +59,9 @@ namespace App\Form\Searcher;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
+ */
 class CarSearcher extends AbstractSearcher
 {
     #[Assert\Length(max: 255)]
@@ -152,6 +158,13 @@ namespace App\Form\Searcher;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @extends AbstractSearcher<
+ *     \Doctrine\ORM\QueryBuilder,
+ *     array{my_option?: string|null},
+ *     array{my_option: string|null, ...<string, mixed>}
+ * >
+ */
 class CarSearcher extends AbstractSearcher
 {
     //...
@@ -196,3 +209,6 @@ class MyCrudController extends AbstractCrudController
 ```
 
 Ces options peuvent être enfin récupérées dans les arguments `$options` des méthodes `buildForm` et `updateQueryBuilder` de `SearcherInterface`.
+
+> **_PHPSTAN :_** Dans `@extends`, déclarer seulement vos options : d'abord celles passées à `createSearchForm`, puis celles reçues dans
+> `$options`. Les options communes du bundle sont ajoutées automatiquement.

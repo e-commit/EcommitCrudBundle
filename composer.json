@@ -54,13 +54,16 @@
         "doctrine/data-fixtures": "^1.5.3|^2.0",
         "doctrine/doctrine-fixtures-bundle": "^3.4.2|^4.0",
         "friendsofphp/php-cs-fixer": "^3.88",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^10.0",
         "symfony/dom-crawler": "^6.4|^7.4|^8.1",
         "symfony/panther": "^2.3",
         "symfony/uid": "^6.4|^7.4|^8.1",
         "symfony/webpack-encore-bundle": "^1.7.3|^2.4",
-        "symfony/yaml": "^6.4|^7.4|^8.1",
-        "vimeo/psalm": "^5.0"
+        "symfony/yaml": "^6.4|^7.4|^8.1"
     },
     "autoload": {
         "psr-4": { "Ecommit\\CrudBundle\\": "src/" }

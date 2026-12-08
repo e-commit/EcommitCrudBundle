@@ -17,23 +17,29 @@ use Ecommit\CrudBundle\Form\Filter\NullFilter;
 
 class NullFilterTest extends AbstractFilterTestCase
 {
+    /** @var class-string<NullFilter> */
     public const TEST_FILTER = NullFilter::class;
 
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, $expectedChecked, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?bool $modelData, bool $expectedChecked, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame('1', $view->children['propertyName']->vars['value']);
-        $this->assertSame($expectedChecked, $view->children['propertyName']->vars['checked']);
+        $this->assertSame('1', $this->getVars($view->children['propertyName'])['value']);
+        $this->assertSame($expectedChecked, $this->getVars($view->children['propertyName'])['checked']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -51,10 +57,10 @@ class NullFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestSubmitProvider
      */
-    public function testSubmit($submittedData, $expectedModelData): void
+    public function testSubmit(?string $submittedData, bool $expectedModelData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -67,6 +73,9 @@ class NullFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedModelData, $field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -82,7 +91,7 @@ class NullFilterTest extends AbstractFilterTestCase
     {
         foreach (['T' => true, 'F' => true, '' => true, 'bad' => false] as $submittedData => $expectedValid) {
             $crud = $this->createCrud($this->createCrudConfig('e.name'));
-            $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER, ['yes_no' => true]);
+            $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, ['yes_no' => true]);
             $form = $this->createAndGetForm($crud);
             $form->submit([
                 'propertyName' => $submittedData,
@@ -96,6 +105,8 @@ class NullFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestResultsProvider
+     *
+     * @param array<string> $expectedNames
      */
     public function testResults(bool $yesNo, mixed $value, array $expectedNames): void
     {
@@ -108,7 +119,7 @@ class NullFilterTest extends AbstractFilterTestCase
             ->from('test_null', 't')
             ->orderBy('t.name');
         $filterClass = static::TEST_FILTER;
-        (new $filterClass())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [
+        (new $filterClass())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [ // @phpstan-ignore argument.type (Only the used options)
             'yes_no' => $yesNo,
             'search_alias' => 't.date',
         ]);
@@ -116,6 +127,9 @@ class NullFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedNames, $queryBuilder->executeQuery()->fetchFirstColumn());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestResultsProvider(): array
     {
         return [

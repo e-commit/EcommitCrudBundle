@@ -15,6 +15,9 @@ namespace Ecommit\CrudBundle\Tests\Functional\App\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\AbstractFilter;
 
+/**
+ * @extends AbstractFilter<\Doctrine\ORM\QueryBuilder>
+ */
 class MyFilter extends AbstractFilter
 {
 }

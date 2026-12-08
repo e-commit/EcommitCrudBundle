@@ -20,10 +20,10 @@ class Tag implements \Stringable
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
-    protected $id;
+    protected ?int $id;
 
     #[ORM\Column(type: 'string', length: 255)]
-    protected $name;
+    protected ?string $name;
 
     public function __construct(int $id, string $name)
     {
@@ -33,7 +33,7 @@ class Tag implements \Stringable
 
     public function __toString()
     {
-        return $this->name;
+        return (string) $this->name;
     }
 
     public function getId(): ?int

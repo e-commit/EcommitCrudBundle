@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Type;
 
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Form\Type\EntityAjaxType;
@@ -22,33 +22,23 @@ use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Symfony\Component\Validator\Constraints\Blank;
 
 class EntityAjaxTypeTest extends KernelTestCase
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em;
-
-    /**
-     * @var FormFactoryInterface
-     */
-    protected $factory;
+    protected EntityManagerInterface $em;
+    protected FormFactoryInterface $factory;
 
     protected function setUp(): void
     {
         static::bootKernel();
 
-        $this->em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $this->em = $em;
         $this->factory = static::getContainer()->get(FormFactoryInterface::class);
-    }
-
-    protected function tearDown(): void
-    {
-        $this->em = null;
-        $this->factory = null;
     }
 
     public function testOptionsAreRequired(): void
@@ -68,8 +58,11 @@ class EntityAjaxTypeTest extends KernelTestCase
 
     /**
      * @dataProvider getTestViewProvider
+     *
+     * @param array<int>|int|null $modelData
+     * @param array<string>|null  $expectedViewValue
      */
-    public function testView(bool $multiple, $modelData, $dataBuilderName, $expectedViewValue): void
+    public function testView(bool $multiple, array|int|null $modelData, string $dataBuilderName, ?array $expectedViewValue): void
     {
         $modelData = $this->buildData($this->em, $modelData, $dataBuilderName);
 
@@ -81,12 +74,15 @@ class EntityAjaxTypeTest extends KernelTestCase
         ]);
         $view = $field->createView();
 
-        $this->assertSame($expectedViewValue, $view->vars['value']);
-        $this->assertSame('/fake', $view->vars['url']);
-        $this->assertSame($multiple, $view->vars['multiple']);
-        $this->assertTrue($view->vars['list_is_synchronized']);
+        $this->assertSame($expectedViewValue, $this->getVars($view)['value']);
+        $this->assertSame('/fake', $this->getVars($view)['url']);
+        $this->assertSame($multiple, $this->getVars($view)['multiple']);
+        $this->assertTrue($this->getVars($view)['list_is_synchronized']);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewProvider(): array
     {
         return [
@@ -103,8 +99,12 @@ class EntityAjaxTypeTest extends KernelTestCase
 
     /**
      * @dataProvider getTestSubmitProvider
+     *
+     * @param array<mixed>|string|null $submittedData
+     * @param array<int>|int|null      $expectedModelData
+     * @param array<string>|null       $expectedViewData
      */
-    public function testSubmit(bool $multiple, $submittedData, $expectedModelData, $expectedDataBuilderName, $expectedViewData): void
+    public function testSubmit(bool $multiple, array|string|null $submittedData, array|int|null $expectedModelData, string $expectedDataBuilderName, ?array $expectedViewData): void
     {
         $field = $this->factory->create(EntityAjaxType::class, null, [
             'class' => Tag::class,
@@ -118,9 +118,12 @@ class EntityAjaxTypeTest extends KernelTestCase
         $this->assertTrue($field->isValid());
         $expectedModelData = $this->buildData($this->em, $expectedModelData, $expectedDataBuilderName);
         $this->assertEquals($expectedModelData, $field->getData());
-        $this->assertEquals($expectedViewData, $field->createView()->vars['value']);
+        $this->assertEquals($expectedViewData, $this->getVars($field->createView())['value']);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -139,8 +142,10 @@ class EntityAjaxTypeTest extends KernelTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidProvider
+     *
+     * @param array<string>|string $submittedData
      */
-    public function testSubmitInvalid(bool $multiple, $submittedData): void
+    public function testSubmitInvalid(bool $multiple, array|string $submittedData): void
     {
         $field = $this->factory->create(EntityAjaxType::class, null, [
             'class' => Tag::class,
@@ -156,6 +161,9 @@ class EntityAjaxTypeTest extends KernelTestCase
         $this->assertNull($field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidProvider(): array
     {
         return [
@@ -186,13 +194,17 @@ class EntityAjaxTypeTest extends KernelTestCase
 
         $this->assertTrue($field->isSynchronized());
         $this->assertFalse($field->isValid());
-        $this->assertSame(['2' => 'tag2'], $field->createView()->vars['value']);
+        $this->assertSame(['2' => 'tag2'], $this->getVars($field->createView())['value']);
     }
 
     /**
      * @dataProvider getTestSubmitWithQueryBuilderProvider
+     *
+     * @param array<string>|string $submittedData
+     * @param array<int>|int|null  $expectedModelData
+     * @param array<string>|string $expectedViewData
      */
-    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, $submittedData, $expectedValid, $expectedModelData, $expectedDataBuilderName, $expectedViewData): void
+    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $submittedData, bool $expectedValid, array|int|null $expectedModelData, string $expectedDataBuilderName, array|string $expectedViewData): void
     {
         if ($queryBuilderIsClosure) {
             $queryBuilder = static fn (EntityRepository $entityRepository) => $entityRepository->createQueryBuilder('t')
@@ -217,9 +229,12 @@ class EntityAjaxTypeTest extends KernelTestCase
         $this->assertSame($expectedValid, $field->isValid());
         $expectedModelData = $this->buildData($this->em, $expectedModelData, $expectedDataBuilderName);
         $this->assertEquals($expectedModelData, $field->getData());
-        $this->assertEquals($expectedViewData, $field->createView()->vars['value']); // Twig doesn't display invalid list
+        $this->assertEquals($expectedViewData, $this->getVars($field->createView())['value']); // Twig doesn't display invalid list
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitWithQueryBuilderProvider(): array
     {
         return [
@@ -243,8 +258,10 @@ class EntityAjaxTypeTest extends KernelTestCase
 
     /**
      * @dataProvider getTestViewWithChoiceLabelProvider
+     *
+     * @param array<string> $expectedViewValue
      */
-    public function testViewWithChoiceLabel($choiceLabel, $expectedViewValue): void
+    public function testViewWithChoiceLabel(\Closure|string $choiceLabel, array $expectedViewValue): void
     {
         $tag = $this->em->getRepository(Tag::class)->find(2);
 
@@ -256,9 +273,12 @@ class EntityAjaxTypeTest extends KernelTestCase
         ]);
         $view = $field->createView();
 
-        $this->assertSame($expectedViewValue, $view->vars['value']);
+        $this->assertSame($expectedViewValue, $this->getVars($view)['value']);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewWithChoiceLabelProvider(): array
     {
         $closure = static fn (Tag $tag) => \sprintf('name: %s', $tag->getName());
@@ -294,7 +314,7 @@ class EntityAjaxTypeTest extends KernelTestCase
         ]);
         $view = $field->createView();
 
-        $this->assertSame('/fake?param1=value1', $view->vars['url']);
+        $this->assertSame('/fake?param1=value1', $this->getVars($view)['url']);
     }
 
     public function testViewWithEmParameter(): void
@@ -309,10 +329,24 @@ class EntityAjaxTypeTest extends KernelTestCase
         ]);
         $view = $field->createView();
 
-        $this->assertSame(['2' => 'tag2'], $view->vars['value']);
+        $this->assertSame(['2' => 'tag2'], $this->getVars($view)['value']);
     }
 
-    protected function buildData(EntityManager $entityManager, $data, string $builderName)
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getVars(FormView $view): array
+    {
+        /** @var array<string, mixed> $vars */
+        $vars = $view->vars;
+
+        return $vars;
+    }
+
+    /**
+     * @param array<int>|int|null $data
+     */
+    protected function buildData(EntityManagerInterface $entityManager, array|int|null $data, string $builderName): mixed
     {
         if ('no-transformation' === $builderName) {
             return $data;
@@ -320,7 +354,7 @@ class EntityAjaxTypeTest extends KernelTestCase
             return $entityManager->find(Tag::class, $data);
         } elseif ('collection' === $builderName) {
             $collection = new ArrayCollection();
-            foreach ($data as $identifier) {
+            foreach ((array) $data as $identifier) {
                 $collection->add($entityManager->find(Tag::class, $identifier));
             }
 

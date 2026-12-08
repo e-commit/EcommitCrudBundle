@@ -19,32 +19,44 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+/**
+ * @phpstan-type CrudColumnOptions array{
+ *     id: string,
+ *     alias: string,
+ *     label?: string|TranslatableInterface,
+ *     sortable?: bool,
+ *     displayed_by_default?: bool,
+ *     sort_alias?: string|array<string>,
+ *     search_alias?: string,
+ * }
+ * @phpstan-type CrudColumnResolvedOptions array{
+ *     id: string,
+ *     alias: string,
+ *     label: string|TranslatableInterface,
+ *     sortable: bool,
+ *     displayed_by_default: bool,
+ *     sort_alias: string|array<string>,
+ *     search_alias: string,
+ * }
+ */
 final class CrudColumn
 {
     /**
-     * @var array{
-     *     id: string,
-     *     alias: string,
-     *     label: string,
-     *     sortable: bool,
-     *     displayed_by_default: bool,
-     *     sort_alias: string|array,
-     *     search_alias: string
-     * }
+     * @var CrudColumnResolvedOptions
      */
     private array $options;
 
     /**
      * Constructor.
      *
-     * @param array $options Options:
-     *                       * id : Column id (used everywhere inside the crud) (Required)
-     *                       * alias: Column SQL alias (Required)
-     *                       * label: Column label (used in the header table) (Default: id option)
-     *                       * sortable: If the column is sortable (Défault: true)
-     *                       * displayed_by_default: If the column is displayed, by default (Default: true)
-     *                       * sort_alias: Column(s) SQL alias (string or array of strings), used during sorting (Defaut: alias option)
-     *                       * search_alias: Column SQL alias, used during searchs (Defaut: alias option)
+     * @param CrudColumnOptions $options Options:
+     *                                   * id : Column id (used everywhere inside the crud) (Required)
+     *                                   * alias: Column SQL alias (Required)
+     *                                   * label: Column label (used in the header table) (Default: id option)
+     *                                   * sortable: If the column is sortable (Défault: true)
+     *                                   * displayed_by_default: If the column is displayed, by default (Default: true)
+     *                                   * sort_alias: Column(s) SQL alias (string or array of strings), used during sorting (Defaut: alias option)
+     *                                   * search_alias: Column SQL alias, used during searchs (Defaut: alias option)
      */
     public function __construct(array $options)
     {
@@ -54,11 +66,11 @@ final class CrudColumn
             'alias',
         ]);
         $resolver->setDefaults([
-            'label' => static fn (Options $options): string|TranslatableInterface => $options['id'],
+            'label' => static fn (Options $options): string => $options['id'], // @phpstan-ignore return.type
             'sortable' => true,
             'displayed_by_default' => true,
-            'sort_alias' => static fn (Options $options): string => $options['alias'],
-            'search_alias' => static fn (Options $options): string => $options['alias'],
+            'sort_alias' => static fn (Options $options): string => $options['alias'], // @phpstan-ignore return.type
+            'search_alias' => static fn (Options $options): string => $options['alias'], // @phpstan-ignore return.type
         ]);
         $resolver->setAllowedTypes('id', 'string');
         $resolver->setAllowedValues('id', Validation::createCallable(
@@ -71,7 +83,9 @@ final class CrudColumn
         $resolver->setAllowedTypes('sort_alias', ['string', 'array']);
         $resolver->setAllowedTypes('search_alias', 'string');
 
-        $this->options = $resolver->resolve($options);
+        /** @var CrudColumnResolvedOptions $resolvedOptions */
+        $resolvedOptions = $resolver->resolve($options);
+        $this->options = $resolvedOptions;
     }
 
     public function getId(): string
@@ -104,6 +118,9 @@ final class CrudColumn
         return $this->options['search_alias'];
     }
 
+    /**
+     * @return string|array<string>
+     */
     public function getSortAlias(): string|array
     {
         return $this->options['sort_alias'];

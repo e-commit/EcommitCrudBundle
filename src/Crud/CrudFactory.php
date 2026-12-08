@@ -14,13 +14,23 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Crud;
 
 use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
+/**
+ * @phpstan-import-type CrudOptions from Crud
+ */
 final class CrudFactory
 {
+    /**
+     * @param ServiceLocator<mixed> $container
+     */
     public function __construct(private ContainerInterface $container)
     {
     }
 
+    /**
+     * @param CrudOptions $options
+     */
     public function create(array $options): Crud
     {
         return new Crud($options, $this->container);

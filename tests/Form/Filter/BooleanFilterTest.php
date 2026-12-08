@@ -19,18 +19,23 @@ class BooleanFilterTest extends AbstractFilterTestCase
 {
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?string $modelData, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -43,6 +48,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestResultsWithDbalQueryBuilderProvider
+     *
+     * @param array{value_false?: int|null, not_null_is_true?: bool, null_is_false?: bool} $options
+     * @param array<int>                                                                   $expectedIds
      */
     public function testResultsWithDbalQueryBuilder(string $value, array $options, array $expectedIds): void
     {
@@ -55,7 +63,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
             ->from('test_boolean', 't')
             ->where('t.id < 10') // Checks operator precedence
             ->orderBy('t.id');
-        (new BooleanFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, array_merge([
+        (new BooleanFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, array_merge([ // @phpstan-ignore argument.type (Only the used options)
             'value_true' => 1,
             'value_false' => 0,
             'not_null_is_true' => false,
@@ -66,6 +74,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
         $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestResultsWithDbalQueryBuilderProvider(): array
     {
         return [
@@ -82,24 +93,29 @@ class BooleanFilterTest extends AbstractFilterTestCase
     public function testInvalidInput(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', 'bad-value'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class);
 
         $this->checkQueryBuilder($crud, null, []);
     }
 
     /**
      * @dataProvider getTestValueTrueOptionProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testValueTrueOption($modelData, ?string $whereExpected, array $parametersExpected): void
+    public function testValueTrueOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class, [
             'value_true' => 'val',
         ]);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestValueTrueOptionProvider(): array
     {
         return [
@@ -112,17 +128,22 @@ class BooleanFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestValueFalseOptionProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testValueFalseOption($modelData, ?string $whereExpected, array $parametersExpected): void
+    public function testValueFalseOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class, [
             'value_false' => 'val',
         ]);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestValueFalseOptionProvider(): array
     {
         return [
@@ -135,17 +156,22 @@ class BooleanFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestValueFalseNullOptionProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testValueFalseNullOption($modelData, ?string $whereExpected, array $parametersExpected): void
+    public function testValueFalseNullOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class, [
             'value_false' => null,
         ]);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestValueFalseNullOptionProvider(): array
     {
         return [
@@ -158,17 +184,22 @@ class BooleanFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestNotNullIsTrueOptionProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testNotNullIsTrueOption($notNullIsTrue, $modelData, ?string $whereExpected, array $parametersExpected): void
+    public function testNotNullIsTrueOption(bool $notNullIsTrue, ?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class, [
             'not_null_is_true' => $notNullIsTrue,
         ]);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestNotNullIsTrueOptionProvider(): array
     {
         return [
@@ -186,17 +217,22 @@ class BooleanFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestNullIsFalseOptionProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testNullIsFalseOption($nullIsFalse, $modelData, ?string $whereExpected, array $parametersExpected): void
+    public function testNullIsFalseOption(bool $nullIsFalse, ?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class, [
             'null_is_false' => $nullIsFalse,
         ]);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestNullIsFalseOptionProvider(): array
     {
         return [
@@ -215,10 +251,10 @@ class BooleanFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestSubmitProvider
      */
-    public function testSubmit($submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(?string $submittedData, ?string $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -232,6 +268,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -245,7 +284,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidFormat(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -261,7 +300,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
     public function testSubmitBadChoice(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', BooleanFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', BooleanFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([

@@ -186,9 +186,14 @@ class CrudSessionTest extends TestCase
 
         $searcherFormData->user->lastName = 'modified';
         foreach ([$crudSession1, $crudSession2, clone $crudSession1] as $crudSession) {
-            $this->assertSame('value', $crudSession->getSearchFormData()->user->lastName);
-            $crudSession->getSearchFormData()->user->lastName = 'modified';
-            $this->assertSame('value', $crudSession->getSearchFormData()->user->lastName);
+            $sessionData = $crudSession->getSearchFormData();
+            $this->assertInstanceOf(NestedSearcher::class, $sessionData);
+            $this->assertSame('value', $sessionData->user->lastName);
+
+            $sessionData->user->lastName = 'modified';
+            $sessionData = $crudSession->getSearchFormData();
+            $this->assertInstanceOf(NestedSearcher::class, $sessionData);
+            $this->assertSame('value', $sessionData->user->lastName);
         }
     }
 
@@ -222,7 +227,6 @@ class CrudSessionTest extends TestCase
     protected function getPropertyWithoutGetter(CrudSession $crudSession, string $property): mixed
     {
         $reflectionMethod = (new \ReflectionClass(CrudSession::class))->getProperty($property);
-        $reflectionMethod->setAccessible(true);
 
         return $reflectionMethod->getValue($crudSession);
     }
@@ -238,6 +242,9 @@ class CrudSessionTest extends TestCase
         $this->assertEquals($crudSession, unserialize($this->serializeWithOldFormat($crudSession)));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSerializeProvider(): array
     {
         return [[true], [false]];
@@ -256,6 +263,9 @@ class CrudSessionTest extends TestCase
         $this->assertUnreadableSearcher($crudSession);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestUnserializeWithUnreadableSearcherProvider(): array
     {
         return [
@@ -271,7 +281,9 @@ class CrudSessionTest extends TestCase
         $serialized = $this->serializeWithOldFormat($this->createCrudSessionToSerialize(true));
         $serialized = str_replace(UserSearcher::class, str_repeat('X', mb_strlen(UserSearcher::class)), $serialized);
 
-        $this->assertUnreadableSearcher(unserialize($serialized));
+        /** @var CrudSession $crudSession */
+        $crudSession = unserialize($serialized);
+        $this->assertUnreadableSearcher($crudSession);
     }
 
     protected function assertUnreadableSearcher(CrudSession $crudSession): void
@@ -311,7 +323,6 @@ class CrudSessionTest extends TestCase
     protected function setPropertyWithoutGetter(CrudSession $crudSession, string $property, mixed $value): void
     {
         $reflectionMethod = (new \ReflectionClass(CrudSession::class))->getProperty($property);
-        $reflectionMethod->setAccessible(true);
 
         $reflectionMethod->setValue($crudSession, $value);
     }

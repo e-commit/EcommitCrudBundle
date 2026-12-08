@@ -19,6 +19,9 @@ class NumberFilterTest extends IntegerFilterTest
 {
     public const TEST_FILTER = NumberFilter::class;
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -45,6 +48,9 @@ class NumberFilterTest extends IntegerFilterTest
         ];
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [

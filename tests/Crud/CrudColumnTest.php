@@ -26,7 +26,7 @@ class CrudColumnTest extends TestCase
         unset($options['id']);
 
         $this->expectException(MissingOptionsException::class);
-        new CrudColumn($options);
+        new CrudColumn($options); // @phpstan-ignore argument.type (Missing option)
     }
 
     public function testIdTooLongOption(): void
@@ -42,10 +42,10 @@ class CrudColumnTest extends TestCase
     public function testMissingAliasOption(): void
     {
         $options = $this->createValidConfig();
-        unset($options['id']);
+        unset($options['alias']);
 
         $this->expectException(MissingOptionsException::class);
-        new CrudColumn($options);
+        new CrudColumn($options); // @phpstan-ignore argument.type (Missing option)
     }
 
     public function testDefaultLabelOption(): void
@@ -140,11 +140,17 @@ class CrudColumnTest extends TestCase
         $this->assertSame('val', $crudColumn->getSearchAlias());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getBooleanProvier(): array
     {
         return [[true], [false]];
     }
 
+    /**
+     * @return array{id: string, alias: string}
+     */
     protected function createValidConfig(): array
     {
         return [

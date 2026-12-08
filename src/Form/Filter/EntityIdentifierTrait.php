@@ -28,7 +28,15 @@ trait EntityIdentifierTrait
     private function convertIdentifiers(mixed $value, EntityManagerInterface $em, string $class, string $identifier): mixed
     {
         $typeName = $em->getClassMetadata($class)->getTypeOfField($identifier);
-        $type = (null === $typeName) ? null : Type::getType($typeName);
+        if (null === $typeName) {
+            return $value;
+        }
+        $configuration = $em->getConnection()->getConfiguration();
+        if (method_exists($configuration, 'getTypeProvider')) {
+            $type = $configuration->getTypeProvider()->get($typeName); // @phpstan-ignore method.nonObject (DBAL >= 4.6)
+        } else { // @legacy DBAL < 4.6
+            $type = Type::getType($typeName);
+        }
         if (!$type instanceof AbstractUidType) {
             return $value;
         }

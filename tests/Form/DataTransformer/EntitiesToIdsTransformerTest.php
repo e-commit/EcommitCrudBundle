@@ -14,24 +14,24 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\DataTransformer;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
-use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
 class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
 {
-    protected function createTransformer(...$args): DataTransformerInterface
+    protected function createTransformer(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse, int $maxResults): EntitiesToIdsTransformer
     {
-        return new EntitiesToIdsTransformer(...$args);
+        return new EntitiesToIdsTransformer($queryBuilder, $identifier, $throwExceptionIfValueNotFoundInReverse, $maxResults);
     }
 
     public function testTransform(): void
     {
-        $collection = new ArrayCollection();
-        $collection->add($this->em->find(Tag::class, 1));
-        $collection->add($this->em->find(Tag::class, 3));
+        /** @var array<Tag> $tags */
+        $tags = [$this->em->find(Tag::class, 1), $this->em->find(Tag::class, 3)];
+        $collection = new ArrayCollection($tags);
 
         $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
         $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
@@ -53,7 +53,7 @@ class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
         $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
         $this->expectException(UnexpectedTypeException::class);
-        $transformer->transform([]);
+        $transformer->transform([]); // @phpstan-ignore argument.type (Bad value)
     }
 
     public function testReverseTransform(): void
@@ -70,15 +70,20 @@ class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
 
     /**
      * @dataProvider getTestReverseTransformNullValueProvider
+     *
+     * @param array<mixed>|string|null $value
      */
-    public function testReverseTransformNullValue($value): void
+    public function testReverseTransformNullValue(array|string|null $value): void
     {
         $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
         $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
-        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform($value));
+        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform($value)); // @phpstan-ignore argument.type (Submitted value)
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestReverseTransformNullValueProvider(): array
     {
         return [
@@ -94,7 +99,7 @@ class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
         $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
         $this->expectException(TransformationFailedException::class);
-        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform('string'));
+        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform('string')); // @phpstan-ignore argument.type (Bad value)
     }
 
     public function testReverseTransformRemoveNotScalarValues(): void
@@ -102,7 +107,7 @@ class EntitiesToIdsTransformerTest extends AbstractEntityTransformerTestCase
         $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
         $transformer = $this->createTransformer($queryBuilder, 'id', false, 10);
 
-        $collection = $transformer->reverseTransform(['1', ['val'], '3']);
+        $collection = $transformer->reverseTransform(['1', ['val'], '3']); // @phpstan-ignore argument.type (Bad value)
         $this->assertEquals(new ArrayCollection([
             $this->em->find(Tag::class, 1),
             $this->em->find(Tag::class, 3),

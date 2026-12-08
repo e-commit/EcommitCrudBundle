@@ -25,32 +25,35 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->expectException(MissingOptionsException::class);
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class);
     }
 
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<int>|int|null $modelData
+     * @param array<string>|null  $expectedViewData
+     * @param array<int>          $expectedIdsFound
      */
-    public function testViewAndQueryBuilder(bool $multiple, $modelData, $expectedViewData, array $expectedIdsFound): void
+    public function testViewAndQueryBuilder(bool $multiple, array|int|null $modelData, ?array $expectedViewData, array $expectedIdsFound): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class, [
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $crud->build();
-        $idsFound = [];
-        foreach ($crud->getQueryBuilder()->getQuery()->getResult() as $entity) {
-            $idsFound[] = $entity->getId();
-        }
-        $this->assertSame($expectedIdsFound, $idsFound);
+        $this->assertSame($expectedIdsFound, $this->getIdsFound($crud));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -71,11 +74,15 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitProvider
+     *
+     * @param array<mixed>|string|null  $submittedData
+     * @param array<string>|string|null $expectedModelData
+     * @param array<string>|null        $expectedViewData
      */
-    public function testSubmit(bool $multiple, $submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(bool $multiple, array|string|null $submittedData, array|string|null $expectedModelData, ?array $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class, [
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
@@ -90,9 +97,12 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->assertTrue($field->isSynchronized());
         $this->assertTrue($field->isValid());
         $this->assertSame($expectedModelData, $field->getData());
-        $this->assertSame($expectedViewData, $field->createView()->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($field->createView())['value']);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -111,11 +121,13 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidProvider
+     *
+     * @param array<string>|string $submittedData
      */
-    public function testSubmitInvalid(bool $multiple, $submittedData): void
+    public function testSubmitInvalid(bool $multiple, array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class, [
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
@@ -133,6 +145,9 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->assertNull($field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidProvider(): array
     {
         return [
@@ -150,8 +165,12 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestViewWithQueryBuilderProvider
+     *
+     * @param array<string>|string $modelData
+     * @param array<string>|null   $expectedViewData
+     * @param array<int>           $expectedIdsFound
      */
-    public function testViewWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, $modelData, $expectedViewData, array $expectedIdsFound): void
+    public function testViewWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $modelData, ?array $expectedViewData, array $expectedIdsFound): void
     {
         if ($queryBuilderIsClosure) {
             $queryBuilder = static fn (EntityRepository $entityRepository) => $entityRepository->createQueryBuilder('t')
@@ -164,7 +183,7 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         }
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class, [
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
@@ -174,16 +193,15 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']); // Twig doesn't display invalid list
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']); // Twig doesn't display invalid list
 
         $crud->build();
-        $idsFound = [];
-        foreach ($crud->getQueryBuilder()->getQuery()->getResult() as $entity) {
-            $idsFound[] = $entity->getId();
-        }
-        $this->assertSame($expectedIdsFound, $idsFound);
+        $this->assertSame($expectedIdsFound, $this->getIdsFound($crud));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewWithQueryBuilderProvider(): array
     {
         return [
@@ -207,8 +225,12 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitWithQueryBuilderProvider
+     *
+     * @param array<string>|string      $submittedData
+     * @param array<string>|string|null $expectedModelData
+     * @param array<string>|string      $expectedViewData
      */
-    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, $submittedData, $expectedValid, $expectedModelData, $expectedViewData): void
+    public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $submittedData, bool $expectedValid, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         if ($queryBuilderIsClosure) {
             $queryBuilder = static fn (EntityRepository $entityRepository) => $entityRepository->createQueryBuilder('t')
@@ -221,7 +243,7 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         }
 
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', EntityAjaxFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', EntityAjaxFilter::class, [
             'class' => Tag::class,
             'route_name' => 'fake_route',
             'multiple' => $multiple,
@@ -239,9 +261,12 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedValid, $field->isSynchronized());
         $this->assertSame($expectedValid, $field->isValid());
         $this->assertSame($expectedModelData, $field->getData());
-        $this->assertSame($expectedViewData, $field->createView()->vars['value']); // Twig doesn't display invalid list
+        $this->assertSame($expectedViewData, $this->getVars($field->createView())['value']); // Twig doesn't display invalid list
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitWithQueryBuilderProvider(): array
     {
         return [

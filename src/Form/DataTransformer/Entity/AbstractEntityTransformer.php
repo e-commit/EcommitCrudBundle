@@ -21,10 +21,19 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 
 /**
  * @internal
+ *
+ * @template TValue of object
+ * @template TTransformedValue
+ *
+ * @implements DataTransformerInterface<TValue, TTransformedValue>
  */
 abstract class AbstractEntityTransformer implements DataTransformerInterface
 {
     protected PropertyAccessor $accessor;
+
+    /**
+     * @var array<string, TValue>
+     */
     protected array $cachedResults = [];
 
     public function __construct(protected QueryBuilder $queryBuilder, protected string $identifier, protected bool $throwExceptionIfValueNotFoundInReverse)
@@ -32,7 +41,10 @@ abstract class AbstractEntityTransformer implements DataTransformerInterface
         $this->accessor = PropertyAccess::createPropertyAccessor();
     }
 
-    protected function getCacheHash(mixed $id): string
+    /**
+     * @param array<mixed>|bool|float|int|string $id
+     */
+    protected function getCacheHash(array|bool|float|int|string $id): string
     {
         if (\is_array($id)) {
             $id = ScalarValues::filterScalarValues($id);

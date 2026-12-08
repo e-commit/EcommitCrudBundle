@@ -33,7 +33,9 @@ class EntityManyToOneFixtures extends Fixture implements DependentFixtureInterfa
 
         $tagRepository = $manager->getRepository(Tag::class);
         foreach ($dataSet as $data) {
-            $entity = new EntityManyToOne($data[0], $data[1], $tagRepository->find($data[2]));
+            /** @var Tag $tag */
+            $tag = $tagRepository->find($data[2]);
+            $entity = new EntityManyToOne($data[0], $data[1], $tag);
             $manager->persist($entity);
         }
 

@@ -21,6 +21,8 @@ use Symfony\Component\Validator\Constraints\Length;
 
 /**
  * Searcher with an object (sub form).
+ *
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
  */
 class NestedSearcher extends AbstractSearcher
 {

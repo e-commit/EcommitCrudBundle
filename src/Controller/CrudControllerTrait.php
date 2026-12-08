@@ -20,10 +20,20 @@ use Ecommit\CrudBundle\Crud\CrudFactory;
 use Ecommit\CrudBundle\Crud\CrudResponseGenerator;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @phpstan-import-type CrudOptions from Crud
+ * @phpstan-import-type CrudResponseGeneratorOptions from CrudResponseGenerator
+ */
 trait CrudControllerTrait
 {
+    /**
+     * @return CrudOptions
+     */
     abstract protected function getCrudOptions(): array;
 
+    /**
+     * @param 'index'|'list'|'search' $action
+     */
     abstract protected function getTemplateName(string $action): string;
 
     protected function createCrudConfig(?string $sessionName = null): CrudConfig
@@ -31,6 +41,9 @@ trait CrudControllerTrait
         return new CrudConfig($sessionName);
     }
 
+    /**
+     * @param CrudOptions $options
+     */
     final protected function createCrud(array $options): Crud
     {
         return $this->container->get(CrudFactory::class)->create($options);
@@ -50,25 +63,41 @@ trait CrudControllerTrait
         return $this->container->get(CrudResponseGenerator::class)->getAjaxResponse($crud, $this->getCrudResponseGeneratorOptions());
     }
 
+    /**
+     * @return CrudResponseGeneratorOptions
+     */
     protected function getCrudResponseGeneratorOptions(): array
     {
         return [
-            'template_generator' => fn (string $action): string => $this->getTemplateName($action),
-            'before_build' => fn (Crud $crud, array $data): array => $this->beforeBuild($crud, $data),
-            'after_build' => fn (Crud $crud, array $data): array => $this->afterBuild($crud, $data),
+            'template_generator' => $this->getTemplateName(...),
+            'before_build' => $this->beforeBuild(...),
+            'after_build' => $this->afterBuild(...),
         ];
     }
 
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
     protected function beforeBuild(Crud $crud, array $data): array
     {
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
     protected function afterBuild(Crud $crud, array $data): array
     {
         return $data;
     }
 
+    /**
+     * @return array<string>
+     */
     protected static function getCrudRequiredServices(): array
     {
         return [

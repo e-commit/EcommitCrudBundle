@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Type;
 
+use Ecommit\CrudBundle\Crud\Crud;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -23,10 +24,25 @@ use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+/**
+ * @phpstan-import-type DisplaySettings from Crud
+ *
+ * @phpstan-type DisplaySettingsTypeResolvedOptions array{
+ *     results_per_page_choices: array<int, int>,
+ *     columns_choices: array<string, string|TranslatableInterface>,
+ *     reset_settings_url: string,
+ *     ...<string, mixed>
+ * }
+ *
+ * @extends AbstractType<DisplaySettings>
+ */
 final class DisplaySettingsType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var DisplaySettingsTypeResolvedOptions $options */
+        $columnsChoices = $options['columns_choices'];
+
         $builder->add('resultsPerPage', ChoiceType::class, [
             'choices' => array_flip($options['results_per_page_choices']),
             'label' => 'display_settings.results_per_page',
@@ -35,7 +51,6 @@ final class DisplaySettingsType extends AbstractType
             'constraints' => new NotBlank(),
         ]);
 
-        $columnsChoices = $options['columns_choices'];
         $builder->add('displayedColumns', ChoiceType::class, [
             'choices' => array_keys($columnsChoices),
             'choice_label' => static function (string $choice, string $key, mixed $value) use ($columnsChoices): string|TranslatableInterface {

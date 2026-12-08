@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\DependencyInjection\Compiler;
 
 use Ecommit\CrudBundle\Crud\CrudFilters;
+use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -28,6 +29,7 @@ final class FiltersPass implements CompilerPassInterface
 
         foreach ($taggedServices as $id => $tagAttributes) {
             $definition = $container->getDefinition($id);
+            /** @var class-string<FilterInterface<*, *, *>> $class */
             $class = $container->getParameterBag()->resolveValue($definition->getClass());
             $name = $class::getName();
 

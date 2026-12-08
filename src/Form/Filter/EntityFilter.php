@@ -26,6 +26,27 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\ReversedTransformer;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-import-type CollectionFilterOptions from CollectionFilterTrait
+ * @phpstan-import-type CollectionFilterResolvedOptions from CollectionFilterTrait
+ *
+ * @phpstan-type EntityFilterOptions CollectionFilterOptions|array{
+ *     class: class-string,
+ * }
+ * @phpstan-type EntityFilterResolvedOptions CollectionFilterResolvedOptions&array{
+ *     class: class-string,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     EntityFilterOptions|TOptions,
+ *     EntityFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class EntityFilter extends AbstractFilter
 {
     use CollectionFilterTrait;
@@ -51,12 +72,12 @@ class EntityFilter extends AbstractFilter
 
         $builder->addField($property, EntityType::class, $typeOptions);
 
-        /** @var FormBuilderInterface $field */
+        /** @var FormBuilderInterface<mixed> $field */
         $field = $builder->getField($property);
+        /** @var array{em: EntityManagerInterface, query_builder: QueryBuilder, ...} $typeOptions */
         $typeOptions = $field->getOptions();
 
-        $em = $typeOptions['em'];
-        $identifiers = $em->getClassMetadata($options['class'])->getIdentifierFieldNames();
+        $identifiers = $typeOptions['em']->getClassMetadata($options['class'])->getIdentifierFieldNames();
         if (1 !== \count($identifiers)) {
             throw new InvalidConfigurationException('Identifier not unique');
         }
@@ -79,7 +100,8 @@ class EntityFilter extends AbstractFilter
 
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
     {
-        $em = $options['type_options']['em'] ?? null; // EntityManager, name or null
+        /** @var EntityManagerInterface|string|null $em */
+        $em = $options['type_options']['em'] ?? null;
         if (!$em instanceof EntityManagerInterface) {
             $em = (null === $em) ? $this->registry?->getManagerForClass($options['class']) : $this->registry?->getManager($em);
         }

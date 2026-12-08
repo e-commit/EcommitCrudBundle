@@ -18,13 +18,16 @@ use Ecommit\CrudBundle\Form\Filter;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
+/**
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
+ */
 class UserSearcher extends AbstractSearcher
 {
-    public $username;
+    public ?string $username = null;
 
-    public $firstName;
+    public ?string $firstName = null;
 
-    public $lastName;
+    public ?string $lastName = null;
 
     public function buildForm(SearchFormBuilder $builder, array $options): void
     {

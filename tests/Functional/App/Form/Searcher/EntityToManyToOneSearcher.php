@@ -15,7 +15,10 @@ namespace Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher;
 
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 
+/**
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
+ */
 class EntityToManyToOneSearcher extends AbstractSearcher
 {
-    public $propertyName;
+    public mixed $propertyName = null;
 }

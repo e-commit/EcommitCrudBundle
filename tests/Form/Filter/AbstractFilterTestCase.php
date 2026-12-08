@@ -13,14 +13,18 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Parameter;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
 use Ecommit\CrudBundle\Crud\CrudFactory;
+use Ecommit\CrudBundle\Crud\SearchFormBuilder;
+use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
+use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -34,26 +38,17 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 abstract class AbstractFilterTestCase extends KernelTestCase
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em;
-
-    /**
-     * @var FormFactoryInterface
-     */
-    protected $factory;
-
-    /**
-     * @var CrudFactory
-     */
-    protected $crudFactory;
+    protected EntityManagerInterface $em;
+    protected FormFactoryInterface $factory;
+    protected CrudFactory $crudFactory;
 
     protected function setUp(): void
     {
         static::bootKernel();
 
-        $this->em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $this->em = $em;
         $this->factory = static::getContainer()->get(FormFactoryInterface::class);
 
         // The real form factory renders the CSRF token using the real "request_stack" service.
@@ -79,7 +74,7 @@ abstract class AbstractFilterTestCase extends KernelTestCase
         $container = $this->createMock(ContainerInterface::class);
         $container->expects($this->any())
             ->method('get')
-            ->willReturnCallback(static function ($name) use ($requestStack) {
+            ->willReturnCallback(static function (string $name) use ($requestStack) {
                 if ('request_stack' === $name) {
                     return $requestStack;
                 }
@@ -89,21 +84,16 @@ abstract class AbstractFilterTestCase extends KernelTestCase
 
         $this->crudFactory = $this->getMockBuilder(CrudFactory::class)
             ->disableOriginalConstructor()
-            ->getMock();
-        $this->crudFactory->method('create')->willReturnCallback(fn (array $options) => $this->getMockBuilder(Crud::class)
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudFactoryMock */
+        $crudFactoryMock = $this->crudFactory;
+        $crudFactoryMock->method('create')->willReturnCallback(fn (array $options) => $this->getMockBuilder(Crud::class)
                 ->setConstructorArgs([$options, $container])
                 ->onlyMethods(['save', 'buildSearchForm']) // buildSearchForm: Disable search form creation
-                ->getMock());
+                ->getMock()); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
     }
 
-    protected function tearDown(): void
-    {
-        $this->em = null;
-        $this->factory = null;
-        $this->crudFactory = null;
-    }
-
-    protected function createCrudConfig(string $alias, $propertyData = null): CrudConfig
+    protected function createCrudConfig(string $alias, mixed $propertyData = null): CrudConfig
     {
         $searcher = new EntityToManyToOneSearcher();
         $searcher->propertyName = $propertyData;
@@ -127,32 +117,68 @@ abstract class AbstractFilterTestCase extends KernelTestCase
         return $this->crudFactory->create($crudConfig->getOptions());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getVars(FormView $view): array
+    {
+        /** @var array<string, mixed> $vars */
+        $vars = $view->vars;
+
+        return $vars;
+    }
+
+    protected function getSearchFormBuilder(Crud $crud): SearchFormBuilder
+    {
+        return $crud->getSearchFormBuilder() ?? throw new \Exception('No search form');
+    }
+
+    /**
+     * @return array<int|null>
+     */
+    protected function getIdsFound(Crud $crud): array
+    {
+        /** @var QueryBuilder $queryBuilder */
+        $queryBuilder = $crud->getQueryBuilder();
+        /** @var array<EntityManyToOne> $entities */
+        $entities = $queryBuilder->getQuery()->getResult();
+
+        return array_map(static fn (EntityManyToOne $entity): ?int => $entity->getId(), $entities);
+    }
+
     protected function createForm(Crud $crud): void
     {
         // Replaces "Crud::buildSearchForm" mocked
-        $crud->getSearchFormBuilder()->createForm();
-        $crud->getSearchFormBuilder()->getForm()->setData(clone $crud->getSessionValues()->getSearchFormData());
+        $this->getSearchFormBuilder($crud)->createForm();
+        $this->getSearchFormBuilder($crud)->getForm()->setData($crud->getSessionValues()->getSearchFormData());
     }
 
+    /**
+     * @return FormInterface<SearcherInterface<*, *, *>|null>
+     */
     protected function createAndGetForm(Crud $crud): FormInterface
     {
         $this->createForm($crud);
 
-        return $crud->getSearchFormBuilder()->getForm();
+        return $this->getSearchFormBuilder($crud)->getForm();
     }
 
     protected function createFormAndGetFormView(Crud $crud): FormView
     {
         $this->createForm($crud);
-        $crud->getSearchFormBuilder()->createFormView();
+        $this->getSearchFormBuilder($crud)->createFormView();
 
-        return $crud->getSearchFormBuilder()->getFormView();
+        return $this->getSearchFormBuilder($crud)->getFormView();
     }
 
+    /**
+     * @param array<string, mixed> $parametersExpected
+     */
     protected function checkQueryBuilder(Crud $crud, ?string $whereExpected, array $parametersExpected = []): void
     {
         $crud->build();
 
+        /** @var QueryBuilder $queryBuilder */
         $queryBuilder = $crud->getQueryBuilder();
         if (null === $whereExpected) {
             $this->assertDoesNotMatchRegularExpression('/WHERE/', $queryBuilder->getDql());

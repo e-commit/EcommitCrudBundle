@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
@@ -22,11 +23,16 @@ use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class UserWithoutTraitController extends AbstractController
 {
+    /**
+     * @param array<string, mixed> $routeParameters
+     */
     protected function getCrud(string $sessionName, array $routeParameters = []): Crud
     {
+        /** @var EntityManagerInterface $em */
         $em = $this->container->get('doctrine')->getManager();
 
         $queryBuilder = $em->getRepository(TestUser::class)
@@ -45,6 +51,7 @@ class UserWithoutTraitController extends AbstractController
             ->setPersistentSettings(true);
         $crud = $this->container->get(CrudFactory::class)->create($crudConfig->getOptions());
 
+        /** @var Request $request */
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if ($request->query->has('manual-reset')) {
             $crud->reset();
@@ -56,7 +63,7 @@ class UserWithoutTraitController extends AbstractController
         return $crud;
     }
 
-    public function crudAction(Request $request, CrudResponseGenerator $crudResponseGenerator)
+    public function crudAction(Request $request, CrudResponseGenerator $crudResponseGenerator): Response
     {
         if ($request->query->has('test-before-and-after-build-query')) {
             return $crudResponseGenerator->getResponse($this->getCrud('user_without_trait_with_data', ['test-before-and-after-build-query' => 1]), [
@@ -67,7 +74,9 @@ class UserWithoutTraitController extends AbstractController
                     return $data;
                 },
                 'after_build' => static function (Crud $crud, array $data) {
-                    $data['test_before_after_build'] .= ' AFTER';
+                    /** @var string $value */
+                    $value = $data['test_before_after_build'];
+                    $data['test_before_after_build'] = $value.' AFTER';
 
                     return $data;
                 },
@@ -79,7 +88,7 @@ class UserWithoutTraitController extends AbstractController
         ]);
     }
 
-    public function ajaxCrudAction(Request $request, CrudResponseGenerator $crudResponseGenerator)
+    public function ajaxCrudAction(Request $request, CrudResponseGenerator $crudResponseGenerator): Response
     {
         if ($request->query->has('test-before-and-after-build-query')) {
             return $crudResponseGenerator->getAjaxResponse($this->getCrud('user_without_trait_with_data', ['test-before-and-after-build-query' => 1]), [
@@ -90,7 +99,9 @@ class UserWithoutTraitController extends AbstractController
                     return $data;
                 },
                 'after_build' => static function (Crud $crud, array $data) {
-                    $data['test_before_after_build'] .= ' AFTER';
+                    /** @var string $value */
+                    $value = $data['test_before_after_build'];
+                    $data['test_before_after_build'] = $value.' AFTER';
 
                     return $data;
                 },

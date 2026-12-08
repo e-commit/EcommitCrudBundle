@@ -17,6 +17,9 @@ use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
+/**
+ * @extends AbstractEntityTransformer<object, string>
+ */
 final class EntityToIdTransformer extends AbstractEntityTransformer
 {
     public function transform(mixed $value): mixed
@@ -29,9 +32,10 @@ final class EntityToIdTransformer extends AbstractEntityTransformer
             throw new UnexpectedTypeException($value, 'object');
         }
 
-        $identifier = (string) $this->accessor->getValue($value, $this->identifier);
+        /** @var int|string|\Stringable $identifier */
+        $identifier = $this->accessor->getValue($value, $this->identifier);
 
-        return $identifier;
+        return (string) $identifier;
     }
 
     public function reverseTransform(mixed $value): mixed
@@ -52,6 +56,7 @@ final class EntityToIdTransformer extends AbstractEntityTransformer
 
             try {
                 $queryBuilderLoader = new ORMQueryBuilderLoader($this->queryBuilder);
+                /** @var array<object> $entities */
                 $entities = $queryBuilderLoader->getEntitiesByIds($this->identifier, [$value]);
             } catch (\Exception $exception) {
                 throw new TransformationFailedException('Tranformation: Query Error');

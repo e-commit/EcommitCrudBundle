@@ -39,7 +39,9 @@ class QueryBuilderTest extends TestCase
     {
         $queryBuilder = new QueryBuilder('https://test/url', 'GET');
 
+        /** @var object $client */
         $client = (new \ReflectionProperty($queryBuilder, 'client'))->getValue($queryBuilder);
+        /** @var array<string, mixed> $options */
         $options = (new \ReflectionProperty($client, 'defaultOptions'))->getValue($client);
         $this->assertEquals(30, $options['timeout']);
         $this->assertSame(0, $options['max_redirects']);
@@ -227,8 +229,9 @@ class QueryBuilderTest extends TestCase
 
     protected function createQueryBuider(string $method = 'GET'): QueryBuilder
     {
-        $callback = static function ($method, $url, $options): MockResponse {
+        $callback = static function (string $method, string $url, array $options): MockResponse {
             // Result : Returns request options
+            /** @var array{body?: mixed, headers?: array<string>, ...<string, mixed>} $options */
             $result = [
                 'method' => $method,
                 'url' => $url,
@@ -236,7 +239,7 @@ class QueryBuilderTest extends TestCase
                 'body' => null,
                 'headers' => [],
             ];
-            if (isset($options['body']) && null !== $options['body']) {
+            if (isset($options['body'])) {
                 $result['body'] = $options['body'];
             }
             if (isset($options['headers'])) {
@@ -249,13 +252,16 @@ class QueryBuilderTest extends TestCase
                 }
             }
 
-            return new MockResponse(json_encode($result));
+            return new MockResponse(json_encode($result, \JSON_THROW_ON_ERROR));
         };
         $client = new MockHttpClient($callback);
 
         return new QueryBuilder('http://test/url', $method, $client);
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     protected function checkRequest(ResponseInterface $response, array $options): void
     {
         $resolver = new OptionsResolver();
@@ -267,6 +273,7 @@ class QueryBuilderTest extends TestCase
             'headers' => [],
         ]);
         $expectedOptions = $resolver->resolve($options);
+        /** @var array{headers: array<string>, ...<string, mixed>} $options */
         $options = json_decode($response->getContent(), true);
 
         ksort($expectedOptions);

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Form\Filter;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
@@ -23,6 +24,31 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\ReversedTransformer;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-import-type CollectionFilterOptions from CollectionFilterTrait
+ * @phpstan-import-type CollectionFilterResolvedOptions from CollectionFilterTrait
+ *
+ * @phpstan-type EntityAjaxFilterOptions CollectionFilterOptions|array{
+ *     class: class-string,
+ *     route_name: string,
+ *     route_parameters?: array<string, mixed>,
+ * }
+ * @phpstan-type EntityAjaxFilterResolvedOptions CollectionFilterResolvedOptions&array{
+ *     class: class-string,
+ *     route_name: string,
+ *     route_parameters: array<string, mixed>,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     EntityAjaxFilterOptions|TOptions,
+ *     EntityAjaxFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class EntityAjaxFilter extends AbstractFilter
 {
     use CollectionFilterTrait;
@@ -46,8 +72,9 @@ class EntityAjaxFilter extends AbstractFilter
 
         $builder->addField($property, EntityAjaxType::class, $typeOptions);
 
-        /** @var FormBuilderInterface $field */
+        /** @var FormBuilderInterface<mixed> $field */
         $field = $builder->getField($property);
+        /** @var array{query_builder: QueryBuilder, identifier: string, max_elements: int, ...} $typeOptions */
         $typeOptions = $field->getOptions();
         if ($options['multiple']) {
             $field->addModelTransformer(
@@ -66,9 +93,11 @@ class EntityAjaxFilter extends AbstractFilter
 
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
     {
+        /** @var string|null $emName */
         $emName = $options['type_options']['em'] ?? null;
         $em = (null === $emName) ? $this->registry?->getManagerForClass($options['class']) : $this->registry?->getManager($emName);
         if ($em instanceof EntityManagerInterface) {
+            /** @var string $identifier */
             $identifier = $options['type_options']['identifier'] ?? $em->getClassMetadata($options['class'])->getIdentifierFieldNames()[0];
             $value = $this->convertIdentifiers($value, $em, $options['class'], $identifier);
         }

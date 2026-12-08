@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Crud\Http;
 
+use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\QueryBuilderInterface;
 use Ecommit\CrudBundle\Crud\QueryBuilderParameterInterface;
 use Symfony\Component\HttpClient\HttpClient;
@@ -21,14 +22,39 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 
 final class QueryBuilder implements QueryBuilderInterface
 {
+    /**
+     * @var array<QueryBuilderQueryParameter>
+     */
     private array $queryParameters = [];
+
+    /**
+     * @var array<QueryBuilderBodyParameter>
+     */
     private array $bodyParameters = [];
-    private mixed $body = null;
+
+    private ?QueryBuilderBody $body = null;
     private bool $bodyIsJson = false;
+
+    /**
+     * @var array<QueryBuilderHeaderParameter>
+     */
     private array $headerParameters = [];
+
+    /**
+     * @var (\Closure(self, array<string, Crud::ASC|Crud::DESC>): mixed)|null
+     */
     private ?\Closure $orderBuilder = null;
+
+    /**
+     * @var (\Closure(self, int, int): mixed)|null
+     */
     private ?\Closure $paginationBuilder = null;
+
+    /**
+     * @var array<string, Crud::ASC|Crud::DESC>
+     */
     private array $orders = [];
+
     private HttpClientInterface $client;
 
     public function __construct(private string $url, private string $httpMethod, ?HttpClientInterface $client = null)
@@ -43,7 +69,7 @@ final class QueryBuilder implements QueryBuilderInterface
     }
 
     /**
-     * @param \Closure $orderBuilder Closure aguments: $queryBuilder, $orders
+     * @param \Closure(self, array<string, Crud::ASC|Crud::DESC>): mixed $orderBuilder Closure arguments: $queryBuilder, $orders
      */
     public function setOrderBuilder(\Closure $orderBuilder): self
     {
@@ -53,7 +79,7 @@ final class QueryBuilder implements QueryBuilderInterface
     }
 
     /**
-     * Closure aguments: $queryBuilder, $page, $resultsPerPage.
+     * @param \Closure(self, int, int): mixed $paginationBuilder Closure arguments: $queryBuilder, $page, $resultsPerPage
      */
     public function setPaginationBuilder(\Closure $paginationBuilder): self
     {
@@ -107,6 +133,15 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
+    /**
+     * @param array{
+     *     query?: array<string, mixed>,
+     *     json?: array<string, mixed>,
+     *     body?: array<string, mixed>,
+     *     headers?: array<string, mixed>,
+     *     ...<string, mixed>
+     * } $options Options of the HTTP client
+     */
     public function getResponse(int $page, int $resultsPerPage, array $options = []): ResponseInterface
     {
         // Add paginator parameters
@@ -120,11 +155,9 @@ final class QueryBuilder implements QueryBuilderInterface
         }
 
         // Add parameters to client options
-        /** @var QueryBuilderQueryParameter $parameter */
         foreach ($this->queryParameters as $parameter) {
             $options['query'][$parameter->name] = $parameter->value;
         }
-        /** @var QueryBuilderBodyParameter $parameter */
         foreach ($this->bodyParameters as $parameter) {
             $bodyType = ($this->bodyIsJson) ? 'json' : 'body';
             $options[$bodyType][$parameter->name] = $parameter->value;
@@ -133,7 +166,6 @@ final class QueryBuilder implements QueryBuilderInterface
             $bodyType = ($this->bodyIsJson) ? 'json' : 'body';
             $options[$bodyType] = $this->body->value;
         }
-        /** @var QueryBuilderHeaderParameter $parameter */
         foreach ($this->headerParameters as $parameter) {
             $options['headers'][$parameter->name] = $parameter->value;
         }

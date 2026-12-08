@@ -26,10 +26,170 @@ use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 
+/**
+ * @phpstan-type HtmlAttributes array<string, scalar|\Stringable|null>
+ * @phpstan-type AjaxOptions array{
+ *     url?: string|null,
+ *     update?: string|null,
+ *     update_mode?: 'update'|'before'|'after'|'prepend'|'append'|null,
+ *     on_before_send?: string|array<mixed>|null,
+ *     on_success?: string|array<mixed>|null,
+ *     on_error?: string|array<mixed>|null,
+ *     on_complete?: string|array<mixed>|null,
+ *     method?: string|null,
+ *     query?: string|array<mixed>|null,
+ *     body?: string|array<mixed>|null,
+ *     cache?: bool|null,
+ *     options?: array<string, mixed>|null,
+ * }
+ * @phpstan-type AjaxResolvedOptions array{
+ *     url: string|null,
+ *     update: string|null,
+ *     update_mode: 'update'|'before'|'after'|'prepend'|'append'|null,
+ *     on_before_send: string|array<mixed>|null,
+ *     on_success: string|array<mixed>|null,
+ *     on_error: string|array<mixed>|null,
+ *     on_complete: string|array<mixed>|null,
+ *     method: string|null,
+ *     query: string|array<mixed>|null,
+ *     body: string|array<mixed>|null,
+ *     cache: bool|null,
+ *     options: array<string, mixed>|null,
+ * }
+ * @phpstan-type PaginatorLinksOptions array{
+ *     ajax_options?: AjaxOptions|null,
+ *     page_parameter?: string,
+ *     type?: 'sliding'|'elastic',
+ *     max_pages_before?: int,
+ *     max_pages_after?: int,
+ *     nav_attr?: HtmlAttributes,
+ *     ul_attr?: HtmlAttributes,
+ *     li_attr?: array<'first_page'|'previous_page'|'current_page'|'next_page'|'last_page'|'other_page', HtmlAttributes>,
+ *     a_attr?: array<'first_page'|'previous_page'|'current_page'|'next_page'|'last_page'|'other_page', HtmlAttributes>,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type PaginatorLinksResolvedOptions array{
+ *     ajax_options: AjaxOptions|null,
+ *     page_parameter: string,
+ *     type: 'sliding'|'elastic',
+ *     max_pages_before: int,
+ *     max_pages_after: int,
+ *     nav_attr: HtmlAttributes,
+ *     ul_attr: HtmlAttributes,
+ *     li_attr: array<'first_page'|'previous_page'|'current_page'|'next_page'|'last_page'|'other_page', HtmlAttributes>,
+ *     a_attr: array<'first_page'|'previous_page'|'current_page'|'next_page'|'last_page'|'other_page', HtmlAttributes>,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudThOptions array{
+ *     ajax_options?: AjaxOptions|null,
+ *     label?: string|TranslatableInterface|Markup|null,
+ *     th_attr?: array<'not_sortable'|'sortable_active_asc'|'sortable_active_desc'|'sortable_not_active', HtmlAttributes>,
+ *     a_attr?: array<'sortable_active_asc'|'sortable_active_desc'|'sortable_not_active', HtmlAttributes>,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudThResolvedOptions array{
+ *     ajax_options: AjaxOptions|null,
+ *     label: string|TranslatableInterface|Markup|null,
+ *     th_attr: array<'not_sortable'|'sortable_active_asc'|'sortable_active_desc'|'sortable_not_active', HtmlAttributes>,
+ *     a_attr: array<'sortable_active_asc'|'sortable_active_desc'|'sortable_not_active', HtmlAttributes>,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudTdOptions array{
+ *     escape?: bool,
+ *     repeated_values_string?: string|null,
+ *     td_attr?: HtmlAttributes|null,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudTdResolvedOptions array{
+ *     escape: bool,
+ *     repeated_values_string: string|null,
+ *     td_attr: HtmlAttributes|null,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudDisplaySettingsOptions array{
+ *     modal?: bool,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudDisplaySettingsResolvedOptions array{
+ *     modal: bool,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudSearchFormStartOptions array{
+ *     ajax_options?: AjaxOptions,
+ *     form_attr?: HtmlAttributes,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudSearchFormStartResolvedOptions array{
+ *     ajax_options: AjaxOptions,
+ *     form_attr: HtmlAttributes,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudSearchFormSubmitOptions array{
+ *     button_attr?: HtmlAttributes,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudSearchFormSubmitResolvedOptions array{
+ *     button_attr: HtmlAttributes,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type CrudSearchFormResetOptions array{
+ *     ajax_options?: AjaxOptions,
+ *     button_attr?: HtmlAttributes,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
+ * @phpstan-type CrudSearchFormResetResolvedOptions array{
+ *     ajax_options: AjaxOptions,
+ *     button_attr: HtmlAttributes,
+ *     render: string|null,
+ *     theme: string,
+ *     block: string,
+ * }
+ * @phpstan-type TwigFunctionsConfiguration array{
+ *     crud_paginator_links?: PaginatorLinksOptions,
+ *     crud_th?: CrudThOptions,
+ *     crud_td?: CrudTdOptions,
+ *     crud_display_settings?: CrudDisplaySettingsOptions,
+ *     crud_search_form_start?: CrudSearchFormStartOptions,
+ *     crud_search_form_submit?: CrudSearchFormSubmitOptions,
+ *     crud_search_form_reset?: CrudSearchFormResetOptions,
+ * }
+ */
 final class CrudExtension extends AbstractExtension implements ResetInterface
 {
+    /**
+     * @var array<string, array<string, string>>
+     */
     private array $lastTdValues = [];
 
+    /**
+     * @param array<string, array<string, mixed>> $configuration
+     */
     public function __construct(private FormRendererInterface $formRenderer, private string $theme, private string $iconTheme, private array $configuration)
     {
     }
@@ -141,21 +301,22 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Displays links paginator.
      *
-     * @param string $routeName       Route name
-     * @param array  $routeParameters Route parameters
-     * @param array  $options         Options:
-     *                                * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
-     *                                * page_parameter: Name of the page parameter in the URL. Default: page
-     *                                * type: Type of links paginator: elastic (all links) or sliding. Default: sliding
-     *                                * max_pages_before: Max links before current page (only if sliding type is used). Default: 3
-     *                                * max_pages_after: Max links after current page (only if sliding type is used). Default: 3
-     *                                * nav_attr: "nav" attributes
-     *                                * ul_attr: "ul" attributes
-     *                                * li_attr: "li" attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
-     *                                * a_attr: "a" CSS attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
-     *                                * render: Template used for generation without the default process. If null, default process is used
-     *                                * theme: Theme used. If null, default theme is used
-     *                                * block: Twig block used. Default: paginator_links
+     * @param PaginatorInterface<*, *, *> $paginator
+     * @param string                $routeName       Route name
+     * @param array<string, mixed>  $routeParameters Route parameters
+     * @param PaginatorLinksOptions $options         Options:
+     *                                               * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
+     *                                               * page_parameter: Name of the page parameter in the URL. Default: page
+     *                                               * type: Type of links paginator: elastic (all links) or sliding. Default: sliding
+     *                                               * max_pages_before: Max links before current page (only if sliding type is used). Default: 3
+     *                                               * max_pages_after: Max links after current page (only if sliding type is used). Default: 3
+     *                                               * nav_attr: "nav" attributes
+     *                                               * ul_attr: "ul" attributes
+     *                                               * li_attr: "li" attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
+     *                                               * a_attr: "a" CSS attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
+     *                                               * render: Template used for generation without the default process. If null, default process is used
+     *                                               * theme: Theme used. If null, default theme is used
+     *                                               * block: Twig block used. Default: paginator_links
      */
     public function paginatorLinks(Environment $environment, PaginatorInterface $paginator, string $routeName, array $routeParameters = [], array $options = []): string
     {
@@ -196,12 +357,14 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             ]);
             foreach (['first_page', 'previous_page', 'current_page', 'next_page', 'last_page', 'other_page'] as $option) {
                 $aResolver->setAllowedTypes($option, 'array');
-                $aResolver->addNormalizer($option, function (Options $options, mixed $value) use ($parent): array {
-                    if (null !== $parent['ajax_options']) {
+                $aResolver->addNormalizer($option, function (Options $options, array $value) use ($parent): array {
+                    /** @var AjaxOptions|null $ajaxOptions */
+                    $ajaxOptions = $parent['ajax_options'];
+                    if (null !== $ajaxOptions) {
                         return array_merge(
                             $value,
                             ['data-ec-crud-toggle' => 'ajax-link'],
-                            $this->getAjaxAttributes($this->validateAjaxOptions($parent['ajax_options'])),
+                            $this->getAjaxAttributes($this->validateAjaxOptions($ajaxOptions)),
                         );
                     }
 
@@ -213,6 +376,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $resolver->setAllowedTypes('max_pages_before', 'int');
         $resolver->setAllowedTypes('max_pages_after', 'int');
         $resolver->setAllowedValues('type', ['sliding', 'elastic']);
+        /** @var PaginatorLinksResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('paginator_links', $options));
 
         if ($options['render']) {
@@ -263,6 +427,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      * Displays CRUD links paginator.
      *
      * @see CrudExtension::paginatorLinks()
+     *
+     * @param PaginatorLinksOptions $options
      */
     public function crudPaginatorLinks(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -273,6 +439,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             $options['ajax_options']['update'] = '#'.$crud->getListDivId();
         }
 
+        /** @var PaginatorLinksOptions $options */
         $options = $this->buildOptions('crud_paginator_links', $options, $crud);
 
         return $this->paginatorLinks($environment, $crud->getPaginator(), $crud->getRouteName(), $crud->getRouteParameters(), $options);
@@ -281,15 +448,15 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Displays CRUD th tag.
      *
-     * @param string $columnId Column to display
-     * @param array  $options  Options:
-     *                         * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
-     *                         * label: Th label. If null, CRUD configuration is used
-     *                         * th_attr: "th" attributes
-     *                         * a_attr: "a" attributes
-     *                         * render: Template used for generation without the default process. If null, default process is used
-     *                         * theme: Theme used. If null, default theme is used
-     *                         * block: Twig block used. Default: th
+     * @param string        $columnId Column to display
+     * @param CrudThOptions $options  Options:
+     *                                * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
+     *                                * label: Th label. If null, CRUD configuration is used
+     *                                * th_attr: "th" attributes
+     *                                * a_attr: "a" attributes
+     *                                * render: Template used for generation without the default process. If null, default process is used
+     *                                * theme: Theme used. If null, default theme is used
+     *                                * block: Twig block used. Default: th
      */
     public function th(Environment $environment, string $columnId, Crud $crud, array $options = []): string
     {
@@ -320,12 +487,14 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             ]);
             foreach (['sortable_active_asc', 'sortable_active_desc', 'sortable_not_active'] as $option) {
                 $aResolver->setAllowedTypes($option, 'array');
-                $aResolver->addNormalizer($option, function (Options $options, mixed $value) use ($parent): array {
-                    if (null !== $parent['ajax_options']) {
+                $aResolver->addNormalizer($option, function (Options $options, array $value) use ($parent): array {
+                    /** @var AjaxOptions|null $ajaxOptions */
+                    $ajaxOptions = $parent['ajax_options'];
+                    if (null !== $ajaxOptions) {
                         return array_merge(
                             $value,
                             ['data-ec-crud-toggle' => 'ajax-link'],
-                            $this->getAjaxAttributes($this->validateAjaxOptions($parent['ajax_options'])),
+                            $this->getAjaxAttributes($this->validateAjaxOptions($ajaxOptions)),
                         );
                     }
 
@@ -334,7 +503,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             }
         });
         $resolver->setAllowedTypes('ajax_options', ['null', 'array']);
-        $resolver->addNormalizer('ajax_options', static function (Options $options, mixed $value) use ($crud): array {
+        $resolver->addNormalizer('ajax_options', static function (Options $options, ?array $value) use ($crud): array {
             if (!isset($value['update'])) {
                 $value['update'] = '#'.$crud->getListDivId();
             }
@@ -342,6 +511,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             return $value;
         });
         $resolver->setAllowedTypes('label', ['null', 'string', TranslatableInterface::class, Markup::class]);
+        /** @var CrudThResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_th', $options, $crud));
 
         // If the column is not to be shown, returns empty
@@ -377,14 +547,14 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Displays CRUD td tag.
      *
-     * @param string $columnId Column to display
-     * @param array  $options  Options:
-     *                         * escape: Escape or not value. Default: true
-     *                         * repeated_values_string: If not null, use this value if the original value is repeated. Default: null
-     *                         * td_attr: "td" attributes
-     *                         * render: Template used for generation without the default process. If null, default process is used
-     *                         * theme: Theme used. If null, default theme is used
-     *                         * block: Twig block used. Default: td
+     * @param string        $columnId Column to display
+     * @param CrudTdOptions $options  Options:
+     *                                * escape: Escape or not value. Default: true
+     *                                * repeated_values_string: If not null, use this value if the original value is repeated. Default: null
+     *                                * td_attr: "td" attributes
+     *                                * render: Template used for generation without the default process. If null, default process is used
+     *                                * theme: Theme used. If null, default theme is used
+     *                                * block: Twig block used. Default: td
      */
     public function td(Environment $environment, string $columnId, Crud $crud, mixed $value, array $options = []): string
     {
@@ -400,6 +570,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $resolver->setAllowedTypes('escape', 'bool');
         $resolver->setAllowedTypes('repeated_values_string', ['null', 'string']);
         $resolver->setAllowedTypes('td_attr', ['null', 'array']);
+        /** @var CrudTdResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_td', $options, $crud));
 
         // If the column is not to be shown, returns empty
@@ -420,7 +591,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
 
         $repeatedValue = false;
         if (null !== $options['repeated_values_string']) {
-            $value = trim((string) $value); // transform to string is important : eg: Twig Markup
+            $value = trim((string) $value); // @phpstan-ignore cast.string (Transform to string is important. Eg: Twig Markup)
             if (isset($this->lastTdValues[$crud->getSessionName()][$columnId]) && $this->lastTdValues[$crud->getSessionName()][$columnId] === $value) {
                 if ('' !== $value) {
                     $repeatedValue = true;
@@ -442,11 +613,11 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Returns CRUD display settings button.
      *
-     * @param array $options Options:
-     *                       * modal: Use modal or not. Default: true
-     *                       * render: Template used for generation without the default process. If null, default process is used
-     *                       * theme: Theme used. If null, default theme is used
-     *                       * block: Twig block used. Default: display_settings
+     * @param CrudDisplaySettingsOptions $options Options:
+     *                                            * modal: Use modal or not. Default: true
+     *                                            * render: Template used for generation without the default process. If null, default process is used
+     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * block: Twig block used. Default: display_settings
      */
     public function displaySettings(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -458,6 +629,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'block' => 'display_settings',
         ]);
         $resolver->setAllowedTypes('modal', 'bool');
+        /** @var CrudDisplaySettingsResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_display_settings', $options, $crud));
 
         $form = $crud->getDisplaySettingsForm();
@@ -483,12 +655,12 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Search form start tag.
      *
-     * @param array $options Options:
-     *                       * ajax_options: Ajax options. Default: []
-     *                       * form_attr: "form" attributes
-     *                       * render: Template used for generation without the default process. If null, default process is used
-     *                       * theme: Theme used. If null, default theme is used
-     *                       * block: Twig block used. Default: search_form_start
+     * @param CrudSearchFormStartOptions $options Options:
+     *                                            * ajax_options: Ajax options. Default: []
+     *                                            * form_attr: "form" attributes
+     *                                            * render: Template used for generation without the default process. If null, default process is used
+     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * block: Twig block used. Default: search_form_start
      */
     public function searchFormStart(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -502,9 +674,13 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ]);
         $resolver->setAllowedTypes('ajax_options', ['array']);
         $resolver->setAllowedTypes('form_attr', ['array']);
-        $resolver->addNormalizer('form_attr', function (Options $options, mixed $value) use ($crud): array {
+        $resolver->addNormalizer('form_attr', function (Options $options, array $value) use ($crud): array {
             /** @var FormView $searchForm */
             $searchForm = $crud->getSearchForm();
+            /** @var array{attr: array<string, mixed>, ...<string, mixed>} $vars */
+            $vars = $searchForm->vars;
+            /** @var AjaxOptions $ajaxOptions */
+            $ajaxOptions = $options['ajax_options'];
 
             $attr = array_merge(
                 [
@@ -512,13 +688,14 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
                     'data-crud-search-id' => $crud->getSearchDivId(),
                     'data-crud-list-id' => $crud->getListDivId(),
                 ],
-                $searchForm->vars['attr'],
+                $vars['attr'],
                 $value,
-                $this->getAjaxAttributes($this->validateAjaxOptions($options['ajax_options'])),
+                $this->getAjaxAttributes($this->validateAjaxOptions($ajaxOptions)),
             );
 
             return $attr;
         });
+        /** @var CrudSearchFormStartResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_search_form_start', $options, $crud));
 
         if ($options['render']) {
@@ -537,11 +714,11 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Search form submit button.
      *
-     * @param array $options Options:
-     *                       * button_attr: "button" attributes
-     *                       * render: Template used for generation without the default process. If null, default process is used
-     *                       * theme: Theme used. If null, default theme is used
-     *                       * block: Twig block used. Default: search_form_submit
+     * @param CrudSearchFormSubmitOptions $options Options:
+     *                                             * button_attr: "button" attributes
+     *                                             * render: Template used for generation without the default process. If null, default process is used
+     *                                             * theme: Theme used. If null, default theme is used
+     *                                             * block: Twig block used. Default: search_form_submit
      */
     public function searchFormSubmit(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -553,6 +730,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'block' => 'search_form_submit',
         ]);
         $resolver->setAllowedTypes('button_attr', ['array']);
+        /** @var CrudSearchFormSubmitResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_search_form_submit', $options, $crud));
 
         if ($options['render']) {
@@ -571,12 +749,12 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Search form reset button.
      *
-     * @param array $options Options:
-     *                       * ajax_options: Ajax options. Default: []
-     *                       * button_attr: "button" attributes
-     *                       * render: Template used for generation without the default process. If null, default process is used
-     *                       * theme: Theme used. If null, default theme is used
-     *                       * block: Twig block used. Default: search_form_reset
+     * @param CrudSearchFormResetOptions $options Options:
+     *                                            * ajax_options: Ajax options. Default: []
+     *                                            * button_attr: "button" attributes
+     *                                            * render: Template used for generation without the default process. If null, default process is used
+     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * block: Twig block used. Default: search_form_reset
      */
     public function searchFormReset(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -590,16 +768,22 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ]);
         $resolver->setAllowedTypes('ajax_options', ['array']);
         $resolver->setAllowedTypes('button_attr', ['array']);
-        $resolver->addNormalizer('button_attr', fn (Options $options, mixed $value): array => array_merge(
-            [
-                'data-ec-crud-toggle' => 'search-reset',
-                'data-crud-search-id' => $crud->getSearchDivId(),
-                'data-crud-list-id' => $crud->getListDivId(),
-                'data-ec-crud-ajax-url' => $crud->getSearchUrl(['reset' => 1]),
-            ],
-            $value,
-            $this->getAjaxAttributes($this->validateAjaxOptions($options['ajax_options'])),
-        ));
+        $resolver->addNormalizer('button_attr', function (Options $options, array $value) use ($crud): array {
+            /** @var AjaxOptions $ajaxOptions */
+            $ajaxOptions = $options['ajax_options'];
+
+            return array_merge(
+                [
+                    'data-ec-crud-toggle' => 'search-reset',
+                    'data-crud-search-id' => $crud->getSearchDivId(),
+                    'data-crud-list-id' => $crud->getListDivId(),
+                    'data-ec-crud-ajax-url' => $crud->getSearchUrl(['reset' => 1]),
+                ],
+                $value,
+                $this->getAjaxAttributes($this->validateAjaxOptions($ajaxOptions)),
+            );
+        });
+        /** @var CrudSearchFormResetResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_search_form_reset', $options, $crud));
 
         if ($options['render']) {
@@ -618,9 +802,9 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Ajax form start tag.
      *
-     * @param array $options Options:
-     *                       * ajax_options: See "ajaxAttributes" method options
-     *                       * + form_start function options
+     * @param array{ajax_options?: AjaxOptions|null, attr?: array<string, mixed>, ...<string, mixed>} $options Options:
+     *                                                                                                         * ajax_options: See "ajaxAttributes" method options
+     *                                                                                                         * + form_start function options
      */
     public function formStartAjax(FormView $formView, array $options = []): string
     {
@@ -641,19 +825,19 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
     /**
      * Displays Ajax attributes.
      *
-     * @param array $ajaxOptions Options:
-     *                           * url: Ajax url
-     *                           * update: Update the DOM with the response - jquery selector (eg: #mydiv)
-     *                           * update_mode: Update the DOM with the response - mode (update / before / after / prepend / append). Default: update
-     *                           * on_before_send: Callback
-     *                           * on_success: Callback
-     *                           * on_error: Callback
-     *                           * on_complete: Callback
-     *                           * method: Resquest method: Default: POST
-     *                           * query: Query string parameters (GET)
-     *                           * body: Request body
-     *                           * cache: Use cache. Default: false
-     *                           * options: Array of options
+     * @param AjaxOptions $ajaxOptions Options:
+     *                                 * url: Ajax url
+     *                                 * update: Update the DOM with the response - jquery selector (eg: #mydiv)
+     *                                 * update_mode: Update the DOM with the response - mode (update / before / after / prepend / append). Default: update
+     *                                 * on_before_send: Callback
+     *                                 * on_success: Callback
+     *                                 * on_error: Callback
+     *                                 * on_complete: Callback
+     *                                 * method: Resquest method: Default: POST
+     *                                 * query: Query string parameters (GET)
+     *                                 * body: Request body
+     *                                 * cache: Use cache. Default: false
+     *                                 * options: Array of options
      */
     public function ajaxAttributes(Environment $environment, array $ajaxOptions): string
     {
@@ -668,7 +852,12 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ]);
     }
 
-    private function validateAjaxOptions(array $options, array $requiredOptions = []): array
+    /**
+     * @param AjaxOptions $options
+     *
+     * @return AjaxResolvedOptions
+     */
+    private function validateAjaxOptions(array $options): array
     {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
@@ -685,13 +874,15 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'cache' => null,
             'options' => null,
         ]);
-        $resolver->setRequired($requiredOptions);
 
-        return $resolver->resolve($options);
+        /** @var AjaxResolvedOptions $resolvedOptions */
+        $resolvedOptions = $resolver->resolve($options);
+
+        return $resolvedOptions;
     }
 
     /**
-     * @param array<string, string|bool|array<array-key, mixed>|null> $options
+     * @param AjaxOptions $options
      *
      * @return array<string, string>
      */
@@ -725,6 +916,9 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         return $this->renderBlock($environment, $iconTheme, $iconName);
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     private function renderBlock(Environment $environment, string $templateName, string $blockName, array $parameters = []): string
     {
         $template = $environment->load($templateName);
@@ -732,9 +926,14 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ob_start();
         $template->displayBlock($blockName, array_merge(['template_name' => $templateName], $parameters));
 
-        return ob_get_clean();
+        return (string) ob_get_clean();
     }
 
+    /**
+     * @param array<string, mixed> $inlineOptions
+     *
+     * @return array<string, mixed>
+     */
     private function buildOptions(string $function, array $inlineOptions, ?Crud $crud = null): array
     {
         $options = [];

@@ -16,7 +16,7 @@ namespace Ecommit\CrudBundle\Tests\Crud;
 use Ecommit\CrudBundle\Crud\CrudFilters;
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 class CrudFiltersTest extends TestCase
 {
@@ -30,11 +30,14 @@ class CrudFiltersTest extends TestCase
     /**
      * @dataProvider getTestHasProvider
      */
-    public function testHas(string $filter, $expected): void
+    public function testHas(string $filter, bool $expected): void
     {
         $this->assertSame($expected, $this->crudFilters->has($filter));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestHasProvider(): array
     {
         return [
@@ -51,20 +54,15 @@ class CrudFiltersTest extends TestCase
 
     protected function createCrudFilters(): CrudFilters
     {
-        $filters = [
-            'filter_1' => $this->createFilter('filter_1'),
-            'filter_2' => $this->createFilter('filter_2'),
-        ];
-
-        $container = $this->createMock(ContainerInterface::class);
-        $container->method('has')
-            ->willReturnCallback(static fn ($name): bool => \array_key_exists($name, $filters));
-        $container->method('get')
-            ->willReturnCallback(static fn ($name): FilterInterface => $filters[$name]);
-
-        return new CrudFilters($container);
+        return new CrudFilters(new ServiceLocator([
+            'filter_1' => fn (): FilterInterface => $this->createFilter('filter_1'),
+            'filter_2' => fn (): FilterInterface => $this->createFilter('filter_2'),
+        ]));
     }
 
+    /**
+     * @return FilterInterface<\Doctrine\ORM\QueryBuilder>
+     */
     protected function createFilter(string $name): FilterInterface
     {
         return $this->createMock(FilterInterface::class);

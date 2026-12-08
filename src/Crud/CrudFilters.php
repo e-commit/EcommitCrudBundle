@@ -15,9 +15,13 @@ namespace Ecommit\CrudBundle\Crud;
 
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 final class CrudFilters
 {
+    /**
+     * @param ServiceLocator<FilterInterface<\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface, array<string, mixed>>> $container
+     */
     public function __construct(private ContainerInterface $container)
     {
     }
@@ -27,6 +31,9 @@ final class CrudFilters
         return $this->container->has($filter);
     }
 
+    /**
+     * @return FilterInterface<\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface, array<string, mixed>>
+     */
     public function get(string $filter): FilterInterface
     {
         return $this->container->get($filter);

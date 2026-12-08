@@ -13,28 +13,19 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\DataTransformer;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Form\DataTransformerInterface;
 
 abstract class AbstractEntityTransformerTestCase extends KernelTestCase
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em;
+    protected EntityManagerInterface $em;
 
     protected function setUp(): void
     {
         static::bootKernel();
-        $this->em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $this->em = $em;
     }
-
-    protected function tearDown(): void
-    {
-        $this->em = null;
-    }
-
-    abstract protected function createTransformer(...$args): DataTransformerInterface;
 }

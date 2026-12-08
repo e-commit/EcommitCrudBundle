@@ -37,10 +37,14 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
     {
         parent::setUp();
 
-        $this->em = static::getContainer()->get(ManagerRegistry::class)->getManager();
-        $this->user = $this->em->getRepository(TestUser::class)->findOneBy(['username' => 'AudeJavel']);
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $this->em = $em;
+        /** @var TestUser $user */
+        $user = $this->em->getRepository(TestUser::class)->findOneBy(['username' => 'AudeJavel']);
+        $this->user = $user;
         static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->user, 'main', $this->user->getRoles()));
-        static::getContainer()->get('request_stack')->getCurrentRequest()->query->set('sort', 'firstName');
+        $this->getCurrentRequest()->query->set('sort', 'firstName');
     }
 
     protected function tearDown(): void
@@ -72,7 +76,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
     public function testSessionIsResetIfUserChanges(): void
     {
-        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $query = $this->getCurrentRequest()->query;
 
         // First user: the sort is saved in session and in database
         $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort());
@@ -80,6 +84,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSame('firstName', $this->createRealCrud()->getSessionValues()->getSort());
 
         // Second user (same session, e.g. "switch_user")
+        /** @var TestUser $otherUser */
         $otherUser = $this->em->getRepository(TestUser::class)->findOneBy(['username' => 'YvonEmbavé']);
         static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($otherUser, 'main', $otherUser->getRoles()));
         $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort()); // Default value
@@ -116,11 +121,11 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         // The settings are not found: they are created by a concurrent request just after the search
         $crudConfig = $this->createValidCrudConfig(new CrudConfig(self::CRUD_NAME))
             ->setPersistentSettings(true);
-        static::getContainer()->get('request_stack')->getCurrentRequest()->query->set('sort-direction', Crud::DESC);
+        $this->getCurrentRequest()->query->set('sort-direction', Crud::DESC);
         $this->getMockBuilder(Crud::class)
             ->setConstructorArgs([$crudConfig->getOptions(), static::getContainer()->get('ecommit_crud.locator')])
             ->onlyMethods(['settingsExist'])
-            ->getMock();
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
 
         if ($inTransaction) {
             $connection->commit();
@@ -129,6 +134,9 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSettings('firstName');
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getBoolProvider(): array
     {
         return [[false], [true]];
@@ -139,7 +147,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->createRealCrud();
         $this->assertSettings('firstName');
 
-        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $query = $this->getCurrentRequest()->query;
         $query->remove('sort');
         $query->set('reset-settings', '1');
         $crud = $this->createRealCrud();
@@ -153,7 +161,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $admin = new TestAdmin($this->user); // Same identifier
         $this->em->persist($admin);
         $this->em->flush();
-        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $query = $this->getCurrentRequest()->query;
 
         $this->createRealCrud();
         $this->assertSettings('firstName');
@@ -180,7 +188,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
     public function testEntitiesOfApplicationAreNotSaved(): void
     {
         $lastName = $this->user->getLastName();
-        $query = static::getContainer()->get('request_stack')->getCurrentRequest()->query;
+        $query = $this->getCurrentRequest()->query;
         $listener = new class {
             public int $calls = 0;
 
@@ -228,12 +236,18 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
     protected function countSettings(): int
     {
-        return (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM user_crud_settings WHERE crud_name = ?', [self::CRUD_NAME]);
+        /** @var int|string $count */
+        $count = $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM user_crud_settings WHERE crud_name = ?', [self::CRUD_NAME]);
+
+        return (int) $count;
     }
 
     protected function getLastNameInDatabase(): string
     {
-        return $this->em->getConnection()->fetchOne('SELECT last_name FROM user WHERE user_id = ?', [$this->user->getUserId()]);
+        /** @var string $lastName */
+        $lastName = $this->em->getConnection()->fetchOne('SELECT last_name FROM user WHERE user_id = ?', [$this->user->getUserId()]);
+
+        return $lastName;
     }
 
     protected function createRealCrud(): Crud
@@ -246,6 +260,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
     protected function assertSettings(string $expectedSort): void
     {
+        /** @var array<UserCrudSettings> $settings */
         $settings = $this->em->createQueryBuilder()
             ->select('s')
             ->from(UserCrudSettings::class, 's')

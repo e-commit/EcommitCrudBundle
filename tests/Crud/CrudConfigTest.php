@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Crud;
 
 use Doctrine\ORM\QueryBuilder;
+use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
 
 class CrudConfigTest extends TestCase
 {
@@ -76,8 +78,8 @@ class CrudConfigTest extends TestCase
 
     public function testSetDefaultSort(): void
     {
-        $config = (new CrudConfig())->setDefaultSort('sort', 'direction');
-        $this->assertSame(['default_sort' => 'sort', 'default_sort_direction' => 'direction'], $config->getOptions());
+        $config = (new CrudConfig())->setDefaultSort('sort', Crud::DESC);
+        $this->assertSame(['default_sort' => 'sort', 'default_sort_direction' => Crud::DESC], $config->getOptions());
     }
 
     public function testSetDefaultPersonalizedSort(): void
@@ -95,15 +97,15 @@ class CrudConfigTest extends TestCase
 
     public function testSetRoute(): void
     {
-        $config = (new CrudConfig())->setRoute('route', ['params']);
-        $this->assertSame(['route_name' => 'route', 'route_parameters' => ['params']], $config->getOptions());
+        $config = (new CrudConfig())->setRoute('route', ['param' => 'value']);
+        $this->assertSame(['route_name' => 'route', 'route_parameters' => ['param' => 'value']], $config->getOptions());
     }
 
     public function testCreateSearchForm(): void
     {
         $searchFormData = $this->createMock(SearcherInterface::class);
-        $config = (new CrudConfig())->createSearchForm($searchFormData, 'type', ['option1']);
-        $this->assertSame(['search_form_data' => $searchFormData, 'search_form_type' => 'type', 'search_form_options' => ['option1']], $config->getOptions());
+        $config = (new CrudConfig())->createSearchForm($searchFormData, FormType::class, ['autovalidate' => false]);
+        $this->assertSame(['search_form_data' => $searchFormData, 'search_form_type' => FormType::class, 'search_form_options' => ['autovalidate' => false]], $config->getOptions());
     }
 
     public function testSetDisplayResultsOnlyIfSearch(): void
@@ -138,28 +140,34 @@ class CrudConfigTest extends TestCase
 
     public function testSetTwigFunctionsConfiguration(): void
     {
-        $config = (new CrudConfig())->setTwigFunctionsConfiguration(['val1']);
-        $this->assertSame(['twig_functions_configuration' => ['val1']], $config->getOptions());
+        $config = (new CrudConfig())->setTwigFunctionsConfiguration(['crud_td' => ['escape' => true]]);
+        $this->assertSame(['twig_functions_configuration' => ['crud_td' => ['escape' => true]]], $config->getOptions());
     }
 
     /**
      * @dataProvider getTestResetOptionsProvider
+     *
+     * @param array<string>|string|null $value
+     * @param array<string, string>     $expected
      */
-    public function testResetOptions(mixed $value, array $expected): void
+    public function testResetOptions(array|string|null $value, array $expected): void
     {
         $config = (new CrudConfig())
             ->setSessionName('session')
-            ->setDefaultSort('sort', 'direction')
+            ->setDefaultSort('sort', Crud::DESC)
             ->resetOptions($value);
         $this->assertSame($expected, $config->getOptions());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestResetOptionsProvider(): array
     {
         return [
             [null, []],
-            ['default_sort', ['session_name' => 'session', 'default_sort_direction' => 'direction']],
-            [[], ['session_name' => 'session', 'default_sort' => 'sort', 'default_sort_direction' => 'direction']],
+            ['default_sort', ['session_name' => 'session', 'default_sort_direction' => Crud::DESC]],
+            [[], ['session_name' => 'session', 'default_sort' => 'sort', 'default_sort_direction' => Crud::DESC]],
             [['default_sort', 'default_sort_direction'], ['session_name' => 'session']],
         ];
     }
@@ -175,6 +183,9 @@ class CrudConfigTest extends TestCase
         $this->assertSame($expected, $config->offsetExists($offset));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestOffsetExistsProvider(): array
     {
         return [

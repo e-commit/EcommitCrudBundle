@@ -44,6 +44,9 @@ class StatelessCsrfTest extends WebTestCase
         $this->assertSame(StatelessCsrfKernel::COOKIE_NAME, $crawler->filterXPath(\sprintf('//input[@id="%s"]', $tokenId))->attr('value'));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestFormsUseStatelessCsrfTokenProvider(): array
     {
         return [

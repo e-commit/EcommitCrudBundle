@@ -21,6 +21,9 @@ use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
+/**
+ * @extends AbstractEntityTransformer<Collection<int, object>, array<string>>
+ */
 final class EntitiesToIdsTransformer extends AbstractEntityTransformer
 {
     public function __construct(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse, private int $maxResults)
@@ -28,6 +31,9 @@ final class EntitiesToIdsTransformer extends AbstractEntityTransformer
         parent::__construct($queryBuilder, $identifier, $throwExceptionIfValueNotFoundInReverse);
     }
 
+    /**
+     * @return array<string>
+     */
     public function transform(mixed $value): mixed
     {
         if (null === $value) {
@@ -40,14 +46,18 @@ final class EntitiesToIdsTransformer extends AbstractEntityTransformer
 
         $results = [];
         foreach ($value as $entity) {
-            $identifier = (string) $this->accessor->getValue($entity, $this->identifier);
+            /** @var int|string|\Stringable $identifier */
+            $identifier = $this->accessor->getValue($entity, $this->identifier);
 
-            $results[] = $identifier;
+            $results[] = (string) $identifier;
         }
 
         return $results;
     }
 
+    /**
+     * @return Collection<int, object>
+     */
     public function reverseTransform(mixed $value): mixed
     {
         $collection = new ArrayCollection();
@@ -78,7 +88,9 @@ final class EntitiesToIdsTransformer extends AbstractEntityTransformer
             try {
                 $queryBuilderLoader = new ORMQueryBuilderLoader($this->queryBuilder);
 
-                foreach ($queryBuilderLoader->getEntitiesByIds($this->identifier, $value) as $entity) {
+                /** @var array<object> $entities */
+                $entities = $queryBuilderLoader->getEntitiesByIds($this->identifier, $value);
+                foreach ($entities as $entity) {
                     $collection->add($entity);
                 }
             } catch (\Exception $exception) {

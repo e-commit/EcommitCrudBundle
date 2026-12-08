@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
+use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Form\Filter\TextFilter;
 use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
@@ -26,21 +27,26 @@ class TextFilterTest extends AbstractFilterTestCase
 {
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, bool $startsWith, bool $endsWith, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?string $modelData, bool $startsWith, bool $endsWith, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'starts_with' => $startsWith,
             'ends_with' => $endsWith,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -73,18 +79,20 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testInvalidUtf8(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', "val\xff"));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $this->checkQueryBuilder($crud, null, []);
     }
 
     /**
      * @dataProvider getTestMaxLengthWithoutValidationProvider
+     *
+     * @param array{starts_with?: bool, ends_with?: bool, max_length?: int<1, max>|null} $options
      */
     public function testMaxLengthWithoutValidation(string $value, array $options, bool $filterExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, array_merge([
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, array_merge([
             'autovalidate' => false,
         ], $options));
 
@@ -95,6 +103,9 @@ class TextFilterTest extends AbstractFilterTestCase
         }
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestMaxLengthWithoutValidationProvider(): array
     {
         return [
@@ -110,25 +121,31 @@ class TextFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestLikeResultsProvider
+     *
+     * @param array<string> $expectedNames
      */
     public function testLikeResults(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
         $this->insertLikeEntities();
 
         $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'starts_with' => $startsWith,
             'ends_with' => $endsWith,
         ]);
         $crud->build();
 
-        $names = $crud->getQueryBuilder()->select('e.name')->getQuery()->getSingleColumnResult();
+        /** @var QueryBuilder $queryBuilder */
+        $queryBuilder = $crud->getQueryBuilder();
+        $names = $queryBuilder->select('e.name')->getQuery()->getSingleColumnResult();
         sort($names);
         $this->assertSame($expectedNames, $names);
     }
 
     /**
      * @dataProvider getTestLikeResultsProvider
+     *
+     * @param array<string> $expectedNames
      */
     public function testLikeResultsWithDbalQueryBuilder(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
@@ -137,7 +154,7 @@ class TextFilterTest extends AbstractFilterTestCase
         $queryBuilder = $this->em->getConnection()->createQueryBuilder()
             ->select('e.name')
             ->from('entity_many_to_one', 'e');
-        (new TextFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [
+        (new TextFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [ // @phpstan-ignore argument.type (Only the used options)
             'starts_with' => $startsWith,
             'ends_with' => $endsWith,
             'search_alias' => 'e.name',
@@ -148,6 +165,9 @@ class TextFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedNames, $names);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestLikeResultsProvider(): array
     {
         return [
@@ -167,6 +187,7 @@ class TextFilterTest extends AbstractFilterTestCase
     {
         $this->em->getConnection()->beginTransaction();
 
+        /** @var Tag $tag */
         $tag = $this->em->getRepository(Tag::class)->find(2);
         foreach (['like_a_b', 'like_axb', 'like_50%', 'like_500', 'like_a!b', 'like_c:\x'] as $i => $name) {
             $this->em->persist(new EntityManyToOne(1000 + $i, $name, $tag));
@@ -176,7 +197,7 @@ class TextFilterTest extends AbstractFilterTestCase
 
     protected function tearDown(): void
     {
-        if ($this->em?->getConnection()->isTransactionActive()) {
+        if ($this->em->getConnection()->isTransactionActive()) {
             $this->em->getConnection()->rollBack();
         }
 
@@ -186,7 +207,7 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testInvalidInput(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', ['not-scalar']));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $this->checkQueryBuilder($crud, null, []);
     }
@@ -194,10 +215,10 @@ class TextFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestSubmitProvider
      */
-    public function testSubmit($submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(?string $submittedData, ?string $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -211,6 +232,9 @@ class TextFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -223,7 +247,7 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidFormat(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -239,7 +263,7 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidMinLength(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'min_length' => 5,
         ]);
 
@@ -257,7 +281,7 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidMaxLength(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'max_length' => 2,
         ]);
 
@@ -274,12 +298,15 @@ class TextFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestFilterConstraintsAreCheckedProvider
+     *
+     * @param array<string, mixed>                                                                       $formOptions
+     * @param array{validation_groups?: mixed, type_options?: array<string, mixed>, autovalidate?: bool} $options
      */
     public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid, array $formOptions = []): void
     {
         $crudConfig = $this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), null, ['form_options' => $formOptions]);
         $crud = $this->createCrud($crudConfig);
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, $options);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, $options);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -299,7 +326,7 @@ class TextFilterTest extends AbstractFilterTestCase
             }
         };
         $crud = $this->createCrud($this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), $formType::class));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $form = $this->createAndGetForm($crud);
         $form->submit([
@@ -309,6 +336,9 @@ class TextFilterTest extends AbstractFilterTestCase
         $this->assertFalse($form->get('propertyName')->isValid());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestFilterConstraintsAreCheckedProvider(): array
     {
         $longValue = str_repeat('a', 256);
@@ -349,7 +379,7 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testSubmitWithoutValidation(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'max_length' => 2,
             'autovalidate' => false,
         ]);
@@ -369,13 +399,14 @@ class TextFilterTest extends AbstractFilterTestCase
     public function testWithType(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', TextFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
             'type' => TextareaType::class,
         ]);
 
         $view = $this->createFormAndGetFormView($crud);
 
-        $field = $view['propertyName'];
-        $this->assertContains('textarea', $field->vars['block_prefixes']);
+        /** @var array{block_prefixes: array<string>, ...<string, mixed>} $vars */
+        $vars = $view['propertyName']->vars;
+        $this->assertContains('textarea', $vars['block_prefixes']);
     }
 }

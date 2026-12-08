@@ -20,6 +20,8 @@ final class CrudSession
 {
     /**
      * Search's object (used by "setData" inside the form). Used to save the data of the search form.
+     *
+     * @var SearcherInterface<*, *, *>|null
      */
     private ?SearcherInterface $searchFormData;
 
@@ -33,6 +35,10 @@ final class CrudSession
 
     /**
      * @internal
+     *
+     * @param array<string>        $displayedColumns
+     * @param Crud::ASC|Crud::DESC $sortDirection
+     * @param SearcherInterface<*, *, *>|null $searchFormData
      */
     public function __construct(private int $maxPerPage, private array $displayedColumns, private string $sort, private string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
     {
@@ -57,10 +63,13 @@ final class CrudSession
         ]);
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         foreach ($data as $name => $value) {
-            $name = str_replace("\0*\0", '', (string) $name); // Format used by PHP without __serialize method (old sessions)
+            $name = str_replace("\0*\0", '', (string) $name); // @legacy Sessions created by 3.0.0-BETA2 or earlier (format used by PHP without __serialize method)
             if ('searchFormData' !== $name && property_exists($this, $name)) {
                 $this->{$name} = $value;
             }
@@ -68,7 +77,8 @@ final class CrudSession
 
         $this->searchFormData = null;
         try {
-            $searchFormData = isset($data['serializedSearchFormData']) ? @unserialize($data['serializedSearchFormData']) : ($data["\0*\0searchFormData"] ?? null);
+            // @legacy "\0*\0searchFormData": sessions created by 3.0.0-BETA2 or earlier
+            $searchFormData = \is_string($data['serializedSearchFormData'] ?? null) ? @unserialize($data['serializedSearchFormData']) : ($data["\0*\0searchFormData"] ?? null);
         } catch (\Throwable) {
             $searchFormData = false;
         }
@@ -110,6 +120,9 @@ final class CrudSession
         return $instance;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getDisplayedColumns(): array
     {
         return $this->displayedColumns;
@@ -117,6 +130,8 @@ final class CrudSession
 
     /**
      * @internal
+     *
+     * @param array<string> $displayedColumns
      */
     public function setDisplayedColumns(array $displayedColumns): self
     {
@@ -142,6 +157,9 @@ final class CrudSession
         return $instance;
     }
 
+    /**
+     * @return Crud::ASC|Crud::DESC
+     */
     public function getSortDirection(): string
     {
         return $this->sortDirection;
@@ -149,6 +167,8 @@ final class CrudSession
 
     /**
      * @internal
+     *
+     * @param Crud::ASC|Crud::DESC $sortDirection
      */
     public function setSortDirection(string $sortDirection): self
     {
@@ -158,6 +178,9 @@ final class CrudSession
         return $instance;
     }
 
+    /**
+     * @return SearcherInterface<*, *, *>|null
+     */
     public function getSearchFormData(): ?SearcherInterface
     {
         return $this->copySearchFormData($this->searchFormData);
@@ -165,6 +188,8 @@ final class CrudSession
 
     /**
      * @internal
+     *
+     * @param SearcherInterface<*, *, *>|null $searchFormData
      */
     public function setSearchFormData(?SearcherInterface $searchFormData): self
     {
@@ -177,10 +202,14 @@ final class CrudSession
     /**
      * Avoid modification by reference (by the user or an invalid form).
      * "clone" is not enough: the objects contained in the searcher would be shared.
+     *
+     * @param SearcherInterface<*, *, *>|null $searchFormData
+     *
+     * @return SearcherInterface<*, *, *>|null
      */
     private function copySearchFormData(?SearcherInterface $searchFormData): ?SearcherInterface
     {
-        /** @var ?SearcherInterface $copy */
+        /** @var SearcherInterface<*, *, *>|null $copy */
         $copy = unserialize(serialize($searchFormData));
 
         return $copy;

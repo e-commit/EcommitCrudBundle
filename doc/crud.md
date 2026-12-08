@@ -253,6 +253,9 @@ use Ecommit\CrudBundle\Form\Filter as Filter;
 use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @extends AbstractSearcher<\Doctrine\ORM\QueryBuilder>
+ */
 class CarSearcher extends AbstractSearcher
 {
     public $id;
@@ -327,6 +330,9 @@ class CarSearcher extends AbstractSearcher
     }
 }
 ```
+
+> **_REMARQUE:_**  L'annotation `@extends` est utile seulement pour PHPStan et votre IDE. Elle indique le type de `$queryBuilder` dans la
+> méthode `updateQueryBuilder`.
 
 > **_REMARQUE:_**  La liste des différents filtres disponibles (ainsi que leurs configurations) est disponible [ici](references/filters.md)
 

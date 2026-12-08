@@ -15,8 +15,14 @@ namespace Ecommit\CrudBundle\Crud;
 
 interface QueryBuilderInterface
 {
+    /**
+     * @param Crud::ASC|Crud::DESC $sortDirection
+     */
     public function addOrderBy(string $sort, string $sortDirection): self;
 
+    /**
+     * @param Crud::ASC|Crud::DESC $sortDirection
+     */
     public function orderBy(string $sort, string $sortDirection): self;
 
     public function addParameter(QueryBuilderParameterInterface $parameter): self;

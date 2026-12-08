@@ -18,6 +18,7 @@ use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
 class IntegerFilterTest extends AbstractFilterTestCase
 {
+    /** @var class-string<IntegerFilter> */
     public const TEST_FILTER = IntegerFilter::class;
 
     public function testOptionsAreRequired(): void
@@ -25,25 +26,31 @@ class IntegerFilterTest extends AbstractFilterTestCase
         $this->expectException(MissingOptionsException::class);
 
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER);
     }
 
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param IntegerFilter::GREATER_*|IntegerFilter::SMALLER_*|IntegerFilter::EQUAL $comparator
+     * @param array<string, mixed>                                                   $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, string $comparator, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(string|int|float|null $modelData, string $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
             'comparator' => $comparator,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertSame($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -73,7 +80,7 @@ class IntegerFilterTest extends AbstractFilterTestCase
     public function testInvalidInput(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', ['not-scalar']));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
             'comparator' => IntegerFilter::GREATER_THAN,
         ]);
 
@@ -83,10 +90,10 @@ class IntegerFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestSubmitProvider
      */
-    public function testSubmit($submittedData, $expectedModelData, $expectedViewData): void
+    public function testSubmit(?string $submittedData, int|float|null $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
             'comparator' => IntegerFilter::GREATER_THAN,
         ]);
 
@@ -102,6 +109,9 @@ class IntegerFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -113,11 +123,13 @@ class IntegerFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidFormatProvider
+     *
+     * @param array<string>|string $submittedData
      */
-    public function testSubmitInvalidFormat($submittedData): void
+    public function testSubmitInvalidFormat(array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', static::TEST_FILTER, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
             'comparator' => IntegerFilter::GREATER_THAN,
         ]);
 
@@ -132,6 +144,9 @@ class IntegerFilterTest extends AbstractFilterTestCase
         $this->assertNull($field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidFormatProvider(): array
     {
         return [

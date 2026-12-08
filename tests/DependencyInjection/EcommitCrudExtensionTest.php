@@ -71,6 +71,9 @@ class EcommitCrudExtensionTest extends KernelTestCase
         $this->loadTwigFunctionsConfiguration([$functionName => ['escape' => $escape]]);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider(): array
     {
         return [
@@ -81,6 +84,9 @@ class EcommitCrudExtensionTest extends KernelTestCase
         ];
     }
 
+    /**
+     * @param array<string, array<string, mixed>> $twigFunctionsConfiguration
+     */
     private function loadTwigFunctionsConfiguration(array $twigFunctionsConfiguration): ContainerBuilder
     {
         $container = new ContainerBuilder();

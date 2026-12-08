@@ -14,17 +14,17 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\DataTransformer;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
-use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
 class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
 {
-    protected function createTransformer(...$args): DataTransformerInterface
+    protected function createTransformer(QueryBuilder $queryBuilder, string $identifier, bool $throwExceptionIfValueNotFoundInReverse): EntityToIdTransformer
     {
-        return new EntityToIdTransformer(...$args);
+        return new EntityToIdTransformer($queryBuilder, $identifier, $throwExceptionIfValueNotFoundInReverse);
     }
 
     public function testTransform(): void
@@ -49,7 +49,7 @@ class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
         $transformer = $this->createTransformer($queryBuilder, 'id', false);
 
         $this->expectException(UnexpectedTypeException::class);
-        $transformer->transform('string');
+        $transformer->transform('string'); // @phpstan-ignore argument.type (Bad value)
     }
 
     public function testReverseTransform(): void
@@ -64,7 +64,7 @@ class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
     /**
      * @dataProvider getTestReverseTransformNullValueProvider
      */
-    public function testReverseTransformNullValue($value): void
+    public function testReverseTransformNullValue(?string $value): void
     {
         $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');
         $transformer = $this->createTransformer($queryBuilder, 'id', false);
@@ -72,6 +72,9 @@ class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
         $this->assertNull($transformer->reverseTransform($value));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestReverseTransformNullValueProvider(): array
     {
         return [
@@ -86,7 +89,7 @@ class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
         $transformer = $this->createTransformer($queryBuilder, 'id', false);
 
         $this->expectException(TransformationFailedException::class);
-        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform(['val']));
+        $this->assertEquals(new ArrayCollection(), $transformer->reverseTransform(['val'])); // @phpstan-ignore argument.type (Bad value)
     }
 
     public function testReverseTransformWithEntityNotFoundReturnsNull(): void

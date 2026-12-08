@@ -18,6 +18,7 @@ use Ecommit\CrudBundle\Crud\CrudColumn;
 use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Twig\CrudExtension;
 use Ecommit\Paginator\ArrayPaginator;
+use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -27,10 +28,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use Symfony\Contracts\Service\ResetInterface;
 use Twig\Environment;
 use Twig\Markup;
 use Twig\Node\Expression\ArrayExpression;
 
+/**
+ * @phpstan-import-type AjaxOptions from CrudExtension
+ */
 class CrudExtensionTest extends KernelTestCase
 {
     /**
@@ -108,7 +113,7 @@ class CrudExtensionTest extends KernelTestCase
     public function testFormStartAjaxWithBadAjaxOptions(): void
     {
         $this->expectException(UndefinedOptionsException::class);
-        $this->crudExtension->formStartAjax($this->createFormView(), [
+        $this->crudExtension->formStartAjax($this->createFormView(), [ // @phpstan-ignore argument.type (Bad option)
             'ajax_options' => [
                 'badOption' => 'value',
             ],
@@ -127,6 +132,8 @@ class CrudExtensionTest extends KernelTestCase
 
     /**
      * @dataProvider getTestAjaxAttributesProvider
+     *
+     * @param AjaxOptions $ajaxOptions
      */
     public function testAjaxAttributes(array $ajaxOptions, string $expected): void
     {
@@ -138,6 +145,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestAjaxAttributesProvider(): array
     {
         return [
@@ -156,7 +166,7 @@ class CrudExtensionTest extends KernelTestCase
         $this->expectException(UndefinedOptionsException::class);
         $this->crudExtension->ajaxAttributes(
             $this->environment,
-            ['badOption' => 'value']
+            ['badOption' => 'value'] // @phpstan-ignore argument.type (Bad option)
         );
     }
 
@@ -200,6 +210,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestPaginatorWithDefaultOptionsProvider(): array
     {
         return [
@@ -230,6 +243,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestPaginatorWithMaxPagesOptionsProvider(): array
     {
         return [
@@ -243,6 +259,8 @@ class CrudExtensionTest extends KernelTestCase
 
     /**
      * @dataProvider getTestPaginatorWithTypeOptionProvider
+     *
+     * @param 'sliding'|'elastic' $type
      */
     public function testPaginatorWithTypeOption(int $page, string $type, string $expected): void
     {
@@ -259,6 +277,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestPaginatorWithTypeOptionProvider(): array
     {
         $full = static function (int $currentPage) {
@@ -417,7 +438,7 @@ class CrudExtensionTest extends KernelTestCase
             'page' => 1,
         ]);
 
-        $this->crudExtension->paginatorLinks($this->environment, $paginator, 'user_crud', [], [
+        $this->crudExtension->paginatorLinks($this->environment, $paginator, 'user_crud', [], [ // @phpstan-ignore argument.type (Bad option)
             'bad_option' => 'bad',
         ]);
     }
@@ -433,11 +454,13 @@ class CrudExtensionTest extends KernelTestCase
         $crud = $this->getMockBuilder(Crud::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['getListDivId', 'getPaginator', 'getRouteName', 'getRouteParameters'])
-            ->getMock();
-        $crud->expects($this->once())->method('getListDivId')->willReturn('myId');
-        $crud->expects($this->exactly(2))->method('getPaginator')->willReturn($paginator);
-        $crud->expects($this->once())->method('getRouteName')->willReturn('user_crud');
-        $crud->expects($this->once())->method('getRouteParameters')->willReturn([]);
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudMock */
+        $crudMock = $crud;
+        $crudMock->expects($this->once())->method('getListDivId')->willReturn('myId');
+        $crudMock->expects($this->exactly(2))->method('getPaginator')->willReturn($paginator);
+        $crudMock->expects($this->once())->method('getRouteName')->willReturn('user_crud');
+        $crudMock->expects($this->once())->method('getRouteParameters')->willReturn([]);
 
         $expected = '<nav><ul class="ec-crud-pagination"><li class="current"><a href="/user?page=1" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">1</a></li><li><a href="/user?page=2" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">2</a></li><li class="next"><a href="/user?page=2" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">›</a></li><li class="last"><a href="/user?page=20" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">»</a></li></ul></nav>';
         $result = $this->crudExtension->crudPaginatorLinks($this->environment, $crud, [
@@ -452,7 +475,7 @@ class CrudExtensionTest extends KernelTestCase
     {
         $crud = $this->getMockBuilder(Crud::class)
             ->disableOriginalConstructor()
-            ->getMock();
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('The paginator is not defined');
@@ -485,7 +508,7 @@ class CrudExtensionTest extends KernelTestCase
 
     public function testThColumnSortableActiveDesc(): void
     {
-        $html = $this->crudExtension->th($this->environment, 'column1', $this->createCrud('column1', CRUD::DESC));
+        $html = $this->crudExtension->th($this->environment, 'column1', $this->createCrud('column1', Crud::DESC));
         $this->assertSame('<th class="ec-crud-th ec-crud-th-sortable-active-desc"><a href="/user?sort=column1&amp;sort-direction=ASC" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>v</i></a></th>', $html);
     }
 
@@ -509,6 +532,8 @@ class CrudExtensionTest extends KernelTestCase
 
     /**
      * @dataProvider getTestThWithAttrOptionsProvider
+     *
+     * @param Crud::ASC|Crud::DESC $sortDirection
      */
     public function testThWithAttrOptions(string $columnId, string $sort, string $sortDirection, string $expected): void
     {
@@ -529,6 +554,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $html);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestThWithAttrOptionsProvider(): array
     {
         return [
@@ -561,7 +589,7 @@ class CrudExtensionTest extends KernelTestCase
     public function testThWithBadOptions(): void
     {
         $this->expectException(UndefinedOptionsException::class);
-        $this->crudExtension->th($this->environment, 'column1', $this->createCrud(), [
+        $this->crudExtension->th($this->environment, 'column1', $this->createCrud(), [ // @phpstan-ignore argument.type (Bad option)
             'bad_option' => 'bad',
         ]);
     }
@@ -597,6 +625,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td '.$name.'="val&amp;&quot;" class="a">value1</td>', $html);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestValidAttributeNameProvider(): array
     {
         return [
@@ -622,6 +653,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td class="a">value1</td>', $html);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestInvalidAttributeNameIsIgnoredProvider(): array
     {
         return [
@@ -668,8 +702,7 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td>value2 é&amp;&gt;&quot;</td>', $td('column1', 'value2 é&>"'));
 
         // Empty values
-        $this->assertSame('<td></td>', $td('column1', ''));
-        $this->assertSame('<td></td>', $td('column1', ''));
+        $this->assertSame(['<td></td>', '<td></td>'], [$td('column1', ''), $td('column1', '')]);
     }
 
     public function testRepeatedValuesStringIsResetBetweenRequests(): void
@@ -682,7 +715,9 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td title="value1">Bis</td>', $td());
 
         // Worker mode: the services are reset between requests
-        self::getContainer()->get('services_resetter')->reset();
+        /** @var ResetInterface $servicesResetter */
+        $servicesResetter = self::getContainer()->get('services_resetter');
+        $servicesResetter->reset();
         $this->assertSame('<td>value1</td>', $td());
     }
 
@@ -716,11 +751,14 @@ class CrudExtensionTest extends KernelTestCase
     public function testTdWithBadOptions(): void
     {
         $this->expectException(UndefinedOptionsException::class);
-        $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
+        $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [ // @phpstan-ignore argument.type (Bad option)
             'bad_option' => 'bad',
         ]);
     }
 
+    /**
+     * @param Crud::ASC|Crud::DESC $sortDirection
+     */
     protected function createCrud(string $sort = 'column1', string $sortDirection = Crud::ASC): Crud
     {
         $columns = [
@@ -743,13 +781,15 @@ class CrudExtensionTest extends KernelTestCase
         $crud = $this->getMockBuilder(Crud::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['getSessionName', 'getListDivId', 'getRouteName', 'getRouteParameters', 'getSessionValues', 'getColumn'])
-            ->getMock();
-        $crud->expects($this->any())->method('getSessionName')->willReturn('sessionName');
-        $crud->expects($this->any())->method('getListDivId')->willReturn('myId');
-        $crud->expects($this->any())->method('getRouteName')->willReturn('user_crud');
-        $crud->expects($this->any())->method('getRouteParameters')->willReturn([]);
-        $crud->expects($this->any())->method('getSessionValues')->willReturn($crudSession);
-        $crud->expects($this->any())->method('getColumn')->willReturnCallback(static fn ($columnId) => $columns[$columnId]);
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudMock */
+        $crudMock = $crud;
+        $crudMock->expects($this->any())->method('getSessionName')->willReturn('sessionName');
+        $crudMock->expects($this->any())->method('getListDivId')->willReturn('myId');
+        $crudMock->expects($this->any())->method('getRouteName')->willReturn('user_crud');
+        $crudMock->expects($this->any())->method('getRouteParameters')->willReturn([]);
+        $crudMock->expects($this->any())->method('getSessionValues')->willReturn($crudSession);
+        $crudMock->expects($this->any())->method('getColumn')->willReturnCallback(static fn (string $columnId) => $columns[$columnId]);
 
         return $crud;
     }

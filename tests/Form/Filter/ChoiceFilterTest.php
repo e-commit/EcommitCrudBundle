@@ -20,21 +20,28 @@ class ChoiceFilterTest extends AbstractFilterTestCase
 {
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
+     *
+     * @param array<string>|string|null $modelData
+     * @param array<string>|string      $expectedViewData
+     * @param array<string, mixed>      $parametersExpected
      */
-    public function testViewAndQueryBuilder($modelData, bool $multiple, $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(array|string|null $modelData, bool $multiple, array|string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => $multiple,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
-        $this->assertEquals($expectedViewData, $view->children['propertyName']->vars['value']);
+        $this->assertEquals($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
 
         $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestViewAndQueryBuilderProvider(): array
     {
         return [
@@ -55,7 +62,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testInvalidMin(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ['1', '2']));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
             'min_elements' => 3,
@@ -67,7 +74,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testInvalidMax(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ['1', '2']));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
             'max_elements' => 1,
@@ -78,11 +85,15 @@ class ChoiceFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitProvider
+     *
+     * @param array<string>|string|null $submittedData
+     * @param array<string>|string|null $expectedModelData
+     * @param array<string>|string      $expectedViewData
      */
-    public function testSubmit($submittedData, bool $multiple, $expectedModelData, $expectedViewData): void
+    public function testSubmit(array|string|null $submittedData, bool $multiple, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => $multiple,
         ]);
@@ -99,6 +110,9 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $this->assertSame($expectedViewData, $field->getViewData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitProvider(): array
     {
         return [
@@ -116,11 +130,13 @@ class ChoiceFilterTest extends AbstractFilterTestCase
 
     /**
      * @dataProvider getTestSubmitInvalidFormatProvider
+     *
+     * @param array<string>|string $submittedData
      */
-    public function testSubmitInvalidFormat($submittedData, bool $multiple): void
+    public function testSubmitInvalidFormat(array|string $submittedData, bool $multiple): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => $multiple,
         ]);
@@ -136,6 +152,9 @@ class ChoiceFilterTest extends AbstractFilterTestCase
         $this->assertNull($field->getData());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function getTestSubmitInvalidFormatProvider(): array
     {
         return [
@@ -150,7 +169,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidMinLength(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
             'min_elements' => 3,
@@ -170,7 +189,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testSubmitInvalidMaxLength(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
             'max_elements' => 1,
@@ -190,7 +209,7 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testSubmitWithoutValidation(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'choices' => ['val1' => '1', 'val2' => '2'],
             'multiple' => true,
             'min_elements' => 3,
@@ -212,14 +231,15 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     public function testWithType(): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
-        $crud->getSearchFormBuilder()->addFilter('propertyName', ChoiceFilter::class, [
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
             'type' => LanguageType::class,
         ]);
 
         $view = $this->createFormAndGetFormView($crud);
 
-        $field = $view['propertyName'];
-        $this->assertContains('language', $field->vars['block_prefixes']);
-        $this->assertGreaterThan(0, \count($field->vars['choices']));
+        /** @var array{block_prefixes: array<string>, choices: array<mixed>, ...<string, mixed>} $vars */
+        $vars = $view['propertyName']->vars;
+        $this->assertContains('language', $vars['block_prefixes']);
+        $this->assertGreaterThan(0, \count($vars['choices']));
     }
 }

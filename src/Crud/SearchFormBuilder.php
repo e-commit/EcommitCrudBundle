@@ -17,20 +17,44 @@ use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+/**
+ * @phpstan-import-type CommonFilterOptions from FilterInterface
+ * @phpstan-import-type CommonFilterResolvedOptions from FilterInterface
+ * @phpstan-import-type CommonSearcherResolvedOptions from SearcherInterface
+ */
 final class SearchFormBuilder
 {
+    /**
+     * @var CommonSearcherResolvedOptions
+     */
     private array $options;
+
+    /**
+     * @var FormBuilderInterface<SearcherInterface<*, *, *>|null>|FormInterface<SearcherInterface<*, *, *>|null>|FormView
+     */
     private FormBuilderInterface|FormInterface|FormView $form;
+
+    /**
+     * @var array<string, array{name: string, options: CommonFilterResolvedOptions}>
+     */
     private array $filters = [];
 
+    /**
+     * @param ServiceLocator<mixed> $container
+     * @param SearcherInterface<*, *, *> $defaultData
+     * @param class-string<FormTypeInterface<*>>|null $type
+     * @param array<string, mixed> $options
+     */
     public function __construct(private ContainerInterface $container, private Crud $crud, private SearcherInterface $defaultData, ?string $type, array $options)
     {
         $resolver = new OptionsResolver();
@@ -40,11 +64,16 @@ final class SearchFormBuilder
             'form_options' => [],
         ]);
         $defaultData->configureOptions($resolver);
-        $this->options = $resolver->resolve($options);
+        /** @var CommonSearcherResolvedOptions $resolvedOptions */
+        $resolvedOptions = $resolver->resolve($options);
+        $this->options = $resolvedOptions;
 
         $this->createFormBuilder($type);
     }
 
+    /**
+     * @param class-string<FormTypeInterface<*>>|null $type
+     */
     private function createFormBuilder(?string $type): void
     {
         $formFactory = $this->container->get('form.factory');
@@ -55,13 +84,19 @@ final class SearchFormBuilder
         }
 
         if (null !== $type) {
-            $this->form = $formFactory->createBuilder($type, null, $formOptions);
+            $this->form = $formFactory->createBuilder($type, null, $formOptions); // @phpstan-ignore argument.type, assign.propertyType (The data type of this form is unknown here)
         } else {
             $formName = \sprintf('crud_search_%s', $this->crud->getSessionName());
             $this->form = $formFactory->createNamedBuilder($formName, SearchFormType::class, null, $formOptions);
         }
     }
 
+    /**
+     * @template TOptions of array<string, mixed>
+     *
+     * @param class-string<FilterInterface<*, TOptions, *>> $filter
+     * @param array<K of key-of<CommonFilterOptions|TOptions>, (CommonFilterOptions|TOptions)[K]> $options
+     */
     public function addFilter(string $property, string $filter, array $options = []): self
     {
         if (!$this->form instanceof FormBuilderInterface) {
@@ -70,7 +105,6 @@ final class SearchFormBuilder
         if (!$this->container->get('ecommit_crud.filters')->has($filter)) {
             throw new \Exception(\sprintf('The filter "%s" does not exist', $filter));
         }
-        /** @var FilterInterface $filterService */
         $filterService = $this->container->get('ecommit_crud.filters')->get($filter);
 
         // Groups defined in "form_options" or in the form type: used only if they are a name or a list (a function expects the
@@ -89,22 +123,26 @@ final class SearchFormBuilder
             'type_options' => [],
             'update_query_builder' => null,
             'search_alias' => function (Options $options): ?string {
+                /** @var string $columnId */
+                $columnId = $options['column_id'];
                 $columns = $this->crud->getColumns();
-                if (\array_key_exists($options['column_id'], $columns)) {
-                    return $columns[$options['column_id']]->getSearchAlias();
+                if (\array_key_exists($columnId, $columns)) {
+                    return $columns[$columnId]->getSearchAlias();
                 }
 
                 $virtualColumns = $this->crud->getVirtualColumns();
-                if (\array_key_exists($options['column_id'], $virtualColumns)) {
-                    return $virtualColumns[$options['column_id']]->getSearchAlias();
+                if (\array_key_exists($columnId, $virtualColumns)) {
+                    return $virtualColumns[$columnId]->getSearchAlias();
                 }
 
                 return null;
             },
             'label' => function (Options $options): string|TranslatableInterface|null {
+                /** @var string $columnId */
+                $columnId = $options['column_id'];
                 $columns = $this->crud->getColumns();
-                if (\array_key_exists($options['column_id'], $columns)) {
-                    return $columns[$options['column_id']]->getLabel();
+                if (\array_key_exists($columnId, $columns)) {
+                    return $columns[$columnId]->getLabel();
                 }
 
                 return null;
@@ -112,6 +150,7 @@ final class SearchFormBuilder
         ]);
         $resolver->setAllowedTypes('update_query_builder', ['null', 'callable']);
         $filterService->configureOptions($resolver);
+        /** @var CommonFilterResolvedOptions $resolvedOptions */
         $resolvedOptions = $resolver->resolve($options);
 
         $this->filters[$property] = [
@@ -122,6 +161,10 @@ final class SearchFormBuilder
         return $this;
     }
 
+    /**
+     * @param class-string<FormTypeInterface<*>> $type
+     * @param array<string, mixed> $options
+     */
     public function addField(string $property, string $type, array $options = []): self
     {
         $this->getFormBuilder()->add($property, $type, $options);
@@ -129,6 +172,9 @@ final class SearchFormBuilder
         return $this;
     }
 
+    /**
+     * @return FormBuilderInterface<mixed>|FormInterface<mixed>|FormView
+     */
     public function getField(string $property): FormBuilderInterface|FormInterface|FormView
     {
         if ($this->form instanceof FormView) {
@@ -140,7 +186,7 @@ final class SearchFormBuilder
 
     public function createForm(): self
     {
-        $this->defaultData->buildForm($this, $this->options);
+        $this->defaultData->buildForm($this, $this->options); // @phpstan-ignore argument.type (The options of the searcher are unknown here)
 
         // Add filters
         foreach ($this->filters as $property => $filter) {
@@ -150,7 +196,6 @@ final class SearchFormBuilder
                 throw new \Exception(\sprintf('The column "%s" does not exist', $columnId));
             }
 
-            /** @var FilterInterface $filterService */
             $filterService = $this->container->get('ecommit_crud.filters')->get($filter['name']);
             $filterService->buildForm($this, $property, $filter['options']);
         }
@@ -168,6 +213,9 @@ final class SearchFormBuilder
         return $this;
     }
 
+    /**
+     * @return FormBuilderInterface<SearcherInterface<*, *, *>|null>
+     */
     public function getFormBuilder(): FormBuilderInterface
     {
         if (!$this->form instanceof FormBuilderInterface) {
@@ -177,6 +225,9 @@ final class SearchFormBuilder
         return $this->form;
     }
 
+    /**
+     * @return FormInterface<SearcherInterface<*, *, *>|null>
+     */
     public function getForm(): FormInterface
     {
         if ($this->form instanceof FormBuilderInterface) {
@@ -197,11 +248,17 @@ final class SearchFormBuilder
         return $this->form;
     }
 
+    /**
+     * @return SearcherInterface<*, *, *>
+     */
     public function getDefaultData(): SearcherInterface
     {
         return $this->defaultData;
     }
 
+    /**
+     * @param SearcherInterface<*, *, *>|null $data
+     */
     public function setData(?SearcherInterface $data): self
     {
         if ($this->form instanceof FormView) {
@@ -213,9 +270,12 @@ final class SearchFormBuilder
         return $this;
     }
 
+    /**
+     * @param SearcherInterface<*, *, *> $searcher
+     */
     public function updateQueryBuilder(\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface $queryBuilder, SearcherInterface $searcher): self
     {
-        $searcher->updateQueryBuilder($queryBuilder, $this->options);
+        $searcher->updateQueryBuilder($queryBuilder, $this->options); // @phpstan-ignore argument.type, argument.type (The types of the searcher are unknown here)
 
         foreach ($this->filters as $property => $filter) {
             $propertyAccessor = PropertyAccess::createPropertyAccessor();
@@ -224,7 +284,6 @@ final class SearchFormBuilder
             if ($filter['options']['update_query_builder']) {
                 $filter['options']['update_query_builder']($queryBuilder, $property, $value, $filter['options']);
             } else {
-                /** @var FilterInterface $filterService */
                 $filterService = $this->container->get('ecommit_crud.filters')->get($filter['name']);
                 if (!$filterService->supportsQueryBuilder($queryBuilder)) {
                     throw new \Exception(\sprintf('The filter "%s" does not support "%s" query builder', $filter['name'], $queryBuilder::class));

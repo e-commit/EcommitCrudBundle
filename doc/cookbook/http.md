@@ -144,6 +144,9 @@ use Ecommit\CrudBundle\Form\Searcher\AbstractSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @extends AbstractSearcher<\Ecommit\CrudBundle\Crud\Http\QueryBuilder>
+ */
 class CitySearcher extends AbstractSearcher
 {
     #[Assert\Length(max: 50)]

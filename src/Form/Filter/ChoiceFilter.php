@@ -15,8 +15,32 @@ namespace Ecommit\CrudBundle\Form\Filter;
 
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-import-type CollectionFilterOptions from CollectionFilterTrait
+ * @phpstan-import-type CollectionFilterResolvedOptions from CollectionFilterTrait
+ *
+ * @phpstan-type ChoiceFilterOptions CollectionFilterOptions|array{
+ *     choices?: array<mixed>,
+ *     type?: class-string<FormTypeInterface<*>>,
+ * }
+ * @phpstan-type ChoiceFilterResolvedOptions CollectionFilterResolvedOptions&array{
+ *     choices: array<mixed>,
+ *     type: class-string<FormTypeInterface<*>>,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     ChoiceFilterOptions|TOptions,
+ *     ChoiceFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class ChoiceFilter extends AbstractFilter
 {
     use CollectionFilterTrait;

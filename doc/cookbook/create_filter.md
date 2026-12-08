@@ -13,6 +13,38 @@ Un filtre doit être une classe qui hérite de `AbstractFilter` ou implémente `
 
 > **_REMARQUE :_** Il est conseillé de regarder le code source des filtres existants.
 
+Exemple d'annotations pour PHPStan (déclarer seulement vos options, celles du bundle et du filtre parent sont ajoutées automatiquement) :
+
+```php
+/**
+ * Filtre sans option
+ *
+ * @extends AbstractFilter<\Doctrine\ORM\QueryBuilder>
+ */
+class MyFilter extends AbstractFilter
+
+/**
+ * Filtre avec une option
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder,
+ *     array{my_option?: bool},
+ *     array{my_option: bool, ...<string, mixed>}
+ * >
+ */
+class MyFilterWithOption extends AbstractFilter
+
+/**
+ * Filtre du bundle, avec une option en plus
+ *
+ * @extends ChoiceFilter<
+ *     array{my_option?: bool},
+ *     array{my_option: bool, ...<string, mixed>}
+ * >
+ */
+class MyChoiceFilter extends ChoiceFilter
+```
+
 
 La classe doit être déclarée comme service ayant le [tag](https://symfony.com/doc/current/service_container/tags.html) `ecommit_crud.filter`.
 

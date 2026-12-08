@@ -22,8 +22,11 @@ class TestCrudControllerTest extends PantherTestCase
 {
     use TestTrait;
 
+    /** @var string */
     public const URL = '/user/';
+    /** @var string */
     public const SESSION_NAME = 'user';
+    /** @var string|null */
     public const SEARCH_IN_LIST = null;
 
     public static function setUpBeforeClass(): void
@@ -115,7 +118,7 @@ class TestCrudControllerTest extends PantherTestCase
         $button->first()->click();
 
         $form = $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[@type="submit"]')->form();
-        $form['crud_display_settings_'.static::SESSION_NAME.'[resultsPerPage]'] = 10;
+        $form['crud_display_settings_'.static::SESSION_NAME.'[resultsPerPage]'] = '10';
         $this->submitAjaxForm($client, $form);
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
@@ -314,12 +317,12 @@ class TestCrudControllerTest extends PantherTestCase
         $button = $client->getCrawler()->filterXPath('//button[contains(.,"Display Settings")]');
         $button->first()->click();
         $form = $client->getCrawler()->selectButton('Save')->form();
-        $this->assertCount(2, $form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue());
+        $this->assertCount(2, (array) $form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue());
 
         // Check all
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[contains(.,"Check all")]')->click();
-        $client->wait(5, 30)->until(static fn () => 3 === \count($form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue()));
-        $this->assertCount(3, $form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue());
+        $client->wait(5, 30)->until(static fn () => 3 === \count((array) $form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue()));
+        $this->assertCount(3, (array) $form->get('crud_display_settings_'.static::SESSION_NAME.'[displayedColumns]')->getValue());
 
         // Uncheck all
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[contains(.,"Uncheck all")]')->click();
@@ -421,8 +424,14 @@ class TestCrudControllerTest extends PantherTestCase
         $this->assertCount(1, $crawler->filterXPath('//div[contains(text(), "TEST BEFORE AFTER BUILD '.static::SEARCH_IN_LIST.'")]'));
     }
 
+    /**
+     * @return array<string>
+     */
     protected function getCheckedColumns(Crawler $crawler): array
     {
-        return $crawler->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::input[@type="checkbox" and @checked]')->extract(['value']);
+        /** @var array<string> $values */
+        $values = $crawler->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::input[@type="checkbox" and @checked]')->extract(['value']);
+
+        return $values;
     }
 }

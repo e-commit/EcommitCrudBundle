@@ -13,10 +13,36 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Filter;
 
+use Doctrine\DBAL\Query\Expression\CompositeExpression;
+use Doctrine\ORM\Query\Expr\Orx;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-type BooleanFilterOptions array{
+ *     value_true?: string|int,
+ *     value_false?: string|int|null,
+ *     not_null_is_true?: bool,
+ *     null_is_false?: bool,
+ * }
+ * @phpstan-type BooleanFilterResolvedOptions array{
+ *     value_true: string|int,
+ *     value_false: string|int|null,
+ *     not_null_is_true: bool,
+ *     null_is_false: bool,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     BooleanFilterOptions|TOptions,
+ *     BooleanFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class BooleanFilter extends AbstractFilter
 {
     public const VALUE_TRUE = 'T';
@@ -72,7 +98,7 @@ class BooleanFilter extends AbstractFilter
     /**
      * @param non-empty-list<string> $conditions
      */
-    private function createOr(mixed $queryBuilder, array $conditions): mixed
+    private function createOr(\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder $queryBuilder, array $conditions): Orx|CompositeExpression
     {
         if ($queryBuilder instanceof \Doctrine\ORM\QueryBuilder) {
             return $queryBuilder->expr()->orX(...$conditions);

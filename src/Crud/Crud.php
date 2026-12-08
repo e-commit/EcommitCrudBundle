@@ -19,18 +19,73 @@ use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\DisplaySettingsType;
+use Ecommit\CrudBundle\Twig\CrudExtension;
 use Ecommit\DoctrineUtils\Paginator\DoctrinePaginatorBuilder;
 use Ecommit\Paginator\PaginatorInterface;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validation;
 
+/**
+ * @phpstan-import-type CrudColumnOptions from CrudColumn
+ * @phpstan-import-type TwigFunctionsConfiguration from CrudExtension
+ *
+ * @phpstan-type PersonalizedSort array<K of int|string, (K is int ? string : self::ASC|self::DESC)>
+ * @phpstan-type CrudOptions array{
+ *     session_name: string,
+ *     columns: array<CrudColumn|CrudColumnOptions>,
+ *     max_per_page_choices: array<int>,
+ *     default_max_per_page: int,
+ *     default_sort: string,
+ *     query_builder: \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface,
+ *     route_name: string,
+ *     virtual_columns?: array<CrudColumn|CrudColumnOptions>,
+ *     default_sort_direction?: self::ASC|self::DESC,
+ *     default_personalized_sort?: PersonalizedSort,
+ *     route_parameters?: array<string, mixed>,
+ *     search_form_data?: SearcherInterface<*, *, *>|null,
+ *     search_form_type?: class-string<FormTypeInterface<*>>|null,
+ *     search_form_options?: array<string, mixed>,
+ *     display_results_only_if_search?: bool,
+ *     build_paginator?: bool|array<string, mixed>|\Closure(Crud, int, int): ?PaginatorInterface<*, *, *>,
+ *     persistent_settings?: bool,
+ *     search_div_id?: string,
+ *     list_div_id?: string,
+ *     twig_functions_configuration?: TwigFunctionsConfiguration,
+ * }
+ * @phpstan-type CrudResolvedOptions array{
+ *     session_name: string,
+ *     columns: array<string, CrudColumn>,
+ *     max_per_page_choices: array<int>,
+ *     default_max_per_page: int,
+ *     default_sort: string,
+ *     query_builder: \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface,
+ *     route_name: string,
+ *     virtual_columns: array<string, CrudColumn>,
+ *     default_sort_direction: self::ASC|self::DESC,
+ *     default_personalized_sort: PersonalizedSort,
+ *     route_parameters: array<string, mixed>,
+ *     search_form_data: SearcherInterface<*, *, *>|null,
+ *     search_form_type: class-string<FormTypeInterface<*>>|null,
+ *     search_form_options: array<string, mixed>,
+ *     display_results_only_if_search: bool,
+ *     build_paginator: bool|array<string, mixed>|\Closure(Crud, int, int): ?PaginatorInterface<*, *, *>,
+ *     persistent_settings: bool,
+ *     search_div_id: string,
+ *     list_div_id: string,
+ *     twig_functions_configuration: TwigFunctionsConfiguration,
+ * }
+ * @phpstan-type DisplaySettings array{resultsPerPage: int, displayedColumns: array<string>}
+ */
 final class Crud
 {
     public const DESC = 'DESC';
@@ -39,40 +94,28 @@ final class Crud
     private const SESSION_KEY_PREFIX = 'ecommit_crud/';
 
     /**
-     * @var array{
-     *     session_name: string,
-     *     columns: array<string, CrudColumn>,
-     *     virtual_columns: array<string, CrudColumn>,
-     *     max_per_page_choices: array<int>,
-     *     default_max_per_page: int,
-     *     default_sort: string,
-     *     default_sort_direction: string,
-     *     default_personalized_sort: array,
-     *     query_builder: \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface,
-     *     route_name: string,
-     *     route_parameters: array,
-     *     search_form_data: ?SearcherInterface,
-     *     search_form_type: ?string,
-     *     search_form_options: array,
-     *     display_results_only_if_search: bool,
-     *     build_paginator: bool|\Closure|array,
-     *     persistent_settings: bool,
-     *     search_div_id: string,
-     *     list_div_id: string,
-     *     twig_functions_configuration: array,
-     * }
+     * @var CrudResolvedOptions
      */
     private array $options;
 
     private CrudSession $sessionValues;
     private SearchFormBuilder|FormView|null $searchForm = null;
-    /** @psalm-suppress PropertyNotSetInConstructor */
+    /**
+     * @var FormInterface<DisplaySettings>|FormView
+     */
     private FormInterface|FormView $displaySettingsForm;
     private bool $updateDatabase = false;
+    /**
+     * @var PaginatorInterface<*, *, *>|null
+     */
     private ?PaginatorInterface $paginator = null;
     private bool $displayResults = true;
     private bool $viewCreated = false;
 
+    /**
+     * @param CrudOptions           $options
+     * @param ServiceLocator<mixed> $container
+     */
     public function __construct(array $options, private ContainerInterface $container)
     {
         $resolver = new OptionsResolver();
@@ -111,6 +154,7 @@ final class Crud
             new Assert\Count(min: 1, minMessage: 'The CRUD should contain 1 column or more.'),
         ));
         $resolver->setNormalizer('columns', static function (Options $options, array $value): array {
+            /** @var array<CrudColumn|CrudColumnOptions> $value */
             $columns = [];
             foreach ($value as $column) {
                 if (\is_array($column)) {
@@ -129,6 +173,7 @@ final class Crud
 
         $resolver->setAllowedTypes('virtual_columns', 'array');
         $resolver->setNormalizer('virtual_columns', static function (Options $options, array $value): array {
+            /** @var array<CrudColumn|CrudColumnOptions> $value */
             $columns = [];
             foreach ($value as $column) {
                 if (\is_array($column)) {
@@ -179,7 +224,9 @@ final class Crud
 
         $resolver->setAllowedTypes('twig_functions_configuration', 'array');
 
-        $this->options = $resolver->resolve($options);
+        /** @var CrudResolvedOptions $resolvedOptions */
+        $resolvedOptions = $resolver->resolve($options);
+        $this->options = $resolvedOptions;
 
         // Check duplicates in columns / vitual columns
         $duplicates = array_intersect_key($this->options['columns'], $this->options['virtual_columns']);
@@ -231,7 +278,7 @@ final class Crud
         $searchFormBuilder->createForm();
 
         // Allocates object
-        if ($this->container->get('request_stack')->getCurrentRequest()->query->has('reset')) {
+        if ($this->getRequest()->query->has('reset')) {
             return;
         }
         try {
@@ -241,6 +288,9 @@ final class Crud
         }
     }
 
+    /**
+     * @return CrudResolvedOptions
+     */
     public function getOptions(): array
     {
         return $this->options;
@@ -248,6 +298,8 @@ final class Crud
 
     /**
      * Returns availabled columns.
+     *
+     * @return array<string, CrudColumn>
      */
     public function getColumns(): array
     {
@@ -264,6 +316,8 @@ final class Crud
 
     /**
      * Return default displayed columns.
+     *
+     * @return array<string>
      */
     public function getDefaultDisplayedColumns(): array
     {
@@ -282,6 +336,8 @@ final class Crud
 
     /**
      * Returns availabled virtual columns.
+     *
+     * @return array<string, CrudColumn>
      */
     public function getVirtualColumns(): array
     {
@@ -301,6 +357,9 @@ final class Crud
         return $this->options['query_builder'];
     }
 
+    /**
+     * @return array<int>
+     */
     public function getMaxPerPageChoices(): array
     {
         return $this->options['max_per_page_choices'];
@@ -316,11 +375,17 @@ final class Crud
         return $this->options['default_sort'];
     }
 
+    /**
+     * @return self::ASC|self::DESC
+     */
     public function getDefaultSortDirection(): string
     {
         return $this->options['default_sort_direction'];
     }
 
+    /**
+     * @return PersonalizedSort
+     */
     public function getDefaultPersonalizedSort(): array
     {
         return $this->options['default_personalized_sort'];
@@ -331,6 +396,9 @@ final class Crud
         return $this->options['route_name'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getRouteParameters(): array
     {
         return $this->options['route_parameters'];
@@ -338,6 +406,8 @@ final class Crud
 
     /**
      * Returns the list url.
+     *
+     * @param array<string, mixed> $parameters
      */
     public function getUrl(array $parameters = []): string
     {
@@ -348,6 +418,8 @@ final class Crud
 
     /**
      * Returns the search url.
+     *
+     * @param array<string, mixed> $parameters
      */
     public function getSearchUrl(array $parameters = []): string
     {
@@ -381,11 +453,17 @@ final class Crud
         return $this;
     }
 
+    /**
+     * @return PaginatorInterface<*, *, *>|null
+     */
     public function getPaginator(): ?PaginatorInterface
     {
         return $this->paginator;
     }
 
+    /**
+     * @param PaginatorInterface<*, *, *>|null $value
+     */
     public function setPaginator(?PaginatorInterface $value): self
     {
         $this->paginator = $value;
@@ -437,7 +515,7 @@ final class Crud
             throw new NotFoundHttpException('Crud: Search form does not exist.');
         }
 
-        $request = $this->container->get('request_stack')->getCurrentRequest();
+        $request = $this->getRequest();
         if ($request->query->has('reset')) {
             return $this;
         }
@@ -450,7 +528,8 @@ final class Crud
             if ($searchForm->isSubmitted() && $searchForm->isValid() && false !== $this->options['build_paginator']) {
                 $this->displayResults = true;
                 $this->sessionValues = $this->sessionValues->setSearchFormSubmittedAndValid(true);
-                $this->changeSearchFormData($searchForm->getData());
+                $searchFormData = $searchForm->getData();
+                $this->changeSearchFormData($searchFormData);
                 $this->changePage(1);
                 $this->save();
             }
@@ -479,6 +558,7 @@ final class Crud
                     $sortDirection = $this->getDefaultSortDirection();
                 } else {
                     $sort = $key;
+                    /** @var self::ASC|self::DESC $sortDirection */
                     $sortDirection = $value;
                 }
                 $this->getQueryBuilder()->addOrderBy($sort, $sortDirection);
@@ -498,9 +578,9 @@ final class Crud
 
         // Adds form searcher filters
         $searchFormBuilder = $this->getSearchFormBuilder();
-        if ($searchFormBuilder) {
-            /** @psalm-suppress PossiblyNullArgument */
-            $searchFormBuilder->updateQueryBuilder($this->getQueryBuilder(), $this->sessionValues->getSearchFormData());
+        $searchFormData = $this->sessionValues->getSearchFormData();
+        if ($searchFormBuilder && null !== $searchFormData) {
+            $searchFormBuilder->updateQueryBuilder($this->getQueryBuilder(), $searchFormData);
         }
     }
 
@@ -605,7 +685,7 @@ final class Crud
             $searchFormBuilder->createFormView();
             $this->searchForm = $searchFormBuilder->getFormView();
         }
-        /** @var FormInterface $displaySettingsForm */
+        /** @var FormInterface<DisplaySettings> $displaySettingsForm */
         $displaySettingsForm = $this->displaySettingsForm;
         $this->displaySettingsForm = $displaySettingsForm->createView();
         $this->viewCreated = true;
@@ -613,11 +693,17 @@ final class Crud
         return $this;
     }
 
+    /**
+     * @return TwigFunctionsConfiguration
+     */
     public function getTwigFunctionsConfiguration(): array
     {
         return $this->options['twig_functions_configuration'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTwigFunctionConfiguration(string $function): array
     {
         if (isset($this->options['twig_functions_configuration'][$function])) {
@@ -625,6 +711,11 @@ final class Crud
         }
 
         return [];
+    }
+
+    private function getRequest(): Request
+    {
+        return $this->container->get('request_stack')->getCurrentRequest() ?? throw new \Exception('Crud: No current request.');
     }
 
     private function testIfDatabaseMustBeUpdated(mixed $oldValue, mixed $newValue): void
@@ -675,6 +766,8 @@ final class Crud
 
     /**
      * User Action: Changes displayed columns.
+     *
+     * @param array<string> $value
      */
     private function changeDisplayedColumns(array $value): void
     {
@@ -727,6 +820,8 @@ final class Crud
 
     /**
      * User action: Changes search form values.
+     *
+     * @param SearcherInterface<*, *, *>|null $value
      */
     private function changeSearchFormData(?SearcherInterface $value): void
     {
@@ -759,7 +854,7 @@ final class Crud
      */
     private function processRequest(): void
     {
-        $request = $this->container->get('request_stack')->getCurrentRequest();
+        $request = $this->getRequest();
         if ($request->query->has('reset-settings')) {
             // Reset display settings
             $this->resetDisplaySettings();
@@ -772,10 +867,11 @@ final class Crud
             return;
         }
 
-        /** @var FormInterface $displaySettingsForm */
+        /** @var FormInterface<DisplaySettings> $displaySettingsForm */
         $displaySettingsForm = $this->displaySettingsForm;
         $displaySettingsForm->handleRequest($request);
         if ($displaySettingsForm->isSubmitted() && $displaySettingsForm->isValid()) {
+            /** @var DisplaySettings $displaySettingsData */
             $displaySettingsData = $displaySettingsForm->getData();
             $this->changeDisplayedColumns($displaySettingsData['displayedColumns']);
             $this->changeMaxPerPage($displaySettingsData['resultsPerPage']);
@@ -792,9 +888,11 @@ final class Crud
     }
 
     /**
-     * Returns the search form (FormInterface object before createView or FormView object after createView).
+     * Returns the display settings form (FormInterface object before createView or FormView object after createView).
+     *
+     * @return FormInterface<DisplaySettings>|FormView
      */
-    public function getDisplaySettingsForm(): FormInterface|FormView|null
+    public function getDisplaySettingsForm(): FormInterface|FormView
     {
         return $this->displaySettingsForm;
     }
@@ -828,7 +926,7 @@ final class Crud
      */
     private function load(): void
     {
-        $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
+        $session = $this->getRequest()->getSession();
         $object = $session->get(self::SESSION_KEY_PREFIX.$this->getSessionName()); // Load from session
 
         $userIdentifier = $this->container->get('security.token_storage')->getToken()?->getUserIdentifier();
@@ -853,8 +951,10 @@ final class Crud
 
         // If persistent settings is enabled -> Retrieve from database
         if ($this->options['persistent_settings']) {
+            /** @var array{userClass: string, userId: string} $userKey */
+            $userKey = $this->getUserKey();
             $objectDatabase = $this->container->get('doctrine')->getRepository(UserCrudSettings::class)->findOneBy(
-                $this->getUserKey() + ['crudName' => $this->getSessionName()]
+                $userKey + ['crudName' => $this->getSessionName()]
             );
             if ($objectDatabase) {
                 $this->sessionValues = $this->sessionValues->updateFromUserCrudSettings($objectDatabase);
@@ -871,7 +971,7 @@ final class Crud
     protected function save(): void
     {
         // Save in session
-        $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
+        $session = $this->getRequest()->getSession();
         $session->set(self::SESSION_KEY_PREFIX.$this->getSessionName(), clone $this->sessionValues);
 
         // Save in database
@@ -916,7 +1016,12 @@ final class Crud
         }
     }
 
-    // Protected: mocked in tests
+    /**
+     * Protected: mocked in tests.
+     *
+     * @param array<string, mixed>  $identifier
+     * @param array<string, string> $types
+     */
     protected function settingsExist(Connection $connection, string $table, array $identifier, array $types): bool
     {
         $queryBuilder = $connection->createQueryBuilder()
@@ -926,7 +1031,10 @@ final class Crud
             $queryBuilder->andWhere(\sprintf('%s = %s', $column, $queryBuilder->createNamedParameter($value, $types[$column])));
         }
 
-        return (int) $queryBuilder->executeQuery()->fetchOne() > 0;
+        /** @var int|string $count */
+        $count = $queryBuilder->executeQuery()->fetchOne();
+
+        return (int) $count > 0;
     }
 
     /**

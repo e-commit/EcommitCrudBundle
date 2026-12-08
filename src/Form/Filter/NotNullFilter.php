@@ -13,6 +13,12 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Filter;
 
+/**
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends NullFilter<TOptions, TResolvedOptions>
+ */
 class NotNullFilter extends NullFilter
 {
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void

@@ -13,16 +13,20 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Controller\AbstractCrudController;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Translation\TranslatableMessage;
 
 class UserController extends AbstractCrudController
 {
     protected function getCrudOptions(): array
     {
+        /** @var EntityManagerInterface $em */
         $em = $this->container->get('doctrine')->getManager();
 
         $queryBuilder = $em->getRepository(TestUser::class)
@@ -45,6 +49,7 @@ class UserController extends AbstractCrudController
 
     protected function beforeBuild(Crud $crud, array $data): array
     {
+        /** @var Request $request */
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if ($request->query->has('manual-reset')) {
             $crud->reset();
@@ -66,6 +71,9 @@ class UserController extends AbstractCrudController
         return 'user_ajax_crud';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCrudRouteParameters(): array
     {
         return [];
@@ -81,12 +89,12 @@ class UserController extends AbstractCrudController
         return \sprintf('user/%s.html.twig', $action);
     }
 
-    public function crudAction()
+    public function crudAction(): Response
     {
         return $this->getCrudResponse();
     }
 
-    public function ajaxCrudAction()
+    public function ajaxCrudAction(): Response
     {
         return $this->getAjaxCrudResponse();
     }

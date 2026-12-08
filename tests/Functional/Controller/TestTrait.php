@@ -14,12 +14,16 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Ecommit\CrudBundle\Crud\Crud;
+use Facebook\WebDriver\JavaScriptExecutor;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\DomCrawler\Crawler;
 use Symfony\Component\Panther\DomCrawler\Form;
 
 trait TestTrait
 {
+    /**
+     * @return array{int, int}
+     */
     protected function countRowsAndColumns(Crawler $crawler): array
     {
         $rows = $crawler->filterXPath('//table[@class="result"]/tbody/tr');
@@ -30,11 +34,16 @@ trait TestTrait
         return [$countRows, $countColumns];
     }
 
+    /**
+     * @return array{int, int}
+     */
     protected function getPagination(Crawler $crawler): array
     {
         $infos = $crawler->filterXPath('//div[@class="info-pagination"]')->text();
 
-        preg_match('/^Results \d+\-\d+ \- Page (\d+)\/(\d+)$/', $infos, $groups);
+        if (!preg_match('/^Results \d+\-\d+ \- Page (\d+)\/(\d+)$/', $infos, $groups)) {
+            throw new \Exception('Bad pagination');
+        }
 
         $page = (int) $groups[1];
         $countPages = (int) $groups[2];
@@ -42,6 +51,9 @@ trait TestTrait
         return [$page, $countPages];
     }
 
+    /**
+     * @return array{string, Crud::ASC|Crud::DESC}|array{}
+     */
     protected function getSort(Crawler $crawler): array
     {
         $iSort = $crawler->filterXPath('//table[@class="result"]/thead/tr/th/a/i');
@@ -80,7 +92,7 @@ trait TestTrait
     protected function submitAjaxForm(Client $client, Form $form): void
     {
         // Do not use Client::submit(): with Firefox, it waits 5 seconds for a page reload
-        $form->getButton()->click();
+        $form->getButton()?->click();
         $this->waitForAjax($client);
     }
 
@@ -88,7 +100,7 @@ trait TestTrait
     {
         $driver = $client->getWebDriver();
 
-        $driver->wait($timeout, 500)->until(static fn ($driver) => !$driver->executeScript('return (typeof jQuery !== "undefined" && jQuery.active);'));
+        $driver->wait($timeout, 500)->until(static fn (JavaScriptExecutor $driver): bool => !$driver->executeScript('return (typeof jQuery !== "undefined" && jQuery.active);'));
 
         usleep(500000);
     }

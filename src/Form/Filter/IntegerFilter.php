@@ -17,6 +17,24 @@ use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-type IntegerFilterOptions array{
+ *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ * }
+ * @phpstan-type IntegerFilterResolvedOptions array{
+ *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     IntegerFilterOptions|TOptions,
+ *     IntegerFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class IntegerFilter extends AbstractFilter
 {
     public const GREATER_THAN = '>';

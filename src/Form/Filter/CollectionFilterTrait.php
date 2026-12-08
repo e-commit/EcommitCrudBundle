@@ -18,8 +18,28 @@ use Ecommit\ScalarValues\ScalarValues;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @phpstan-import-type CommonFilterResolvedOptions from FilterInterface
+ *
+ * @phpstan-type CollectionFilterOptions array{
+ *     multiple?: bool,
+ *     min_elements?: int<0, max>|null,
+ *     max_elements?: int<0, max>,
+ * }
+ * @phpstan-type CollectionFilterResolvedOptions array{
+ *     multiple: bool,
+ *     min_elements: int<0, max>|null,
+ *     max_elements: int<0, max>,
+ *     ...<string, mixed>
+ * }
+ */
 trait CollectionFilterTrait
 {
+    /**
+     * @param CommonFilterResolvedOptions&CollectionFilterResolvedOptions $options
+     *
+     * @return array<string, mixed>
+     */
     protected function getCollectionTypeOptions(array $options): array
     {
         $constraints = [];
@@ -38,6 +58,10 @@ trait CollectionFilterTrait
         ];
     }
 
+    /**
+     * @param \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder $queryBuilder
+     * @param CommonFilterResolvedOptions&CollectionFilterResolvedOptions  $options
+     */
     protected function updateCollectionQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
     {
         if (null === $value || '' === $value || [] === $value) {

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
@@ -54,7 +55,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testListWithUserWithoutPersistent
      */
-    public function testChangeSettingsWithUserWithoutPersistent($client): Client
+    public function testChangeSettingsWithUserWithoutPersistent(Client $client): Client
     {
         $this->changeSettings(
             client: $client,
@@ -80,7 +81,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testChangeSettingsWithUserWithoutPersistent
      */
-    public function testResetSettingsWithUserWithoutPersistent($client): Client
+    public function testResetSettingsWithUserWithoutPersistent(Client $client): Client
     {
         $this->resetSettings($client);
 
@@ -123,7 +124,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testListWithUserWithPersistent
      */
-    public function testChangeSettingsWithUserWithPersistent($client): Client
+    public function testChangeSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
             client: $client,
@@ -149,7 +150,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testChangeSettingsWithUserWithPersistent
      */
-    public function testResetSettingsWithUserWithPersistent($client): Client
+    public function testResetSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->resetSettings($client);
 
@@ -165,7 +166,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testResetSettingsWithUserWithPersistent
      */
-    public function testCreateSettingsWithUserWithPersistent($client): Client
+    public function testCreateSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
             client: $client,
@@ -215,7 +216,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testListWithoutUserWithPersistent
      */
-    public function testChangeSettingsWithoutUserWithPersistent($client): Client
+    public function testChangeSettingsWithoutUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
             client: $client,
@@ -241,7 +242,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @depends testChangeSettingsWithoutUserWithPersistent
      */
-    public function testResetSettingsWithoutUserWithPersistent($client): Client
+    public function testResetSettingsWithoutUserWithPersistent(Client $client): Client
     {
         $this->resetSettings($client);
 
@@ -271,6 +272,10 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         $client->request('GET', '/logout');
     }
 
+    /**
+     * @param array<string> $headerColumnClicks
+     * @param array<string> $displayColumnClicks
+     */
     protected function changeSettings(Client $client, array $headerColumnClicks = [], array $displayColumnClicks = [], ?int $resultsPerPage = null): void
     {
         foreach ($headerColumnClicks as $column) {
@@ -289,7 +294,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
             }
 
             if (null !== $resultsPerPage) {
-                $form['crud_display_settings_crud_persistent_settings[resultsPerPage]'] = $resultsPerPage;
+                $form['crud_display_settings_crud_persistent_settings[resultsPerPage]'] = (string) $resultsPerPage;
             }
 
             $this->submitAjaxForm($client, $form);
@@ -306,9 +311,13 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         $this->waitForAjax($client);
     }
 
+    /**
+     * @param array<string> $displayedColumns
+     */
     protected function checkUserCrudSettingsDatabase(string $username, int $maxPerPage, array $displayedColumns, string $sort, string $sortDirection): void
     {
         $userCrudSettings = $this->getUserCrudSettings($username);
+        $this->assertNotNull($userCrudSettings);
         $this->assertSame($maxPerPage, $userCrudSettings->getMaxPerPage());
         $this->assertSame($displayedColumns, $userCrudSettings->getDisplayedColumns());
         $this->assertSame($sort, $userCrudSettings->getSort());
@@ -317,9 +326,12 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
     protected function getUserCrudSettings(string $username): ?UserCrudSettings
     {
-        $queryBuilder = static::getContainer()->get('doctrine')->getRepository(UserCrudSettings::class)->createQueryBuilder('ucs');
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get('doctrine')->getManager();
 
-        return $queryBuilder->select('ucs')
+        /** @var UserCrudSettings|null $userCrudSettings */
+        $userCrudSettings = $em->getRepository(UserCrudSettings::class)->createQueryBuilder('ucs')
+            ->select('ucs')
             ->innerJoin(TestUser::class, 'u', 'WITH', 'ucs.userId = u.userId')
             ->andWhere('u.username = :username')
             ->setParameter('username', $username)
@@ -327,5 +339,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
             ->setParameter('crudName', 'crud_persistent_settings')
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $userCrudSettings;
     }
 }

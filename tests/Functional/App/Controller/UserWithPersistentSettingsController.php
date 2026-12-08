@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\App\Controller;
 
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class UserWithPersistentSettingsController extends UserController
@@ -27,17 +28,26 @@ class UserWithPersistentSettingsController extends UserController
         return 'user_with_persistent_settings_ajax_crud';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCrudRouteParameters(): array
     {
+        /** @var Request $request */
+        $request = $this->container->get('request_stack')->getCurrentRequest();
+
         return [
-            'scope' => $this->container->get('request_stack')->getCurrentRequest()->attributes->get('scope'),
-            'persistent' => $this->container->get('request_stack')->getCurrentRequest()->attributes->get('persistent'),
+            'scope' => $request->attributes->get('scope'),
+            'persistent' => $request->attributes->get('persistent'),
         ];
     }
 
     public function getPersistentSettings(): bool
     {
-        return 'yes' === $this->container->get('request_stack')->getCurrentRequest()->attributes->get('persistent');
+        /** @var Request $request */
+        $request = $this->container->get('request_stack')->getCurrentRequest();
+
+        return 'yes' === $request->attributes->get('persistent');
     }
 
     public function loginAction(): Response

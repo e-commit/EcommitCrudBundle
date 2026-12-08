@@ -24,16 +24,16 @@ class TestUser implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
-    protected $userId;
+    protected ?int $userId = null;
 
     #[ORM\Column(type: 'string', length: 180, unique: true)]
-    protected $username;
+    protected ?string $username = null;
 
     #[ORM\Column(type: 'string', length: 30)]
-    protected $firstName;
+    protected ?string $firstName = null;
 
     #[ORM\Column(type: 'string', length: 30)]
-    protected $lastName;
+    protected ?string $lastName = null;
 
     /*
      * Methods
@@ -55,7 +55,7 @@ class TestUser implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return $this->username;
+        return (string) $this->username;
     }
 
     public function getPassword(): ?string

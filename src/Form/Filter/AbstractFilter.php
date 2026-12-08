@@ -13,11 +13,21 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Form\Filter;
 
+use Ecommit\CrudBundle\Crud\QueryBuilderInterface;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\GroupSequence;
 
+/**
+ * @phpstan-import-type CommonFilterResolvedOptions from FilterInterface
+ *
+ * @template TQueryBuilder of \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @implements FilterInterface<TQueryBuilder, TOptions, TResolvedOptions>
+ */
 abstract class AbstractFilter implements FilterInterface
 {
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
@@ -42,6 +52,12 @@ abstract class AbstractFilter implements FilterInterface
         return static::class;
     }
 
+    /**
+     * @param CommonFilterResolvedOptions $options
+     * @param array<string, mixed>        $filterTypeOptions
+     *
+     * @return array<string, mixed>
+     */
     protected function getTypeOptions(array $options, array $filterTypeOptions = []): array
     {
         $filterConstraints = $options['autovalidate'] ? $this->normalizeConstraints($filterTypeOptions['constraints'] ?? []) : [];
@@ -90,6 +106,9 @@ abstract class AbstractFilter implements FilterInterface
      */
     private function normalizeConstraints(mixed $constraints): array
     {
-        return \is_object($constraints) ? [$constraints] : (array) $constraints;
+        /** @var array<Constraint> $constraints */
+        $constraints = \is_object($constraints) ? [$constraints] : (array) $constraints;
+
+        return $constraints;
     }
 }

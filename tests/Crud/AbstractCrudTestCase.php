@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Crud;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
@@ -20,6 +21,7 @@ use Ecommit\CrudBundle\Crud\CrudFilters;
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
+use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +43,15 @@ abstract class AbstractCrudTestCase extends KernelTestCase
         static::getContainer()->get('request_stack')->push($realRequest);
     }
 
+    protected function getCurrentRequest(): Request
+    {
+        return static::getContainer()->get('request_stack')->getCurrentRequest() ?? throw new \Exception('No current request');
+    }
+
+    /**
+     * @param array<string, mixed>|CrudConfig $crudConfig
+     * @param array<string, FilterInterface<*, *, *>> $filters
+     */
     protected function createCrud(array|CrudConfig $crudConfig, array $filters = [], mixed $sessionValue = null): Crud
     {
         $session = $this->createMock(SessionInterface::class);
@@ -56,9 +67,11 @@ abstract class AbstractCrudTestCase extends KernelTestCase
         $requestStack->method('getCurrentRequest')
             ->willReturn($request);
 
-        $crudFilters = $this->createMock(CrudFilters::class);
-        $crudFilters->method('has')->willReturnCallback(static fn (string $name) => \array_key_exists($name, $filters) || static::getContainer()->get('ecommit_crud.filters')->has($name));
-        $crudFilters->method('get')->willReturnCallback(static function (string $name) use ($filters): FilterInterface {
+        $crudFilters = $this->createMock(CrudFilters::class); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudFiltersMock */
+        $crudFiltersMock = $crudFilters;
+        $crudFiltersMock->method('has')->willReturnCallback(static fn (string $name) => \array_key_exists($name, $filters) || static::getContainer()->get('ecommit_crud.filters')->has($name));
+        $crudFiltersMock->method('get')->willReturnCallback(static function (string $name) use ($filters): FilterInterface {
             if (\array_key_exists($name, $filters)) {
                 return $filters[$name];
             }
@@ -68,7 +81,7 @@ abstract class AbstractCrudTestCase extends KernelTestCase
 
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')
-            ->willReturnCallback(static function ($name) use ($requestStack, $crudFilters) {
+            ->willReturnCallback(static function (string $name) use ($requestStack, $crudFilters) {
                 if ('request_stack' === $name) {
                     return $requestStack;
                 } elseif ('ecommit_crud.filters' === $name) {
@@ -84,14 +97,16 @@ abstract class AbstractCrudTestCase extends KernelTestCase
         $crud = $this->getMockBuilder(Crud::class)
             ->setConstructorArgs([$crudConfig, $container])
             ->onlyMethods(['save'])
-            ->getMock();
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
 
         return $crud;
     }
 
     protected function createValidCrudConfig(?CrudConfig $crudConfig = null, bool $withSearcher = false): CrudConfig
     {
-        $queryBuilder = self::getContainer()->get(ManagerRegistry::class)->getRepository(TestUser::class)
+        /** @var EntityManagerInterface $em */
+        $em = self::getContainer()->get(ManagerRegistry::class)->getManager();
+        $queryBuilder = $em->getRepository(TestUser::class)
             ->createQueryBuilder('u')
             ->select('u');
 

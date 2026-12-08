@@ -18,6 +18,26 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-type DateFilterOptions array{
+ *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     with_time?: bool,
+ * }
+ * @phpstan-type DateFilterResolvedOptions array{
+ *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     with_time: bool,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     DateFilterOptions|TOptions,
+ *     DateFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class DateFilter extends AbstractFilter
 {
     public const GREATER_THAN = '>';

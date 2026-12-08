@@ -18,6 +18,26 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @phpstan-import-type CommonFilterResolvedOptions from FilterInterface
+ *
+ * @phpstan-type NullFilterOptions array{
+ *     yes_no?: bool,
+ * }
+ * @phpstan-type NullFilterResolvedOptions array{
+ *     yes_no: bool,
+ *     ...<string, mixed>
+ * }
+ *
+ * @template TOptions of array<string, mixed> = array{}
+ * @template TResolvedOptions = array<string, mixed>
+ *
+ * @extends AbstractFilter<
+ *     \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder,
+ *     NullFilterOptions|TOptions,
+ *     NullFilterResolvedOptions&TResolvedOptions
+ * >
+ */
 class NullFilter extends AbstractFilter
 {
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
@@ -43,6 +63,10 @@ class NullFilter extends AbstractFilter
         $this->addCondition($queryBuilder, $value, $options, 'IS NULL', 'IS NOT NULL');
     }
 
+    /**
+     * @param \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder $queryBuilder
+     * @param CommonFilterResolvedOptions&NullFilterResolvedOptions        $options
+     */
     protected function addCondition(mixed $queryBuilder, mixed $value, array $options, string $yesCondition, string $noCondition): void
     {
         if (true === ($options['yes_no'] ?? false)) {
