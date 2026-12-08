@@ -42,7 +42,7 @@ abstract class AbstractEntityTransformer implements DataTransformerInterface
         }
 
         return md5(serialize([
-            spl_object_hash($this->queryBuilder),
+            spl_object_id($this->queryBuilder),
             $this->identifier,
             $id,
         ]));
