@@ -21,17 +21,17 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 
 final class QueryBuilder implements QueryBuilderInterface
 {
-    protected array $queryParameters = [];
-    protected array $bodyParameters = [];
-    protected mixed $body = null;
-    protected bool $bodyIsJson = false;
-    protected array $headerParameters = [];
-    protected ?\Closure $orderBuilder = null;
-    protected ?\Closure $paginationBuilder = null;
-    protected array $orders = [];
-    protected HttpClientInterface $client;
+    private array $queryParameters = [];
+    private array $bodyParameters = [];
+    private mixed $body = null;
+    private bool $bodyIsJson = false;
+    private array $headerParameters = [];
+    private ?\Closure $orderBuilder = null;
+    private ?\Closure $paginationBuilder = null;
+    private array $orders = [];
+    private HttpClientInterface $client;
 
-    public function __construct(protected string $url, protected string $httpMethod, ?HttpClientInterface $client = null)
+    public function __construct(private string $url, private string $httpMethod, ?HttpClientInterface $client = null)
     {
         if (null === $client) {
             $client = HttpClient::create([

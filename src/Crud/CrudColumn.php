@@ -32,7 +32,7 @@ final class CrudColumn
      *     search_alias: string
      * }
      */
-    protected array $options;
+    private array $options;
 
     /**
      * Constructor.

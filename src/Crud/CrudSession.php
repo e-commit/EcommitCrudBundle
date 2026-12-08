@@ -21,20 +21,20 @@ final class CrudSession
     /**
      * Search's object (used by "setData" inside the form). Used to save the data of the search form.
      */
-    protected ?SearcherInterface $searchFormData;
+    private ?SearcherInterface $searchFormData;
 
-    protected int $page = 1;
-    protected bool $searchFormIsSubmittedAndValid = false;
+    private int $page = 1;
+    private bool $searchFormIsSubmittedAndValid = false;
 
     /**
      * Owner of the values (null if not logged in). The values are ignored if the user changes (e.g. "switch_user").
      */
-    protected ?string $userIdentifier = null;
+    private ?string $userIdentifier = null;
 
     /**
      * @internal
      */
-    public function __construct(protected int $maxPerPage, protected array $displayedColumns, protected string $sort, protected string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
+    public function __construct(private int $maxPerPage, private array $displayedColumns, private string $sort, private string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
     {
         $this->userIdentifier = $userIdentifier;
         $this->searchFormData = $this->copySearchFormData($searchFormData);
@@ -178,7 +178,7 @@ final class CrudSession
      * Avoid modification by reference (by the user or an invalid form).
      * "clone" is not enough: the objects contained in the searcher would be shared.
      */
-    protected function copySearchFormData(?SearcherInterface $searchFormData): ?SearcherInterface
+    private function copySearchFormData(?SearcherInterface $searchFormData): ?SearcherInterface
     {
         /** @var ?SearcherInterface $copy */
         $copy = unserialize(serialize($searchFormData));

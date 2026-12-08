@@ -17,7 +17,7 @@ use Psr\Container\ContainerInterface;
 
 final class CrudFactory
 {
-    public function __construct(protected ContainerInterface $container)
+    public function __construct(private ContainerInterface $container)
     {
     }
 

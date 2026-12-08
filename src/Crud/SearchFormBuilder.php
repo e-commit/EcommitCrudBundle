@@ -23,14 +23,15 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class SearchFormBuilder
 {
-    protected array $options;
-    protected FormBuilderInterface|FormInterface|FormView $form;
-    protected array $filters = [];
+    private array $options;
+    private FormBuilderInterface|FormInterface|FormView $form;
+    private array $filters = [];
 
-    public function __construct(protected ContainerInterface $container, protected Crud $crud, protected SearcherInterface $defaultData, ?string $type, array $options)
+    public function __construct(private ContainerInterface $container, private Crud $crud, private SearcherInterface $defaultData, ?string $type, array $options)
     {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
@@ -44,7 +45,7 @@ final class SearchFormBuilder
         $this->createFormBuilder($type);
     }
 
-    protected function createFormBuilder(?string $type): void
+    private function createFormBuilder(?string $type): void
     {
         $formFactory = $this->container->get('form.factory');
 
@@ -87,7 +88,7 @@ final class SearchFormBuilder
             'required' => false,
             'type_options' => [],
             'update_query_builder' => null,
-            'search_alias' => function (Options $options) {
+            'search_alias' => function (Options $options): ?string {
                 $columns = $this->crud->getColumns();
                 if (\array_key_exists($options['column_id'], $columns)) {
                     return $columns[$options['column_id']]->getSearchAlias();
@@ -100,7 +101,7 @@ final class SearchFormBuilder
 
                 return null;
             },
-            'label' => function (Options $options) {
+            'label' => function (Options $options): string|TranslatableInterface|null {
                 $columns = $this->crud->getColumns();
                 if (\array_key_exists($options['column_id'], $columns)) {
                     return $columns[$options['column_id']]->getLabel();

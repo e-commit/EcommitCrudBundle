@@ -53,9 +53,9 @@ trait CrudControllerTrait
     protected function getCrudResponseGeneratorOptions(): array
     {
         return [
-            'template_generator' => fn (string $action) => $this->getTemplateName($action),
-            'before_build' => fn (Crud $crud, array $data) => $this->beforeBuild($crud, $data),
-            'after_build' => fn (Crud $crud, array $data) => $this->afterBuild($crud, $data),
+            'template_generator' => fn (string $action): string => $this->getTemplateName($action),
+            'before_build' => fn (Crud $crud, array $data): array => $this->beforeBuild($crud, $data),
+            'after_build' => fn (Crud $crud, array $data): array => $this->afterBuild($crud, $data),
         ];
     }
 

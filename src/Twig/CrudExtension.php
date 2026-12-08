@@ -28,9 +28,9 @@ use Twig\TwigFunction;
 
 final class CrudExtension extends AbstractExtension implements ResetInterface
 {
-    protected array $lastTdValues = [];
+    private array $lastTdValues = [];
 
-    public function __construct(protected FormRendererInterface $formRenderer, protected string $theme, protected string $iconTheme, protected array $configuration)
+    public function __construct(private FormRendererInterface $formRenderer, private string $theme, private string $iconTheme, private array $configuration)
     {
     }
 
@@ -47,7 +47,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         return 'ecommit_crud_crud_extension';
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction(
@@ -668,7 +668,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ]);
     }
 
-    protected function validateAjaxOptions(array $options, array $requiredOptions = []): array
+    private function validateAjaxOptions(array $options, array $requiredOptions = []): array
     {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
@@ -695,7 +695,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *
      * @return array<string, string>
      */
-    protected function getAjaxAttributes(array $options): array
+    private function getAjaxAttributes(array $options): array
     {
         $attributes = [];
         foreach ($options as $optionName => $optionValue) {
@@ -725,7 +725,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         return $this->renderBlock($environment, $iconTheme, $iconName);
     }
 
-    protected function renderBlock(Environment $environment, string $templateName, string $blockName, array $parameters = []): string
+    private function renderBlock(Environment $environment, string $templateName, string $blockName, array $parameters = []): string
     {
         $template = $environment->load($templateName);
 
@@ -735,7 +735,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         return ob_get_clean();
     }
 
-    protected function buildOptions(string $function, array $inlineOptions, ?Crud $crud = null): array
+    private function buildOptions(string $function, array $inlineOptions, ?Crud $crud = null): array
     {
         $options = [];
 

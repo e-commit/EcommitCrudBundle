@@ -36,7 +36,7 @@ final class Crud
     public const DESC = 'DESC';
     public const ASC = 'ASC';
 
-    protected const SESSION_KEY_PREFIX = 'ecommit_crud/';
+    private const SESSION_KEY_PREFIX = 'ecommit_crud/';
 
     /**
      * @var array{
@@ -62,18 +62,18 @@ final class Crud
      *     twig_functions_configuration: array,
      * }
      */
-    protected array $options;
+    private array $options;
 
-    protected CrudSession $sessionValues;
-    protected SearchFormBuilder|FormView|null $searchForm = null;
+    private CrudSession $sessionValues;
+    private SearchFormBuilder|FormView|null $searchForm = null;
     /** @psalm-suppress PropertyNotSetInConstructor */
-    protected FormInterface|FormView $displaySettingsForm;
-    protected bool $updateDatabase = false;
-    protected ?PaginatorInterface $paginator = null;
-    protected bool $displayResults = true;
-    protected bool $viewCreated = false;
+    private FormInterface|FormView $displaySettingsForm;
+    private bool $updateDatabase = false;
+    private ?PaginatorInterface $paginator = null;
+    private bool $displayResults = true;
+    private bool $viewCreated = false;
 
-    public function __construct(array $options, protected ContainerInterface $container)
+    public function __construct(array $options, private ContainerInterface $container)
     {
         $resolver = new OptionsResolver();
         $resolver->setRequired([
@@ -190,7 +190,7 @@ final class Crud
         $this->init();
     }
 
-    protected function init(): void
+    private function init(): void
     {
         $this->createSearchForm();
 
@@ -213,13 +213,14 @@ final class Crud
         $this->save();
     }
 
-    protected function createSearchForm(): void
+    private function createSearchForm(): void
     {
         if ($this->options['search_form_data']) {
             $this->searchForm = new SearchFormBuilder($this->container, $this, $this->options['search_form_data'], $this->options['search_form_type'], $this->options['search_form_options']);
         }
     }
 
+    // Protected: mocked in tests
     protected function buildSearchForm(): void
     {
         $searchFormBuilder = $this->getSearchFormBuilder();
@@ -466,7 +467,7 @@ final class Crud
         return $this;
     }
 
-    protected function updateQueryBuilder(): void
+    private function updateQueryBuilder(): void
     {
         // Builds query
         $columnSortId = $this->sessionValues->getSort();
@@ -503,7 +504,7 @@ final class Crud
         }
     }
 
-    protected function buildPaginator(): void
+    private function buildPaginator(): void
     {
         if (!$this->displayResults || false === $this->options['build_paginator']) {
             return;
@@ -578,7 +579,7 @@ final class Crud
         return $this;
     }
 
-    protected function resetDisplaySettings(): void
+    private function resetDisplaySettings(): void
     {
         $this->sessionValues = $this->sessionValues->setDisplayedColumns($this->getDefaultDisplayedColumns());
         $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage());
@@ -626,7 +627,7 @@ final class Crud
         return [];
     }
 
-    protected function testIfDatabaseMustBeUpdated(mixed $oldValue, mixed $newValue): void
+    private function testIfDatabaseMustBeUpdated(mixed $oldValue, mixed $newValue): void
     {
         if ($oldValue != $newValue) {
             $this->updateDatabase = true;
@@ -636,7 +637,7 @@ final class Crud
     /**
      * Checks user values.
      */
-    protected function checkCrudSession(): void
+    private function checkCrudSession(): void
     {
         // Typed property added to the searcher since the session was saved: it is not initialized ("unserialize" does not
         // call the constructor) => The search is lost
@@ -661,7 +662,7 @@ final class Crud
     /**
      * User Action: Changes number of displayed results.
      */
-    protected function changeMaxPerPage(int $value): void
+    private function changeMaxPerPage(int $value): void
     {
         $oldValue = $this->sessionValues->getMaxPerPage();
         if (\in_array($value, $this->getMaxPerPageChoices())) {
@@ -675,7 +676,7 @@ final class Crud
     /**
      * User Action: Changes displayed columns.
      */
-    protected function changeDisplayedColumns(array $value): void
+    private function changeDisplayedColumns(array $value): void
     {
         $oldValue = $this->sessionValues->getDisplayedColumns();
         $newDisplayedColumns = [];
@@ -695,7 +696,7 @@ final class Crud
     /**
      * User Action: Changes sort.
      */
-    protected function changeSort(mixed $value): void
+    private function changeSort(mixed $value): void
     {
         $oldValue = $this->sessionValues->getSort();
         $columns = $this->getColumns();
@@ -712,7 +713,7 @@ final class Crud
     /**
      * User action: Changes sort direction.
      */
-    protected function changeSortDirection(mixed $value): void
+    private function changeSortDirection(mixed $value): void
     {
         $oldValue = $this->sessionValues->getSortDirection();
         if (\is_string($value) && (self::ASC === $value || self::DESC === $value)) {
@@ -727,7 +728,7 @@ final class Crud
     /**
      * User action: Changes search form values.
      */
-    protected function changeSearchFormData(?SearcherInterface $value): void
+    private function changeSearchFormData(?SearcherInterface $value): void
     {
         $searchFormBuilder = $this->getSearchFormBuilder();
         if (!$searchFormBuilder) {
@@ -745,7 +746,7 @@ final class Crud
     /**
      * User action: Changes page number.
      */
-    protected function changePage(mixed $value): void
+    private function changePage(mixed $value): void
     {
         $page = filter_var($value, \FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => min(\PHP_INT_MAX, 1000000000000)],
@@ -756,7 +757,7 @@ final class Crud
     /**
      * Process request.
      */
-    protected function processRequest(): void
+    private function processRequest(): void
     {
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if ($request->query->has('reset-settings')) {
@@ -798,7 +799,7 @@ final class Crud
         return $this->displaySettingsForm;
     }
 
-    protected function createDisplaySettingsForm(): void
+    private function createDisplaySettingsForm(): void
     {
         $resultsPerPageChoices = [];
         foreach ($this->getMaxPerPageChoices() as $number) {
@@ -825,7 +826,7 @@ final class Crud
     /**
      * Load user values.
      */
-    protected function load(): void
+    private function load(): void
     {
         $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
         $object = $session->get(self::SESSION_KEY_PREFIX.$this->getSessionName()); // Load from session
@@ -865,7 +866,7 @@ final class Crud
     }
 
     /**
-     * Saves user value.
+     * Saves user value (protected: mocked in tests).
      */
     protected function save(): void
     {
@@ -882,7 +883,7 @@ final class Crud
     /**
      * Direct SQL queries: a flush would also save the entities of the application (e.g. modified by an invalid form).
      */
-    protected function saveInDatabase(): void
+    private function saveInDatabase(): void
     {
         [$connection, $table, $identifier, $types, $values] = $this->getSettingsTable();
 
@@ -915,6 +916,7 @@ final class Crud
         }
     }
 
+    // Protected: mocked in tests
     protected function settingsExist(Connection $connection, string $table, array $identifier, array $types): bool
     {
         $queryBuilder = $connection->createQueryBuilder()
@@ -930,7 +932,7 @@ final class Crud
     /**
      * @return array{userClass: string, userId: string}|null
      */
-    protected function getUserKey(): ?array
+    private function getUserKey(): ?array
     {
         return $this->container->get('ecommit_crud.user_settings_manager')->getUserKey($this->container->get('security.token_storage')->getToken()?->getUser());
     }
@@ -940,7 +942,7 @@ final class Crud
      *
      * @return array{Connection, string, array<string, mixed>, array<string, string>, array<string, mixed>} Connection, table, identifier, types, values
      */
-    protected function getSettingsTable(): array
+    private function getSettingsTable(): array
     {
         /** @var EntityManagerInterface $em */
         $em = $this->container->get('doctrine')->getManagerForClass(UserCrudSettings::class);

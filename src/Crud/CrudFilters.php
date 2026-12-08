@@ -18,7 +18,7 @@ use Psr\Container\ContainerInterface;
 
 final class CrudFilters
 {
-    public function __construct(protected ContainerInterface $container)
+    public function __construct(private ContainerInterface $container)
     {
     }
 

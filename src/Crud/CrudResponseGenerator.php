@@ -24,7 +24,7 @@ use Twig\Environment;
 
 final class CrudResponseGenerator implements ServiceSubscriberInterface
 {
-    public function __construct(protected ContainerInterface $container)
+    public function __construct(private ContainerInterface $container)
     {
     }
 
@@ -79,7 +79,7 @@ final class CrudResponseGenerator implements ServiceSubscriberInterface
         ];
     }
 
-    protected function processCrud(Crud $crud, array $options): array
+    private function processCrud(Crud $crud, array $options): array
     {
         $data = [
             'crud' => $crud,
@@ -106,7 +106,7 @@ final class CrudResponseGenerator implements ServiceSubscriberInterface
         return $data;
     }
 
-    protected function getOptions(array $options): array
+    private function getOptions(array $options): array
     {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
@@ -123,17 +123,17 @@ final class CrudResponseGenerator implements ServiceSubscriberInterface
         return $resolver->resolve($options);
     }
 
-    protected function getTemplateName(callable $templateGenerator, string $action): string
+    private function getTemplateName(callable $templateGenerator, string $action): string
     {
         return $templateGenerator($action);
     }
 
-    protected function renderCrudView(string $view, array $parameters = []): string
+    private function renderCrudView(string $view, array $parameters = []): string
     {
         return $this->container->get('twig')->render($view, $parameters);
     }
 
-    protected function renderCrud(string $view, array $parameters = [], ?Response $response = null): Response
+    private function renderCrud(string $view, array $parameters = [], ?Response $response = null): Response
     {
         $content = $this->container->get('twig')->render($view, $parameters);
 

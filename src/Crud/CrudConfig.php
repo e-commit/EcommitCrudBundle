@@ -18,7 +18,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class CrudConfig implements \ArrayAccess
 {
-    protected array $options = [];
+    private array $options = [];
 
     public function __construct(?string $sessionName = null)
     {
@@ -77,7 +77,7 @@ final class CrudConfig implements \ArrayAccess
     /**
      * Null: default value of CrudColumn.
      */
-    protected function removeNullValues(array $options): array
+    private function removeNullValues(array $options): array
     {
         return array_filter($options, static fn (mixed $value): bool => null !== $value);
     }

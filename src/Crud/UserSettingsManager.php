@@ -21,7 +21,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 final class UserSettingsManager
 {
-    public function __construct(protected ManagerRegistry $registry)
+    public function __construct(private ManagerRegistry $registry)
     {
     }
 
@@ -84,7 +84,7 @@ final class UserSettingsManager
         ];
     }
 
-    protected function getIdentifier(object $entity): ?string
+    private function getIdentifier(object $entity): ?string
     {
         $em = $this->registry->getManagerForClass($entity::class);
         if (!$em instanceof EntityManagerInterface) {

@@ -300,7 +300,12 @@ class CrudSessionTest extends TestCase
      */
     protected function serializeWithOldFormat(CrudSession $crudSession): string
     {
-        return \sprintf('O:%d:"%s"%s', mb_strlen(CrudSession::class), CrudSession::class, mb_substr(serialize((array) $crudSession), 1));
+        $data = [];
+        foreach ((array) $crudSession as $name => $value) {
+            $data[str_replace("\0".CrudSession::class."\0", "\0*\0", $name)] = $value; // The properties were protected
+        }
+
+        return \sprintf('O:%d:"%s"%s', mb_strlen(CrudSession::class), CrudSession::class, mb_substr(serialize($data), 1));
     }
 
     protected function setPropertyWithoutGetter(CrudSession $crudSession, string $property, mixed $value): void

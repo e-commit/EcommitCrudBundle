@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Form\Filter;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
@@ -41,7 +42,7 @@ class EntityFilter extends AbstractFilter
     {
         $typeOptions = $this->getTypeOptions($options, array_merge($this->getCollectionTypeOptions($options), [
             'class' => $options['class'],
-            'query_builder' => static fn (EntityRepository $er) => $er->createQueryBuilder('e'),
+            'query_builder' => static fn (EntityRepository $er): QueryBuilder => $er->createQueryBuilder('e'),
         ]));
 
         if (isset($typeOptions['choices'])) {
