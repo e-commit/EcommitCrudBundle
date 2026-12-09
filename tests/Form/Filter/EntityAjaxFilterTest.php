@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Tests\Form\Filter;
 use Doctrine\ORM\EntityRepository;
 use Ecommit\CrudBundle\Form\Filter\EntityAjaxFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
 class EntityAjaxFilterTest extends AbstractFilterTestCase
@@ -29,12 +30,11 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<int>|int|null $modelData
      * @param array<string>|null  $expectedViewData
      * @param array<int>          $expectedIdsFound
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(bool $multiple, array|int|null $modelData, ?array $expectedViewData, array $expectedIdsFound): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
@@ -73,12 +73,11 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitProvider
-     *
      * @param array<mixed>|string|null  $submittedData
      * @param array<string>|string|null $expectedModelData
      * @param array<string>|null        $expectedViewData
      */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(bool $multiple, array|string|null $submittedData, array|string|null $expectedModelData, ?array $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
@@ -120,10 +119,9 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitInvalidProvider
-     *
      * @param array<string>|string $submittedData
      */
+    #[DataProvider('getTestSubmitInvalidProvider')]
     public function testSubmitInvalid(bool $multiple, array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', ($multiple) ? [] : null));
@@ -164,12 +162,11 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestViewWithQueryBuilderProvider
-     *
      * @param array<string>|string $modelData
      * @param array<string>|null   $expectedViewData
      * @param array<int>           $expectedIdsFound
      */
+    #[DataProvider('getTestViewWithQueryBuilderProvider')]
     public function testViewWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $modelData, ?array $expectedViewData, array $expectedIdsFound): void
     {
         if ($queryBuilderIsClosure) {
@@ -224,12 +221,11 @@ class EntityAjaxFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitWithQueryBuilderProvider
-     *
      * @param array<string>|string      $submittedData
      * @param array<string>|string|null $expectedModelData
      * @param array<string>|string      $expectedViewData
      */
+    #[DataProvider('getTestSubmitWithQueryBuilderProvider')]
     public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $submittedData, bool $expectedValid, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         if ($queryBuilderIsClosure) {

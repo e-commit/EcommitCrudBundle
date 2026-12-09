@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Tests\Crud;
 use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Crud\CrudConfig;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 
@@ -144,11 +145,10 @@ class CrudConfigTest extends TestCase
     }
 
     /**
-     * @dataProvider getTestResetOptionsProvider
-     *
      * @param array<string>|string|null $value
      * @param array<string, string>     $expected
      */
+    #[DataProvider('getTestResetOptionsProvider')]
     public function testResetOptions(array|string|null $value, array $expected): void
     {
         $config = (new CrudConfig())
@@ -171,9 +171,7 @@ class CrudConfigTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestOffsetExistsProvider
-     */
+    #[DataProvider('getTestOffsetExistsProvider')]
     public function testOffsetExists(string $offset, bool $expected): void
     {
         $config = (new CrudConfig())

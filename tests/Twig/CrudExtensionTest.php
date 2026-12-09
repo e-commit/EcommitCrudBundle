@@ -18,6 +18,7 @@ use Ecommit\CrudBundle\Crud\CrudColumn;
 use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Twig\CrudExtension;
 use Ecommit\Paginator\ArrayPaginator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -132,10 +133,9 @@ class CrudExtensionTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestAjaxAttributesProvider
-     *
      * @param AjaxOptions $ajaxOptions
      */
+    #[DataProvider('getTestAjaxAttributesProvider')]
     public function testAjaxAttributes(array $ajaxOptions, string $expected): void
     {
         $result = $this->crudExtension->ajaxAttributes(
@@ -201,9 +201,7 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertEmpty($result);
     }
 
-    /**
-     * @dataProvider getTestPaginatorWithDefaultOptionsProvider
-     */
+    #[DataProvider('getTestPaginatorWithDefaultOptionsProvider')]
     public function testPaginatorWithDefaultOptions(int $page, string $expected): void
     {
         $paginator = new ArrayPaginator([
@@ -231,9 +229,7 @@ class CrudExtensionTest extends KernelTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestPaginatorWithMaxPagesOptionsProvider
-     */
+    #[DataProvider('getTestPaginatorWithMaxPagesOptionsProvider')]
     public function testPaginatorWithMaxPagesOptions(int $page, string $expected): void
     {
         $paginator = new ArrayPaginator([
@@ -265,10 +261,9 @@ class CrudExtensionTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestPaginatorWithTypeOptionProvider
-     *
      * @param 'sliding'|'elastic' $type
      */
+    #[DataProvider('getTestPaginatorWithTypeOptionProvider')]
     public function testPaginatorWithTypeOption(int $page, string $type, string $expected): void
     {
         $paginator = new ArrayPaginator([
@@ -537,9 +532,7 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<th class="ec-crud-th ec-crud-th-sortable-not-active"><a href="/user?sort=column2" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">My label</a></th>', $html);
     }
 
-    /**
-     * @dataProvider getTestThWithAttrOptionsProvider
-     */
+    #[DataProvider('getTestThWithAttrOptionsProvider')]
     public function testThWithAttrOptions(string $columnId, string $sort, \SortDirection $sortDirection, string $expected): void
     {
         $html = $this->crudExtension->th($this->environment, $columnId, $this->createCrud($sort, $sortDirection), [
@@ -619,9 +612,7 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td>value1 é&</td>', $html);
     }
 
-    /**
-     * @dataProvider getTestValidAttributeNameProvider
-     */
+    #[DataProvider('getTestValidAttributeNameProvider')]
     public function testValidAttributeName(string $name): void
     {
         $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
@@ -647,9 +638,7 @@ class CrudExtensionTest extends KernelTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestInvalidAttributeNameIsIgnoredProvider
-     */
+    #[DataProvider('getTestInvalidAttributeNameIsIgnoredProvider')]
     public function testInvalidAttributeNameIsIgnored(string $name): void
     {
         $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [

@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\Comparator;
 use Ecommit\CrudBundle\Form\Filter\DateFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
 class DateFilterTest extends AbstractFilterTestCase
@@ -28,11 +29,10 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string, mixed> $expectedViewData
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, bool $withTime, Comparator $comparator, array $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
@@ -88,10 +88,9 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestResultsProvider
-     *
      * @param array<int> $expectedIds
      */
+    #[DataProvider('getTestResultsProvider')]
     public function testResults(Comparator $comparator, array $expectedIds): void
     {
         $connection = $this->em->getConnection();
@@ -128,10 +127,9 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestInvalidInputProvider
-     *
      * @param array<string>|string $modelData
      */
+    #[DataProvider('getTestInvalidInputProvider')]
     public function testInvalidInput(array|string $modelData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -154,11 +152,10 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitProvider
-     *
      * @param array<string, mixed>|null $submittedData
      * @param array<string, mixed>      $expectedViewData
      */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(bool $withTime, ?array $submittedData, ?\DateTime $expectedModelData, array $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -198,10 +195,9 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitInvalidFormatProvider
-     *
      * @param array<string, string>|string $submittedData
      */
+    #[DataProvider('getTestSubmitInvalidFormatProvider')]
     public function testSubmitInvalidFormat(array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -232,10 +228,9 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestViewAndQueryBuilderWithSingleTextWidgetProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderWithSingleTextWidgetProvider')]
     public function testViewAndQueryBuilderWithSingleTextWidget(?\DateTime $modelData, bool $withTime, Comparator $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
@@ -273,9 +268,7 @@ class DateFilterTest extends AbstractFilterTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestSubmitWithSingleTextWidgetProvider
-     */
+    #[DataProvider('getTestSubmitWithSingleTextWidgetProvider')]
     public function testSubmitWithSingleTextWidget(bool $withTime, ?string $submittedData, ?\DateTime $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));

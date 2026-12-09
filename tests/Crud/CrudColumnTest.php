@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Crud;
 
 use Ecommit\CrudBundle\Crud\CrudColumn;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
@@ -102,9 +103,7 @@ class CrudColumnTest extends TestCase
         $this->assertSame('val', $crudColumn->getLabel());
     }
 
-    /**
-     * @dataProvider getBooleanProvier
-     */
+    #[DataProvider('getBooleanProvier')]
     public function testIsSortable(bool $value): void
     {
         $options = $this->createValidConfig();
@@ -113,9 +112,7 @@ class CrudColumnTest extends TestCase
         $this->assertSame($value, $crudColumn->isSortable());
     }
 
-    /**
-     * @dataProvider getBooleanProvier
-     */
+    #[DataProvider('getBooleanProvier')]
     public function testIsDisplayedByDefault(bool $value): void
     {
         $options = $this->createValidConfig();

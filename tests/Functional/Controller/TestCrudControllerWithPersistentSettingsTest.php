@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
+use PHPUnit\Framework\Attributes\Depends;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\PantherTestCase;
 
@@ -51,9 +52,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testListWithUserWithoutPersistent
-     */
+    #[Depends('testListWithUserWithoutPersistent')]
     public function testChangeSettingsWithUserWithoutPersistent(Client $client): Client
     {
         $this->changeSettings(
@@ -77,9 +76,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeSettingsWithUserWithoutPersistent
-     */
+    #[Depends('testChangeSettingsWithUserWithoutPersistent')]
     public function testResetSettingsWithUserWithoutPersistent(Client $client): Client
     {
         $this->resetSettings($client);
@@ -97,9 +94,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testResetSettingsWithUserWithoutPersistent
-     */
+    #[Depends('testResetSettingsWithUserWithoutPersistent')]
     public function testListWithUserWithPersistent(Client $client): Client
     {
         $this->login($client, 'EveReste');
@@ -120,9 +115,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testListWithUserWithPersistent
-     */
+    #[Depends('testListWithUserWithPersistent')]
     public function testChangeSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
@@ -146,9 +139,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeSettingsWithUserWithPersistent
-     */
+    #[Depends('testChangeSettingsWithUserWithPersistent')]
     public function testResetSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->resetSettings($client);
@@ -162,9 +153,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testResetSettingsWithUserWithPersistent
-     */
+    #[Depends('testResetSettingsWithUserWithPersistent')]
     public function testCreateSettingsWithUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
@@ -190,9 +179,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testCreateSettingsWithUserWithPersistent
-     */
+    #[Depends('testCreateSettingsWithUserWithPersistent')]
     public function testListWithoutUserWithPersistent(Client $client): Client
     {
         $client->request('GET', '/user-with-persistent-settings/public/yes');
@@ -212,9 +199,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testListWithoutUserWithPersistent
-     */
+    #[Depends('testListWithoutUserWithPersistent')]
     public function testChangeSettingsWithoutUserWithPersistent(Client $client): Client
     {
         $this->changeSettings(
@@ -238,9 +223,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeSettingsWithoutUserWithPersistent
-     */
+    #[Depends('testChangeSettingsWithoutUserWithPersistent')]
     public function testResetSettingsWithoutUserWithPersistent(Client $client): Client
     {
         $this->resetSettings($client);

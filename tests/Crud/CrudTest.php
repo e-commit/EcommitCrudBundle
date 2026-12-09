@@ -26,6 +26,7 @@ use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use Ecommit\DoctrineUtils\Paginator\DoctrineORMPaginator;
 use Ecommit\Paginator\PaginatorInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormView;
@@ -36,10 +37,9 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 class CrudTest extends AbstractCrudTestCase
 {
     /**
-     * @dataProvider getTestCrudWithInvalidSessionNameProvider
-     *
      * @param class-string<\Throwable> $expectedException
      */
+    #[DataProvider('getTestCrudWithInvalidSessionNameProvider')]
     public function testCrudWithInvalidSessionName(mixed $sessionName, string $expectedException, string $expectedExceptionMessage): void
     {
         $this->expectException($expectedException);
@@ -117,9 +117,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(['u.lastName ASC'], $orderBy[0]->getParts());
     }
 
-    /**
-     * @dataProvider getTestAddColumnAlreadyExistsProvider
-     */
+    #[DataProvider('getTestAddColumnAlreadyExistsProvider')]
     public function testAddColumnAlreadyExists(callable $callback): void
     {
         $crudConfig = $this->createValidCrudConfig();
@@ -262,9 +260,7 @@ class CrudTest extends AbstractCrudTestCase
         $crud->getVirtualColumn('invalid');
     }
 
-    /**
-     * @dataProvider getTestQueryBuilderProvider
-     */
+    #[DataProvider('getTestQueryBuilderProvider')]
     public function testQueryBuilder(\Closure $queryBuilderFactory): void
     {
         /** @var QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface $queryBuilder */
@@ -382,9 +378,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertStringEndsWith('ORDER BY u.lastName ASC, u.userId DESC', $queryBuilder->getDQL());
     }
 
-    /**
-     * @dataProvider getTestAddBadDefaultPersonalizedSortProvider
-     */
+    #[DataProvider('getTestAddBadDefaultPersonalizedSortProvider')]
     public function testAddBadDefaultPersonalizedSort(mixed $value): void
     {
         $crudConfig = $this->createValidCrudConfig();
@@ -542,9 +536,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->createCrud($crudConfig);
     }
 
-    /**
-     * @dataProvider getBoolProvider
-     */
+    #[DataProvider('getBoolProvider')]
     public function testSetPersistentSettings(bool $value): void
     {
         $crudConfig = $this->createValidCrudConfig()
@@ -798,9 +790,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertInstanceOf(FormView::class, $crud->getDisplaySettingsForm());
     }
 
-    /**
-     * @dataProvider getTestRequiredOptionsProvider
-     */
+    #[DataProvider('getTestRequiredOptionsProvider')]
     public function testRequiredOptions(string $option): void
     {
         $crudConfig = $this->createValidCrudConfig();
@@ -857,9 +847,7 @@ class CrudTest extends AbstractCrudTestCase
         $crud->createView();
     }
 
-    /**
-     * @dataProvider getTestResetAfterCreateViewProvider
-     */
+    #[DataProvider('getTestResetAfterCreateViewProvider')]
     public function testResetAfterCreateView(string $method, bool $withSearcher): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig(withSearcher: $withSearcher))->createView();
@@ -936,9 +924,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(50, $crud->getSessionValues()->getMaxPerPage());
     }
 
-    /**
-     * @dataProvider getTestChangePageProvider
-     */
+    #[DataProvider('getTestChangePageProvider')]
     public function testChangePage(mixed $value, int $expectedPage): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
@@ -989,10 +975,9 @@ class CrudTest extends AbstractCrudTestCase
     }
 
     /**
-     * @dataProvider getTestChangeDisplayedColumnsWithBadValueProvider
-     *
      * @param array<string> $value
      */
+    #[DataProvider('getTestChangeDisplayedColumnsWithBadValueProvider')]
     public function testChangeDisplayedColumnsWithBadValue(array $value): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
@@ -1022,9 +1007,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame('firstName', $crud->getSessionValues()->getSort());
     }
 
-    /**
-     * @dataProvider getTestChangeSortWithBadValueProvider
-     */
+    #[DataProvider('getTestChangeSortWithBadValueProvider')]
     public function testChangeSortWithBadValue(mixed $value): void
     {
         $crudConfig = $this->createValidCrudConfig()
@@ -1061,9 +1044,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame('defaultPersonalizedSort', $crud->getSessionValues()->getSort());
     }
 
-    /**
-     * @dataProvider getTestChangeSortPersonalizedSortWithBadValueProvider
-     */
+    #[DataProvider('getTestChangeSortPersonalizedSortWithBadValueProvider')]
     public function testChangeSortPersonalizedSortWithBadValue(mixed $value): void
     {
         $crudConfig = $this->createValidCrudConfig()
@@ -1097,9 +1078,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(\SortDirection::Ascending, $crud->getSessionValues()->getSortDirection());
     }
 
-    /**
-     * @dataProvider getTestChangeSortDirectionWithBadValueProvider
-     */
+    #[DataProvider('getTestChangeSortDirectionWithBadValueProvider')]
     public function testChangeSortDirectionWithBadValue(mixed $value): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
@@ -1133,9 +1112,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertEquals($value, $crud->getSessionValues()->getSearchFormData());
     }
 
-    /**
-     * @dataProvider getTestChangeSearchFormDataWithBadValueProvider
-     */
+    #[DataProvider('getTestChangeSearchFormDataWithBadValueProvider')]
     public function testChangeSearchFormDataWithBadValue(\Closure $valueFactory): void
     {
         $value = $valueFactory($this);
@@ -1167,9 +1144,7 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertNull($crud->getSessionValues()->getSearchFormData());
     }
 
-    /**
-     * @dataProvider getTestProcessSearchFormWithObjectProvider
-     */
+    #[DataProvider('getTestProcessSearchFormWithObjectProvider')]
     public function testProcessSearchFormWithObject(string $lastName, bool $withCsrfToken, ?string $expectedLastName): void
     {
         $crud = static::getContainer()->get('ecommit_crud.factory')->create(

@@ -23,6 +23,7 @@ use Ecommit\CrudBundle\Crud\UserSettingsManager;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestAdmin;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
@@ -99,9 +100,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSame('username', $this->createRealCrud()->getSessionValues()->getSort());
     }
 
-    /**
-     * @dataProvider getBoolProvider
-     */
+    #[DataProvider('getBoolProvider')]
     public function testCreateSettingsWithConcurrentRequest(bool $inTransaction): void
     {
         $connection = $this->em->getConnection();

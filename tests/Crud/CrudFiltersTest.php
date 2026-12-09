@@ -19,6 +19,7 @@ use Ecommit\CrudBundle\Crud\CrudFilters;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilder as HttpQueryBuilder;
 use Ecommit\CrudBundle\Form\Filter;
 use Ecommit\CrudBundle\Form\Filter\FilterInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
@@ -31,9 +32,7 @@ class CrudFiltersTest extends TestCase
         $this->crudFilters = $this->createCrudFilters();
     }
 
-    /**
-     * @dataProvider getTestHasProvider
-     */
+    #[DataProvider('getTestHasProvider')]
     public function testHas(string $filter, bool $expected): void
     {
         $this->assertSame($expected, $this->crudFilters->has($filter));
@@ -57,10 +56,9 @@ class CrudFiltersTest extends TestCase
     }
 
     /**
-     * @dataProvider getTestBundleFiltersSupportDoctrineProvider
-     *
      * @param class-string<FilterInterface<*, *, *>> $filter
      */
+    #[DataProvider('getTestBundleFiltersSupportDoctrineProvider')]
     public function testBundleFiltersSupportDoctrine(string $filter): void
     {
         $filter = new $filter();

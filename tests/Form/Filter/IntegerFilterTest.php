@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\Comparator;
 use Ecommit\CrudBundle\Form\Filter\IntegerFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
 class IntegerFilterTest extends AbstractFilterTestCase
@@ -31,10 +32,9 @@ class IntegerFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(string|int|float|null $modelData, Comparator $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -87,9 +87,7 @@ class IntegerFilterTest extends AbstractFilterTestCase
         $this->checkQueryBuilder($crud, null, []);
     }
 
-    /**
-     * @dataProvider getTestSubmitProvider
-     */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(?string $submittedData, int|float|null $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -122,10 +120,9 @@ class IntegerFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitInvalidFormatProvider
-     *
      * @param array<string>|string $submittedData
      */
+    #[DataProvider('getTestSubmitInvalidFormatProvider')]
     public function testSubmitInvalidFormat(array|string $submittedData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));

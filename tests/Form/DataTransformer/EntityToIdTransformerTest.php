@@ -17,6 +17,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
@@ -61,9 +62,7 @@ class EntityToIdTransformerTest extends AbstractEntityTransformerTestCase
         $this->assertEquals($this->em->find(Tag::class, 3), $entity);
     }
 
-    /**
-     * @dataProvider getTestReverseTransformNullValueProvider
-     */
+    #[DataProvider('getTestReverseTransformNullValueProvider')]
     public function testReverseTransformNullValue(?string $value): void
     {
         $queryBuilder = $this->em->getRepository(Tag::class)->createQueryBuilder('t')->select('t');

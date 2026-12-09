@@ -16,6 +16,7 @@ namespace Ecommit\CrudBundle\Tests\DependencyInjection;
 use Ecommit\CrudBundle\DependencyInjection\EcommitCrudExtension;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Filter\MyFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
@@ -60,9 +61,7 @@ class EcommitCrudExtensionTest extends KernelTestCase
         $this->assertSame($twigFunctionsConfiguration, $container->getParameter('ecommit_crud.twig_functions_configuration'));
     }
 
-    /**
-     * @dataProvider getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider
-     */
+    #[DataProvider('getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider')]
     public function testTdEscapeIsForbiddenInTwigFunctionsConfiguration(string $functionName, ?bool $escape): void
     {
         $this->expectException(InvalidConfigurationException::class);

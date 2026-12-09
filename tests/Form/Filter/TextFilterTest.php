@@ -19,6 +19,7 @@ use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -27,10 +28,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 class TextFilterTest extends AbstractFilterTestCase
 {
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(?string $modelData, bool $startsWith, bool $endsWith, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -86,10 +86,9 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestMaxLengthWithoutValidationProvider
-     *
      * @param array{starts_with?: bool, ends_with?: bool, max_length?: int<1, max>|null} $options
      */
+    #[DataProvider('getTestMaxLengthWithoutValidationProvider')]
     public function testMaxLengthWithoutValidation(string $value, array $options, bool $filterExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
@@ -121,10 +120,9 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestLikeResultsProvider
-     *
      * @param array<string> $expectedNames
      */
+    #[DataProvider('getTestLikeResultsProvider')]
     public function testLikeResults(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
         $this->insertLikeEntities();
@@ -144,10 +142,9 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestLikeResultsProvider
-     *
      * @param array<string> $expectedNames
      */
+    #[DataProvider('getTestLikeResultsProvider')]
     public function testLikeResultsWithDbalQueryBuilder(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
     {
         $this->insertLikeEntities();
@@ -206,10 +203,9 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestBadOptionsProvider
-     *
      * @param array<string, mixed> $options
      */
+    #[DataProvider('getTestBadOptionsProvider')]
     public function testBadOptions(array $options): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -242,9 +238,7 @@ class TextFilterTest extends AbstractFilterTestCase
         $this->checkQueryBuilder($crud, null, []);
     }
 
-    /**
-     * @dataProvider getTestSubmitProvider
-     */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(?string $submittedData, ?string $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -327,11 +321,10 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestFilterConstraintsAreCheckedProvider
-     *
      * @param array<string, mixed>                                                                       $formOptions
      * @param array{validation_groups?: mixed, type_options?: array<string, mixed>, autovalidate?: bool} $options
      */
+    #[DataProvider('getTestFilterConstraintsAreCheckedProvider')]
     public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid, array $formOptions = []): void
     {
         $crudConfig = $this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), null, ['form_options' => $formOptions]);

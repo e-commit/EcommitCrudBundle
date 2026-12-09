@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\NullFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class NullFilterTest extends AbstractFilterTestCase
 {
@@ -21,10 +22,9 @@ class NullFilterTest extends AbstractFilterTestCase
     public const TEST_FILTER = NullFilter::class;
 
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(?bool $modelData, bool $expectedChecked, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -54,9 +54,7 @@ class NullFilterTest extends AbstractFilterTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestSubmitProvider
-     */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(?string $submittedData, bool $expectedModelData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -104,10 +102,9 @@ class NullFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestResultsProvider
-     *
      * @param array<string> $expectedNames
      */
+    #[DataProvider('getTestResultsProvider')]
     public function testResults(bool $yesNo, mixed $value, array $expectedNames): void
     {
         $connection = $this->em->getConnection();

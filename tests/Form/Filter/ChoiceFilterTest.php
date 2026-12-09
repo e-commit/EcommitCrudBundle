@@ -14,17 +14,17 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\ChoiceFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\LanguageType;
 
 class ChoiceFilterTest extends AbstractFilterTestCase
 {
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string>|string|null $modelData
      * @param array<string>|string      $expectedViewData
      * @param array<string, mixed>      $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(array|string|null $modelData, bool $multiple, array|string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
@@ -84,12 +84,11 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitProvider
-     *
      * @param array<string>|string|null $submittedData
      * @param array<string>|string|null $expectedModelData
      * @param array<string>|string      $expectedViewData
      */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(array|string|null $submittedData, bool $multiple, array|string|null $expectedModelData, array|string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
@@ -129,10 +128,9 @@ class ChoiceFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitInvalidFormatProvider
-     *
      * @param array<string>|string $submittedData
      */
+    #[DataProvider('getTestSubmitInvalidFormatProvider')]
     public function testSubmitInvalidFormat(array|string $submittedData, bool $multiple): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));

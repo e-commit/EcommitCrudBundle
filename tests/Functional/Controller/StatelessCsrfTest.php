@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Ecommit\CrudBundle\Tests\Functional\App\StatelessCsrfKernel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class StatelessCsrfTest extends WebTestCase
@@ -23,9 +24,7 @@ class StatelessCsrfTest extends WebTestCase
         return StatelessCsrfKernel::class;
     }
 
-    /**
-     * @dataProvider getTestFormsUseStatelessCsrfTokenProvider
-     */
+    #[DataProvider('getTestFormsUseStatelessCsrfTokenProvider')]
     public function testFormsUseStatelessCsrfToken(string $tokenId): void
     {
         $client = static::createClient();

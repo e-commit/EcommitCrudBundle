@@ -23,6 +23,7 @@ use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Filter\MyFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -38,11 +39,10 @@ use Symfony\Component\Form\FormView;
 class SearchFormBuilderTest extends AbstractCrudTestCase
 {
     /**
-     * @dataProvider getTestCreateFormBuilderProvider
-     *
      * @param class-string<FormTypeInterface<*>>|null $type
      * @param class-string<FormTypeInterface<*>> $expectedType
      */
+    #[DataProvider('getTestCreateFormBuilderProvider')]
     public function testCreateFormBuilder(?string $type, string $expectedName, string $expectedType): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder(type: $type);
@@ -62,10 +62,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     }
 
     /**
-     * @dataProvider getTestCreateFormBuilderProvider
-     *
      * @param class-string<FormTypeInterface<*>>|null $type
      */
+    #[DataProvider('getTestCreateFormBuilderProvider')]
     public function testCreateFormBuilderWithFormOptions(?string $type, string $expectedName, string $expectedType): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder(type: $type, options: [
@@ -77,10 +76,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     }
 
     /**
-     * @dataProvider getTestCreateFormBuilderProvider
-     *
      * @param class-string<FormTypeInterface<*>>|null $type
      */
+    #[DataProvider('getTestCreateFormBuilderProvider')]
     public function testCreateFormBuilderWithValidationGroups(?string $type, string $expectedName, string $expectedType): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder(type: $type, options: [
@@ -90,10 +88,9 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
     }
 
     /**
-     * @dataProvider getTestCreateFormBuilderProvider
-     *
      * @param class-string<FormTypeInterface<*>>|null $type
      */
+    #[DataProvider('getTestCreateFormBuilderProvider')]
     public function testCreateFormBuilderWithValidationGroupsAndFormOptions(?string $type, string $expectedName, string $expectedType): void
     {
         $searchFormBuilder = $this->createSearchFormBuilder(type: $type, options: [

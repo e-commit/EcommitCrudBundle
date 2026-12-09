@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Ecommit\CrudBundle\Crud\Crud;
+use PHPUnit\Framework\Attributes\Depends;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\DomCrawler\Crawler;
 use Symfony\Component\Panther\PantherTestCase;
@@ -50,9 +51,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testList
-     */
+    #[Depends('testList')]
     public function testChangeSortDirection(Client $client): Client
     {
         $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[contains(text(), "first_name")]');
@@ -68,9 +67,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeSortDirection
-     */
+    #[Depends('testChangeSortDirection')]
     public function testChangeSortColumn(Client $client): Client
     {
         $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[text()="last_name"]');
@@ -86,9 +83,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeSortColumn
-     */
+    #[Depends('testChangeSortColumn')]
     public function testChangeDisplayedColumns(Client $client): Client
     {
         $button = $client->getCrawler()->filterXPath('//button[contains(.,"Display Settings")]');
@@ -109,9 +104,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangeDisplayedColumns
-     */
+    #[Depends('testChangeDisplayedColumns')]
     public function testChangePerPage(Client $client): Client
     {
         $button = $client->getCrawler()->filterXPath('//button[contains(., "Display Settings")]');
@@ -130,9 +123,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangePerPage
-     */
+    #[Depends('testChangePerPage')]
     public function testSessionValuesAfterChangeSortAndSettings(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -146,9 +137,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSessionValuesAfterChangeSortAndSettings
-     */
+    #[Depends('testSessionValuesAfterChangeSortAndSettings')]
     public function testChangePage(Client $client): Client
     {
         $page = $client->getCrawler()->filterXPath('//ul[@class="ec-crud-pagination"]/li/a[text()="2"]');
@@ -164,9 +153,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testChangePage
-     */
+    #[Depends('testChangePage')]
     public function testSessionValuesAfterChangePage(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -180,9 +167,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSessionValuesAfterChangePage
-     */
+    #[Depends('testSessionValuesAfterChangePage')]
     public function testSearch(Client $client): Client
     {
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
@@ -198,9 +183,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSearch
-     */
+    #[Depends('testSearch')]
     public function testSessionValuesAfterSearch(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -214,9 +197,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSessionValuesAfterSearch
-     */
+    #[Depends('testSessionValuesAfterSearch')]
     public function testSearchWithoutFilter(Client $client): Client
     {
         $form = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[@type="submit" and contains(text(), "Search")]')->form();
@@ -232,9 +213,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSearchWithoutFilter
-     */
+    #[Depends('testSearchWithoutFilter')]
     public function testResetSearch(Client $client): Client
     {
         $button = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[contains(text(), "Reset")]');
@@ -250,9 +229,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testResetSearch
-     */
+    #[Depends('testResetSearch')]
     public function testSessionValuesAfterResetSearch(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -266,9 +243,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSessionValuesAfterResetSearch
-     */
+    #[Depends('testSessionValuesAfterResetSearch')]
     public function testResetSettings(Client $client): Client
     {
         $this->assertSame(['username', 'firstName', 'lastName'], $this->getCheckedColumns($client->getCrawler()));
@@ -290,9 +265,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testResetSettings
-     */
+    #[Depends('testResetSettings')]
     public function testSessionValuesAfterResetSettings(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -307,9 +280,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testSessionValuesAfterResetSettings
-     */
+    #[Depends('testSessionValuesAfterResetSettings')]
     public function testCheckAndUncheckAllColumns(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -345,9 +316,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testCheckAndUncheckAllColumns
-     */
+    #[Depends('testCheckAndUncheckAllColumns')]
     public function testManualReset(Client $client): Client
     {
         $client->request('GET', static::URL);
@@ -379,9 +348,7 @@ class TestCrudControllerTest extends PantherTestCase
         return $client;
     }
 
-    /**
-     * @depends testManualReset
-     */
+    #[Depends('testManualReset')]
     public function testManualResetSort(Client $client): Client
     {
         $client->request('GET', static::URL);

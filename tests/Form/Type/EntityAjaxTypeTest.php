@@ -20,6 +20,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Form\Type\EntityAjaxType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
@@ -57,11 +58,10 @@ class EntityAjaxTypeTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestViewProvider
-     *
      * @param array<int>|int|null $modelData
      * @param array<string>|null  $expectedViewValue
      */
+    #[DataProvider('getTestViewProvider')]
     public function testView(bool $multiple, array|int|null $modelData, string $dataBuilderName, ?array $expectedViewValue): void
     {
         $modelData = $this->buildData($this->em, $modelData, $dataBuilderName);
@@ -98,12 +98,11 @@ class EntityAjaxTypeTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitProvider
-     *
      * @param array<mixed>|string|null $submittedData
      * @param array<int>|int|null      $expectedModelData
      * @param array<string>|null       $expectedViewData
      */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(bool $multiple, array|string|null $submittedData, array|int|null $expectedModelData, string $expectedDataBuilderName, ?array $expectedViewData): void
     {
         $field = $this->factory->create(EntityAjaxType::class, null, [
@@ -141,10 +140,9 @@ class EntityAjaxTypeTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitInvalidProvider
-     *
      * @param array<string>|string $submittedData
      */
+    #[DataProvider('getTestSubmitInvalidProvider')]
     public function testSubmitInvalid(bool $multiple, array|string $submittedData): void
     {
         $field = $this->factory->create(EntityAjaxType::class, null, [
@@ -198,12 +196,11 @@ class EntityAjaxTypeTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestSubmitWithQueryBuilderProvider
-     *
      * @param array<string>|string $submittedData
      * @param array<int>|int|null  $expectedModelData
      * @param array<string>|string $expectedViewData
      */
+    #[DataProvider('getTestSubmitWithQueryBuilderProvider')]
     public function testSubmitWithQueryBuilder(bool $queryBuilderIsClosure, bool $multiple, array|string $submittedData, bool $expectedValid, array|int|null $expectedModelData, string $expectedDataBuilderName, array|string $expectedViewData): void
     {
         if ($queryBuilderIsClosure) {
@@ -257,10 +254,9 @@ class EntityAjaxTypeTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider getTestViewWithChoiceLabelProvider
-     *
      * @param array<string> $expectedViewValue
      */
+    #[DataProvider('getTestViewWithChoiceLabelProvider')]
     public function testViewWithChoiceLabel(\Closure|string $choiceLabel, array $expectedViewValue): void
     {
         $tag = $this->em->getRepository(Tag::class)->find(2);

@@ -14,14 +14,14 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\BooleanFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class BooleanFilterTest extends AbstractFilterTestCase
 {
     /**
-     * @dataProvider getTestViewAndQueryBuilderProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestViewAndQueryBuilderProvider')]
     public function testViewAndQueryBuilder(?string $modelData, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -47,11 +47,10 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestResultsWithDbalQueryBuilderProvider
-     *
      * @param array{value_false?: int|null, not_null_is_true?: bool, null_is_false?: bool} $options
      * @param array<int>                                                                   $expectedIds
      */
+    #[DataProvider('getTestResultsWithDbalQueryBuilderProvider')]
     public function testResultsWithDbalQueryBuilder(string $value, array $options, array $expectedIds): void
     {
         $connection = $this->em->getConnection();
@@ -99,10 +98,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestValueTrueOptionProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestValueTrueOptionProvider')]
     public function testValueTrueOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -127,10 +125,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestValueFalseOptionProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestValueFalseOptionProvider')]
     public function testValueFalseOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -155,10 +152,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestValueFalseNullOptionProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestValueFalseNullOptionProvider')]
     public function testValueFalseNullOption(?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -183,10 +179,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestNotNullIsTrueOptionProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestNotNullIsTrueOptionProvider')]
     public function testNotNullIsTrueOption(bool $notNullIsTrue, ?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -216,10 +211,9 @@ class BooleanFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @dataProvider getTestNullIsFalseOptionProvider
-     *
      * @param array<string, mixed> $parametersExpected
      */
+    #[DataProvider('getTestNullIsFalseOptionProvider')]
     public function testNullIsFalseOption(bool $nullIsFalse, ?string $modelData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
@@ -248,9 +242,7 @@ class BooleanFilterTest extends AbstractFilterTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTestSubmitProvider
-     */
+    #[DataProvider('getTestSubmitProvider')]
     public function testSubmit(?string $submittedData, ?string $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));

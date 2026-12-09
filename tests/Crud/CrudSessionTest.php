@@ -17,6 +17,7 @@ use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class CrudSessionTest extends TestCase
@@ -230,9 +231,7 @@ class CrudSessionTest extends TestCase
         return $reflectionMethod->getValue($crudSession);
     }
 
-    /**
-     * @dataProvider getTestSerializeProvider
-     */
+    #[DataProvider('getTestSerializeProvider')]
     public function testSerialize(bool $withSearcher): void
     {
         $crudSession = $this->createCrudSessionToSerialize($withSearcher);
@@ -249,9 +248,7 @@ class CrudSessionTest extends TestCase
         return [[true], [false]];
     }
 
-    /**
-     * @dataProvider getTestUnserializeWithUnreadableSearcherProvider
-     */
+    #[DataProvider('getTestUnserializeWithUnreadableSearcherProvider')]
     public function testUnserializeWithUnreadableSearcher(string $serializedSearcher): void
     {
         $data = $this->createCrudSessionToSerialize(true)->__serialize();
