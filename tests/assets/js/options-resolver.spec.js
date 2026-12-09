@@ -7,8 +7,8 @@
  * file that was distributed with this source code.
  */
 
-import * as optionsRevolser from '@ecommit/crud-bundle/js/options-resolver'
-import { fakeJQuery } from './dom'
+import * as optionsRevolser from '@ecommit/crud-bundle/js/options-resolver.js'
+import { fakeJQuery } from './dom.js'
 
 describe('Test options-resolver.resolve', function () {
   const defaultOptions = {

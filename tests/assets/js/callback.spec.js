@@ -7,8 +7,8 @@
  * file that was distributed with this source code.
  */
 
-import runCallback from '@ecommit/crud-bundle/js/callback'
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager'
+import runCallback from '@ecommit/crud-bundle/js/callback.js'
+import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
 
 describe('Test callback', function () {
   it('Test callback with function', function () {

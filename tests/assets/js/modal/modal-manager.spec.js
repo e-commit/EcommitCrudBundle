@@ -7,11 +7,11 @@
  * file that was distributed with this source code.
  */
 
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager'
-import wait from './../wait'
-import { off, on } from './../dom'
-const testEngine = require('./engine/test')
-const emptyEngine = require('@ecommit/crud-bundle/js/modal/engine/empty')
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
+import wait from './../wait.js'
+import { off, on } from './../dom.js'
+import * as testEngine from './engine/test.js'
+import * as emptyEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
 
 it('Get engine when not defined', function () {
   modalManager.defineEngine(null)

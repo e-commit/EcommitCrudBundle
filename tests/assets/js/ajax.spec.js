@@ -7,10 +7,10 @@
  * file that was distributed with this source code.
  */
 
-import * as ajax from '@ecommit/crud-bundle/js/ajax'
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager'
-import wait from './wait'
-import { fakeJQuery, off, on } from './dom'
+import * as ajax from '@ecommit/crud-bundle/js/ajax.js'
+import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
+import wait from './wait.js'
+import { fakeJQuery, off, on } from './dom.js'
 
 describe('Test Ajax.sendRequest', function () {
   beforeEach(function () {

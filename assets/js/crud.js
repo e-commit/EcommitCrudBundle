@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-import { click, sendForm, sendRequest, updateDom } from './ajax'
-import { closeModal, openModal } from './modal/modal-manager'
-import { getElement } from './options-resolver'
+import { click, sendForm, sendRequest, updateDom } from './ajax.js'
+import { closeModal, openModal } from './modal/modal-manager.js'
+import { getElement } from './options-resolver.js'
 
 const ready = (callback) => {
   if (document.readyState !== 'loading') callback()

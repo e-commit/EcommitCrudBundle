@@ -23,7 +23,7 @@ Exemple avec Bootstrap:
 ### Ouverture manuelle
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager';
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.openModal({
     //Options
@@ -61,7 +61,7 @@ Exemple :
 ### Ouverture manuelle
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager';
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.openRemoteModal({
     //Options
@@ -114,7 +114,7 @@ Avec un lien, l'URL utilisée pour la requête Ajax est:
 ## Fermeture fenêtre modale
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager';
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.closeModal('#main_modal');
 ```

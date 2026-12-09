@@ -7,8 +7,8 @@
  * file that was distributed with this source code.
  */
 
-import * as optionsResolver from '../options-resolver'
-import * as ajax from '../ajax'
+import * as optionsResolver from '../options-resolver.js'
+import * as ajax from '../ajax.js'
 
 const ENGINE_KEY = Symbol.for('ecommit.crudbundle.modalengine')
 const globalSymbols = Object.getOwnPropertySymbols(global)

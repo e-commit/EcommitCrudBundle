@@ -59,11 +59,11 @@ Dans votre entrée principale [Webpack Encore](https://symfony.com/doc/current/f
 
 ```js
 //Exemple dans assets/js/app.js
-import '@ecommit/crud-bundle/js/crud';
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager';
+import '@ecommit/crud-bundle/js/crud.js';
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 //Choix du moteur de modal (exemple avec Boostrap5)
 //Bootstrap5 requis (et chargé via Webpack Encore)
-var modalEngine = require('@ecommit/crud-bundle/js/modal/engine/bootstrap5');
+import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
 modalManager.defineEngine(modalEngine);
 ```
 

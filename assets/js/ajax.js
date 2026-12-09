@@ -7,8 +7,8 @@
  * file that was distributed with this source code.
  */
 
-import * as optionsResolver from './options-resolver'
-import runCallback from './callback'
+import * as optionsResolver from './options-resolver.js'
+import runCallback from './callback.js'
 
 const ready = (callback) => {
   if (document.readyState !== 'loading') callback()

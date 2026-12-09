@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager'
+import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
 
 describe('Test callback manager', function () {
   afterEach(function () {

@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-import * as callbackManager from './callback-manager'
+import * as callbackManager from './callback-manager.js'
 
 export default function (callbacks, ...args) {
   if (undefined === callbacks || callbacks === null) {

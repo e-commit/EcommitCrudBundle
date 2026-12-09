@@ -8,8 +8,8 @@
  */
 
 import { Modal } from 'bootstrap'
-import runCallback from '../../callback'
-import { getElement } from '../../options-resolver'
+import runCallback from '../../callback.js'
+import { getElement } from '../../options-resolver.js'
 
 export function openModal (options) {
   const element = getElement(options.element)

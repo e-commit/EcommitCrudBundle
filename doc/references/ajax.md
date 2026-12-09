@@ -41,7 +41,7 @@ document.addEventListener('ec-crud-ajax', (event) => {
 Fonction permettant de faire une requête AJAX.
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax';
+import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
 ajax.sendRequest({
     url: '/test',
@@ -157,7 +157,7 @@ L'URL utilisée pour la requête Ajax est:
 ```
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax';
+import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
 //Argument n°1: Lien
 //Argument n°2: Options de sendRequest
@@ -210,7 +210,7 @@ Exemple :
 ```
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax';
+import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
 //Argument n°1: Formulaire
 //Argument n°2: Options de sendRequest
@@ -286,7 +286,7 @@ après l'exécution de la requête, `ec-crud-ajax-form-complete` peut être disp
 Permet la mise à jour du DOM.
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax';
+import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
 //Argument n°1: Element à mettre à jour
 //Argument n°2: Méthode de mise à jour

@@ -2,5 +2,6 @@
     "name": "@ecommit/crud-bundle",
     "description": "ECOMMIT CRUD BUNDLE",
     "license": "MIT",
+    "type": "module",
     "version": "3.0.0"
 }

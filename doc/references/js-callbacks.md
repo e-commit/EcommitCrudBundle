@@ -14,7 +14,7 @@ var callback = function (arg) {
 **Méthode 2 :**
 
 ```js
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager';
+import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js';
 
 callbackManager.registerCallback('my_callback_name', function (arg) {
     alert('go');
@@ -70,7 +70,7 @@ Le premier argument de la fonction `runCallback` est un callback ou liste de cal
 
 
 ```js
-import runCallback from '@ecommit/crud-bundle/js/callback';
+import runCallback from '@ecommit/crud-bundle/js/callback.js';
 
 //Exemple avec un unique callback
 //Voir paragraphe précédent
@@ -87,7 +87,7 @@ runCallback(callbacks, '5');
 Exemple avec un callback à plusieurs aguments :
 
 ```js
-import runCallback from '@ecommit/crud-bundle/js/callback';
+import runCallback from '@ecommit/crud-bundle/js/callback.js';
 
 var callback = function (arg1, arg2) {
     var sum = arg1 + arg2;

@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-import runCallback from '../../callback'
+import runCallback from '../../callback.js'
 
 export function openModal (options) {
   runCallback(options.onOpen, options.element)

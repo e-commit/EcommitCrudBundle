@@ -1,5 +1,5 @@
-import '@ecommit/crud-bundle/js/crud';
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager';
-var modalEngine = require('@ecommit/crud-bundle/js/modal/engine/empty');
+import '@ecommit/crud-bundle/js/crud.js'
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
+import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
 
-modalManager.defineEngine(modalEngine);
+modalManager.defineEngine(modalEngine)
