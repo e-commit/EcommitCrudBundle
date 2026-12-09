@@ -102,7 +102,7 @@ jobs:
 
         steps:
             -   name: Checkout
-                uses: actions/checkout@v2
+                uses: actions/checkout@v7
 
             -   name: Setup Node.js
                 uses: actions/setup-node@v6
@@ -126,14 +126,14 @@ jobs:
 
             -   name: Get Composer cache directory
                 id: composer-cache
-                run: echo "::set-output name=dir::$(composer config cache-dir)"
+                run: echo "dir=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
 
             -   name: Get npm cache directory
                 id: npm-cache
-                run: echo "::set-output name=dir::$(npm config get cache)"
+                run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
 
             -   name: Cache dependencies
-                uses: actions/cache@v3
+                uses: actions/cache@v6
                 with:
                     path: |
                         ${{ steps.composer-cache.outputs.dir }}
@@ -217,7 +217,7 @@ jobs:
 
         steps:
             -   name: Checkout
-                uses: actions/checkout@v2
+                uses: actions/checkout@v7
 
             -   name: Setup Node.js
                 uses: actions/setup-node@v6
@@ -239,7 +239,7 @@ jobs:
 
         steps:
             -   name: Checkout
-                uses: actions/checkout@v2
+                uses: actions/checkout@v7
 
             -   name: Setup Node.js
                 uses: actions/setup-node@v6
