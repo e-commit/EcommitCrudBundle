@@ -2,6 +2,7 @@
   "devDependencies": {
     "@ecommit/crud-bundle": "file:assets",
     "@vitest/browser-playwright": "^5.1",
+    "bootstrap": "^5.3",
     "eslint": "^10.0",
     "globals": "^17.0",
     "neostandard": "^0.14",

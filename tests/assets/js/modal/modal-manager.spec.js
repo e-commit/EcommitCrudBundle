@@ -14,6 +14,8 @@ import wait from './../wait.js'
 import { off, on } from './../dom.js'
 import * as testEngine from './engine/test.js'
 import * as emptyEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
+import * as bootstrap5Engine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js'
+import { Modal } from 'bootstrap'
 
 it('Get engine when not defined', function () {
   modalManager.defineEngine(null)
@@ -501,5 +503,56 @@ describe('Test Modal-manager with test engine', function () {
       expect(fetchMock.requests.mostRecent().method).toBe('POST')
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('')
     })
+  })
+})
+
+describe('Test Modal-manager with Bootstrap 5 engine', function () {
+  beforeEach(function () {
+    // Without the "fade" class: no animation, so Bootstrap opens and closes the modal synchronously
+    document.body.insertAdjacentHTML('beforeend', '<div class="modal html-test" id="bs-modal"><div class="modal-dialog"><div class="modal-content"></div></div></div>')
+    modalManager.defineEngine(bootstrap5Engine)
+  })
+
+  afterEach(function () {
+    const modal = Modal.getInstance(document.querySelector('#bs-modal'))
+    if (modal) {
+      modal.dispose()
+    }
+    document.querySelectorAll('.html-test, .modal-backdrop').forEach((element) => element.remove())
+    document.body.classList.remove('modal-open')
+    document.body.removeAttribute('style')
+  })
+
+  it('Open twice then close: no backdrop left', function () {
+    modalManager.openModal({ element: '#bs-modal' })
+    modalManager.openModal({ element: '#bs-modal' })
+    expect(document.querySelectorAll('.modal-backdrop')).toHaveLength(1)
+
+    modalManager.closeModal('#bs-modal')
+    expect(document.querySelectorAll('.modal-backdrop')).toHaveLength(0)
+    expect(document.body.classList.contains('modal-open')).toBe(false)
+  })
+
+  it('Open twice then close: only the callbacks of the last call are kept', function () {
+    const calls = []
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open1'), onClose: () => calls.push('close1') })
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
+    modalManager.closeModal('#bs-modal')
+
+    expect(calls).toEqual(['open1', 'open2', 'close2'])
+  })
+
+  it('Opening cancelled: its callbacks are not called later', function () {
+    const calls = []
+    const element = document.querySelector('#bs-modal')
+    const preventShow = (event) => event.preventDefault()
+    element.addEventListener('show.bs.modal', preventShow)
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open1'), onClose: () => calls.push('close1') })
+    element.removeEventListener('show.bs.modal', preventShow)
+
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
+    modalManager.closeModal('#bs-modal')
+
+    expect(calls).toEqual(['open2', 'close2'])
   })
 })
