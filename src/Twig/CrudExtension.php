@@ -334,7 +334,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'block' => 'paginator_links',
         ]);
         $this->setRenderAllowedTypes($resolver);
-        $this->nestedOptions($resolver, 'li_attr', static function (OptionsResolver $liResolver): void {
+        $resolver->setOptions('li_attr', static function (OptionsResolver $liResolver): void {
             $liResolver->setDefaults([
                 'first_page' => [],
                 'previous_page' => [],
@@ -347,7 +347,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
                 $liResolver->setAllowedTypes($option, 'array');
             }
         });
-        $this->nestedOptions($resolver, 'a_attr', function (OptionsResolver $aResolver, Options $parent): void {
+        $resolver->setOptions('a_attr', function (OptionsResolver $aResolver, Options $parent): void {
             $aResolver->setDefaults([
                 'first_page' => [],
                 'previous_page' => [],
@@ -473,7 +473,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'block' => 'th',
         ]);
         $this->setRenderAllowedTypes($resolver);
-        $this->nestedOptions($resolver, 'th_attr', static function (OptionsResolver $thResolver): void {
+        $resolver->setOptions('th_attr', static function (OptionsResolver $thResolver): void {
             $thResolver->setDefaults([
                 'not_sortable' => [],
                 'sortable_active_asc' => [],
@@ -484,7 +484,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
                 $thResolver->setAllowedTypes($option, 'array');
             }
         });
-        $this->nestedOptions($resolver, 'a_attr', function (OptionsResolver $aResolver, Options $parent): void {
+        $resolver->setOptions('a_attr', function (OptionsResolver $aResolver, Options $parent): void {
             $aResolver->setDefaults([
                 'sortable_active_asc' => [],
                 'sortable_active_desc' => [],
@@ -981,14 +981,5 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         }
 
         return array_merge($options, $inlineOptions);
-    }
-
-    private function nestedOptions(OptionsResolver $optionsResolver, string $option, \Closure $nested): void
-    {
-        if (method_exists($optionsResolver, 'setOptions')) {
-            $optionsResolver->setOptions($option, $nested);
-        } else { // @legacy Symfony < 7.3
-            $optionsResolver->setDefault($option, $nested);
-        }
     }
 }

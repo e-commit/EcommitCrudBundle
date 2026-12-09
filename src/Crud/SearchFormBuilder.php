@@ -86,7 +86,7 @@ final class SearchFormBuilder
         }
 
         if (null !== $type) {
-            $this->form = $formFactory->createBuilder($type, null, $formOptions); // @phpstan-ignore argument.type, assign.propertyType (The data type of this form is unknown here)
+            $this->form = $formFactory->createBuilder($type, null, $formOptions); // @phpstan-ignore argument.type (The data type of this form is unknown here)
         } else {
             $formName = \sprintf('crud_search_%s', $this->crud->getSessionName());
             $this->form = $formFactory->createNamedBuilder($formName, SearchFormType::class, null, $formOptions);

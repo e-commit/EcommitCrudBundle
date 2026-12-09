@@ -32,10 +32,10 @@ trait EntityIdentifierTrait
             return $value;
         }
         $configuration = $em->getConnection()->getConfiguration();
-        if (method_exists($configuration, 'getTypeProvider')) {
+        if (method_exists($configuration, 'getTypeProvider')) { // @phpstan-ignore function.alreadyNarrowedType (Always true with DBAL >= 4.6)
             $type = $configuration->getTypeProvider()->get($typeName); // @phpstan-ignore method.nonObject (DBAL >= 4.6)
         } else { // @legacy DBAL < 4.6
-            $type = Type::getType($typeName);
+            $type = Type::getType($typeName); // @phpstan-ignore staticMethod.deprecated (Deprecated since DBAL 4.6)
         }
         if (!$type instanceof AbstractUidType) {
             return $value;

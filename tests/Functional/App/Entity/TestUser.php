@@ -55,7 +55,11 @@ class TestUser implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string) $this->username;
+        if (null === $this->username || '' === $this->username) {
+            throw new \LogicException('The username is empty');
+        }
+
+        return $this->username;
     }
 
     public function getPassword(): ?string

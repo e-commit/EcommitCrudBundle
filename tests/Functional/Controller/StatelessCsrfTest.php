@@ -15,17 +15,9 @@ namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Ecommit\CrudBundle\Tests\Functional\App\StatelessCsrfKernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\HttpKernel\Kernel;
 
 class StatelessCsrfTest extends WebTestCase
 {
-    protected function setUp(): void
-    {
-        if (Kernel::VERSION_ID < 70200) { // @legacy
-            $this->markTestSkipped('The stateless CSRF protection requires Symfony 7.2 or later.');
-        }
-    }
-
     protected static function getKernelClass(): string
     {
         return StatelessCsrfKernel::class;
