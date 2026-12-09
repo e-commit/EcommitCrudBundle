@@ -1,12 +1,11 @@
 <html>
     <head>
         <title>{% block title %}{% endblock %}</title>
-        {{ encore_entry_link_tags('app') }}
         {% block stylesheets %}{% endblock %}
     </head>
     <body>
         {% block content %}{% endblock %}
-        {{ encore_entry_script_tags('app') }}
+        {{ include('frontend/' ~ frontend ~ '.html.twig') }}
         {% block javascripts %}{% endblock %}
     </body>
 </html>

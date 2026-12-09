@@ -39,7 +39,13 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $loader->load($this->getProjectDir().'/config/framework.yaml');
         $loader->load($this->getProjectDir().'/config/doctrine.yaml');
         $loader->load($this->getProjectDir().'/config/security.yaml');
-        $loader->load($this->getProjectDir().'/config/webpack_encore.yaml');
+        $frontend = $this->getFrontend();
+        $loader->load($this->getProjectDir().'/config/'.$frontend.'.yaml');
+        $container->loadFromExtension('twig', [
+            'globals' => [
+                'frontend' => $frontend,
+            ],
+        ]);
         $loader->load($this->getProjectDir().'/config/ecommit_crud.yaml');
         $loader->load($this->getProjectDir().'/config/services.yaml');
 
@@ -71,15 +77,29 @@ class Kernel extends BaseKernel implements CompilerPassInterface
      */
     public function registerBundles(): iterable
     {
-        return [
+        $bundles = [
             new TwigBundle(),
             new DoctrineBundle(),
             new DoctrineFixturesBundle(),
             new FrameworkBundle(),
             new SecurityBundle(),
-            new WebpackEncoreBundle(),
             new EcommitCrudBundle(),
         ];
+        if (class_exists(WebpackEncoreBundle::class)) { // See getFrontend()
+            $bundles[] = new WebpackEncoreBundle();
+        }
+
+        return $bundles; // @phpstan-ignore return.type (WebpackEncoreBundle is unknown when it is not installed)
+    }
+
+    /**
+     * Frontend tool: Webpack Encore if installed, AssetMapper otherwise (see the CI).
+     *
+     * @return 'webpack_encore'|'asset_mapper'
+     */
+    private function getFrontend(): string
+    {
+        return class_exists(WebpackEncoreBundle::class) ? 'webpack_encore' : 'asset_mapper';
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

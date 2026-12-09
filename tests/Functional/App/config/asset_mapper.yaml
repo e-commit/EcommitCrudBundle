@@ -1,0 +1,16 @@
+framework:
+    asset_mapper:
+        paths:
+            - assets/
+
+# TwigBundle does not register the "importmap()" function when symfony/asset-mapper is only a dev dependency
+# of the root package (this bundle). In an application, symfony/asset-mapper is a dependency.
+services:
+    twig.runtime.importmap:
+        class: Symfony\Bridge\Twig\Extension\ImportMapRuntime
+        arguments: ['@asset_mapper.importmap.renderer']
+        tags: ['twig.runtime']
+
+    twig.extension.importmap:
+        class: Symfony\Bridge\Twig\Extension\ImportMapExtension
+        tags: ['twig.extension']

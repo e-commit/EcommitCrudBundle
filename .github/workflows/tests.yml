@@ -57,6 +57,18 @@ jobs:
                     -   php-version: '8.5'
                     -   php-version: '8.6'
 
+                    #Webpack Encore (AssetMapper in the other jobs)
+                    #Min version
+                    -   php-version: '8.2'
+                        symfony-version: '7.4.*'
+                        composer-flags: '--prefer-stable --prefer-lowest'
+                        frontend: 'webpack_encore'
+                        description: 'with Webpack Encore lowest'
+                    #Max version
+                    -   php-version: '8.6'
+                        frontend: 'webpack_encore'
+                        description: 'with Webpack Encore'
+
                     #CS
                     -   php-version: '8.2'
                         description: 'with Coding Standards'
@@ -138,12 +150,27 @@ jobs:
                 if: matrix.symfony-version
                 run: composer config extra.symfony.require ${{ matrix.symfony-version }}
 
+            # Frontend tool of the test app: AssetMapper by default
+            -   name: Use Webpack Encore
+                if: matrix.frontend == 'webpack_encore'
+                run: |
+                    composer remove symfony/asset-mapper --dev --no-update
+                    composer require symfony/webpack-encore-bundle:^2.4 --dev --no-update
+
             -   name: Install dependencies
                 run: |
                     composer update --no-interaction --no-progress ${{ matrix.composer-flags }}
                     vendor/bin/bdi detect drivers
-                    npm install
-                    npm run dev
+
+            -   name: Install npm dependencies
+                if: matrix.coding-standards || matrix.vitest || matrix.frontend == 'webpack_encore'
+                run: npm install
+
+            -   name: Build assets with Webpack Encore
+                if: matrix.frontend == 'webpack_encore'
+                run: |
+                    npm install --no-save @symfony/webpack-encore@^7.2
+                    ./node_modules/.bin/encore dev
 
             -   name: Run PHPUnit
                 if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true && matrix.vitest != true

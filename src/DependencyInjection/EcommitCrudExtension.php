@@ -18,9 +18,10 @@ use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
-final class EcommitCrudExtension extends Extension
+final class EcommitCrudExtension extends Extension implements PrependExtensionInterface
 {
     /**
      * Loads a specific configuration.
@@ -50,5 +51,21 @@ final class EcommitCrudExtension extends Extension
         $container->registerForAutoconfiguration(SearcherInterface::class)->addTag('container.excluded', [
             'source' => 'because searchers are stored in the session and must not be services (to use a service in a searcher, pass it in the search form options)',
         ]);
+    }
+
+    public function prepend(ContainerBuilder $container): void
+    {
+        // AssetMapper: the JavaScript files are available with the same paths as in the npm package
+        // (e.g. "@ecommit/crud-bundle/js/crud.js")
+        // Class name as a string: symfony/asset-mapper is an optional dependency
+        if (interface_exists('Symfony\Component\AssetMapper\AssetMapperInterface')) {
+            $container->prependExtensionConfig('framework', [
+                'asset_mapper' => [
+                    'paths' => [
+                        \dirname(__DIR__, 2).'/assets/js' => '@ecommit/crud-bundle/js',
+                    ],
+                ],
+            ]);
+        }
     }
 }
