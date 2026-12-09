@@ -1729,6 +1729,24 @@ describe('Test Ajax.form', function () {
     await promise
 
     expect(callbackFormComplete).not.toHaveBeenCalled()
+  });
+
+  [
+    ['selector', () => '#formToTest'],
+    ['Element', () => document.querySelector('#formToTest')],
+    ['jQuery object', () => fakeJQuery('#formToTest')]
+  ].forEach(([type, getForm]) => {
+    it('Send request with form (' + type + '): ec-crud-ajax-form-before and ec-crud-ajax-form-complete events contain the HTML element', async function () {
+      document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"></form>')
+      const expectedForm = document.querySelector('#formToTest')
+      const forms = []
+      on('ec-crud-ajax-form-before', (event) => forms.push(event.detail.form))
+      on('ec-crud-ajax-form-complete', (event) => forms.push(event.detail.form))
+
+      await ajax.sendForm(getForm())
+      expect(forms).toHaveLength(2)
+      forms.forEach((form) => expect(form).toBe(expectedForm))
+    })
   })
 
   it('Send request with form: ec-crud-ajax-form-complete is dispatched and ec-crud-ajax-form-cancel is not dispatched', async function () {
@@ -2276,7 +2294,7 @@ describe('Test Ajax.updateDom', function () {
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-after event', function () {
     on('ec-crud-ajax-update-dom-after', function (event) {
-      document.querySelector(event.detail.element).querySelector('.content').innerHTML = 'OK'
+      event.detail.element.querySelector('.content').innerHTML = 'OK'
     })
 
     ajax.updateDom('#container .content', 'update', '<div><span class="content"></span></div>')
@@ -2324,6 +2342,23 @@ describe('Test Ajax.updateDom', function () {
   it('Update with "update" mode and jQuery object', function () {
     ajax.updateDom(fakeJQuery('#container .content'), 'update', 'OK')
     expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">OK</div>')
+  });
+
+  [
+    ['selector', () => '#container .content'],
+    ['Element', () => document.querySelector('#container .content')],
+    ['jQuery object', () => fakeJQuery('#container .content')]
+  ].forEach(([type, getElementToUpdate]) => {
+    it('Update with ' + type + ': ec-crud-ajax-update-dom-before and ec-crud-ajax-update-dom-after events contain the HTML element', function () {
+      const expectedElement = document.querySelector('#container .content')
+      const elements = []
+      on('ec-crud-ajax-update-dom-before', (event) => elements.push(event.detail.element))
+      on('ec-crud-ajax-update-dom-after', (event) => elements.push(event.detail.element))
+
+      ajax.updateDom(getElementToUpdate(), 'update', 'OK')
+      expect(elements).toHaveLength(2)
+      elements.forEach((element) => expect(element).toBe(expectedElement))
+    })
   });
 
   ['update', 'before', 'after', 'prepend', 'append'].forEach((updateMode) => {

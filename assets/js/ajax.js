@@ -266,10 +266,11 @@ export function sendForm (form, options = {}) {
   // Except in case of programming error (see documentation), each "ec-crud-ajax-form-before" event is
   // followed by exactly one "ec-crud-ajax-form-complete" event (request executed) or one
   // "ec-crud-ajax-form-cancel" event (request cancelled)
+  form = optionsResolver.getElement(form) // The events always contain the HTML element (null if not found)
   const dispatchCancelEvent = () => {
     const eventOnCancel = new CustomEvent('ec-crud-ajax-form-cancel', {
       detail: {
-        form: optionsResolver.getElement(form)
+        form
       }
     })
     document.dispatchEvent(eventOnCancel)
@@ -292,7 +293,6 @@ export function sendForm (form, options = {}) {
     })
   }
 
-  form = optionsResolver.getElement(form)
   // Options in data-* override options argument
   // Option argument override action, method and data form
   options = optionsResolver.resolve(
@@ -338,13 +338,12 @@ export function sendForm (form, options = {}) {
 }
 
 export function updateDom (element, updateMode, content) {
-  const originElement = element
-  element = optionsResolver.getElement(element)
+  element = optionsResolver.getElement(element) // The events always contain the HTML element
   const eventBefore = new CustomEvent('ec-crud-ajax-update-dom-before', {
     bubbles: true,
     cancelable: true,
     detail: {
-      element: originElement,
+      element,
       updateMode,
       content
     }
@@ -376,7 +375,7 @@ export function updateDom (element, updateMode, content) {
   const eventAfter = new CustomEvent('ec-crud-ajax-update-dom-after', {
     bubbles: true,
     detail: {
-      element: originElement,
+      element,
       updateMode,
       content
     }

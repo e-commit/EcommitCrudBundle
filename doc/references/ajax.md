@@ -239,12 +239,12 @@ ajax.sendForm($('#formToTest'), {
 
 Les événements de `sendRequest` sont également dispatchés.
 
-| Événement                    | Objet                                                                                    | Description                                                                                                                                                       | Propriétés disponibles                                                                             |
-|------------------------------|------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| ec-crud-ajax-form-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Mode automatique uniquement. Dispatché sur le formulaire lors de sa soumission, avant l'appel de `sendForm`. Peut annuler l'envoi avec `event.preventDefault()`      |                                                                                                    |
-| ec-crud-ajax-form-before     | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatché sur `document` au début de `sendForm`. Peut annuler la requête avec `event.preventDefault()`                                                            | <ul><li>event.detail.form</li><li>event.detail.options</li></ul>                                   |
-| ec-crud-ajax-form-complete   | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête a été exécutée et s'est terminée (succès ou erreur). Même fonctionnement que callback `onComplete`                      | <ul><li>event.detail.form</li><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
-| ec-crud-ajax-form-cancel     | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête est annulée. Dispatché avant la résolution (valeur nulle) de la promesse retournée par `sendForm`                       | <ul><li>event.detail.form (élément HTML du formulaire, `null` si introuvable)</li></ul>            |
+| Événement                     | Objet                                                                                    | Description                                                                                                                                                     | Propriétés disponibles                                                                                                         |
+|-------------------------------|------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| ec-crud-ajax-form-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Mode automatique uniquement. Dispatché sur le formulaire lors de sa soumission, avant l'appel de `sendForm`. Peut annuler l'envoi avec `event.preventDefault()` |                                                                                                                                |
+| ec-crud-ajax-form-before      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatché sur `document` au début de `sendForm`. Peut annuler la requête avec `event.preventDefault()`                                                          | <ul><li>event.detail.form (élément HTML du formulaire, `null` si introuvable)</li><li>event.detail.options</li></ul>           |
+| ec-crud-ajax-form-complete    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête a été exécutée et s'est terminée (succès ou erreur). Même fonctionnement que callback `onComplete`                    | <ul><li>event.detail.form (élément HTML du formulaire)</li><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-form-cancel      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête est annulée. Dispatché avant la résolution (valeur nulle) de la promesse retournée par `sendForm`                     | <ul><li>event.detail.form (élément HTML du formulaire, `null` si introuvable)</li></ul>                                        |
 
 Sauf erreur de programmation (voir *Limites* ci-dessous), chaque événement `ec-crud-ajax-form-before` dispatché par
 `sendForm` est suivi d'**exactement un** des événements suivants :
@@ -288,7 +288,7 @@ Permet la mise à jour du DOM.
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument n°1: Element à mettre à jour
+//Argument n°1: Element à mettre à jour (sélecteur CSS, élément HTML ou objet jQuery)
 //Argument n°2: Méthode de mise à jour
 //Argument n°3: Contenu
 ajax.updateDom($('#myDiv'), 'update', 'Hello world');
@@ -304,6 +304,14 @@ Méthodes disponibles pour la mise à jour :
 | prepend | Modifie le contenu de l'élément en ajoutant le nouveau contenu au début |
 | append  | Modifie le contenu de l'élément en ajoutant le nouveau contenu à la fin |
 
-La mise à jour du DOM utilise la fonction [innerHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML).
-Si le nouveau contenu contient des balises `<script>`, celles-ci ne seront pas exécutées. Cependant, cele ne protège pas
-contre les failles XSS. [En savoir plus](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations)
+La mise à jour du DOM utilise la fonction [innerHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML)
+(méthode `update`) ou [insertAdjacentHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML)
+(autres méthodes : le contenu existant est conservé). Si le nouveau contenu contient des balises `<script>`, celles-ci ne seront
+pas exécutées. Cependant, cela ne protège pas contre les failles XSS. [En savoir plus](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations)
+
+**Événements :**
+
+| Événement                      | Objet                                                                                    | Description                                                                                                                                                                                                            | Propriétés disponibles                                                                                                             |
+|--------------------------------|------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| ec-crud-ajax-update-dom-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatché sur l'élément à mettre à jour (remonte jusqu'à `document`), avant la mise à jour. Peut annuler la mise à jour avec `event.preventDefault()`, ou modifier `event.detail.updateMode` et `event.detail.content` | <ul><li>event.detail.element (élément HTML à mettre à jour)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |
+| ec-crud-ajax-update-dom-after  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur l'élément mis à jour (remonte jusqu'à `document`), après la mise à jour                                                                                                                                  | <ul><li>event.detail.element (élément HTML mis à jour)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul>      |
