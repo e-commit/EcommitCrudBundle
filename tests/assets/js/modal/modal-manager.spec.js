@@ -8,8 +8,8 @@
  */
 
 import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager'
-import $ from 'jquery'
 import wait from './../wait'
+import { off, on } from './../dom'
 const testEngine = require('./engine/test')
 const emptyEngine = require('@ecommit/crud-bundle/js/modal/engine/empty')
 
@@ -26,7 +26,7 @@ it('Get engine when not defined', function () {
 
 describe('Test Modal-manager with spy engine', function () {
   beforeEach(function () {
-    $('body').append('<div id="test-modal"><div class="content"></div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="test-modal"><div class="content"></div></div>')
     this.spyEngine = {
       opened: false,
       openModal: function (options) {
@@ -50,8 +50,8 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   afterEach(function () {
-    $('.html-test').remove()
-    $('#test-modal').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
+    document.querySelectorAll('#test-modal').forEach((element) => element.remove())
     jasmine.Ajax.uninstall()
   })
 
@@ -78,41 +78,41 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openModal', function () {
-    $('body').append('<a href="#" class="html-test" id="linkToTest" data-ec-crud-toggle="modal" data-ec-crud-modal-element="#test-modal">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" id="linkToTest" data-ec-crud-toggle="modal" data-ec-crud-modal-element="#test-modal">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
 
     expect(this.spyEngine.openModal).toHaveBeenCalled()
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
   })
 
   it('Test auto openModal with child', function () {
-    $('body').append('<a href="#" class="html-test" id="linkToTest" data-ec-crud-toggle="modal" data-ec-crud-modal-element="#test-modal"><span id="childToTest">Go !</span></a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" id="linkToTest" data-ec-crud-toggle="modal" data-ec-crud-modal-element="#test-modal"><span id="childToTest">Go !</span></a>')
 
-    $('#childToTest').get(0).click()
+    document.querySelector('#childToTest').click()
 
     expect(this.spyEngine.openModal).toHaveBeenCalled()
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
   })
 
   it('Test auto openModal canceled', function () {
-    $(document).on('ec-crud-modal-auto-before', '#linkToTest', function (event) {
+    on('ec-crud-modal-auto-before', '#linkToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<a href="#" class="html-test" data-ec-crud-toggle="modal" id="linkToTest" data-ec-crud-modal-element="#test-modal">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" data-ec-crud-toggle="modal" id="linkToTest" data-ec-crud-modal-element="#test-modal">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
 
     expect(this.spyEngine.openModal).not.toHaveBeenCalled()
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
 
-    $(document).off('ec-crud-modal-auto-before', '#linkToTest')
+    off('ec-crud-modal-auto-before', '#linkToTest')
   })
 
   it('Test auto openRemoteModal - link', async function () {
-    $('body').append('<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -129,7 +129,7 @@ describe('Test Modal-manager with spy engine', function () {
   ].forEach((ajaxOptions) => {
     ['a', 'button'].forEach((tag) => {
       it('Test auto openRemoteModal - allowCrossOrigin is ignored in data attributes - ' + tag + ' - ' + ajaxOptions, async function () {
-        $('body').append('<' + tag + ' class="html-test" data-ec-crud-toggle="remote-modal" id="elementToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="http://test.demo/goodRequest" data-ec-crud-modal-ajax-options=\'' + ajaxOptions + '\'>Go !</' + tag + '>')
+        document.body.insertAdjacentHTML('beforeend', '<' + tag + ' class="html-test" data-ec-crud-toggle="remote-modal" id="elementToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="http://test.demo/goodRequest" data-ec-crud-modal-ajax-options=\'' + ajaxOptions + '\'>Go !</' + tag + '>')
         let options = null
         const listener = (event) => {
           options = event.detail.options
@@ -137,7 +137,7 @@ describe('Test Modal-manager with spy engine', function () {
         }
         document.addEventListener('ec-crud-ajax-before-send', listener)
 
-        $('#elementToTest').get(0).click()
+        document.querySelector('#elementToTest').click()
         document.removeEventListener('ec-crud-ajax-before-send', listener)
 
         expect(options.url).toBe('http://test.demo/goodRequest')
@@ -147,9 +147,9 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - link with child', async function () {
-    $('body').append('<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest"><span id="childToTest">Go !</span></a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest"><span id="childToTest">Go !</span></a>')
 
-    $('#childToTest').get(0).click()
+    document.querySelector('#childToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -161,9 +161,9 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - link with href', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -175,9 +175,9 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - link - prioriry url attr', async function () {
-    $('body').append('<a href="/badRequest" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/badRequest" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -189,12 +189,12 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - link - canceled', async function () {
-    $(document).on('ec-crud-remote-modal-auto-before', '#linkToTest', function (event) {
+    on('ec-crud-remote-modal-auto-before', '#linkToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="#" class="html-test" data-ec-crud-toggle="remote-modal" id="linkToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     }, 500)
@@ -203,13 +203,13 @@ describe('Test Modal-manager with spy engine', function () {
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-remote-modal-auto-before', '#linkToTest')
+    off('ec-crud-remote-modal-auto-before', '#linkToTest')
   })
 
   it('Test auto openRemoteModal - button', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</button>')
 
-    $('#buttonToTest').get(0).click()
+    document.querySelector('#buttonToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -221,9 +221,9 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - button with child', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest"><span id="childToTest">Go !</span></button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest"><span id="childToTest">Go !</span></button>')
 
-    $('#childToTest').get(0).click()
+    document.querySelector('#childToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     })
@@ -235,12 +235,12 @@ describe('Test Modal-manager with spy engine', function () {
   })
 
   it('Test auto openRemoteModal - button - canceled', async function () {
-    $(document).on('ec-crud-remote-modal-auto-before', '#buttonToTest', function (event) {
+    on('ec-crud-remote-modal-auto-before', '#buttonToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/goodRequest">Go !</button>')
 
-    $('#buttonToTest').get(0).click()
+    document.querySelector('#buttonToTest').click()
     await wait(() => {
       return this.spyEngine.opened
     }, 500)
@@ -249,14 +249,14 @@ describe('Test Modal-manager with spy engine', function () {
     expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-remote-modal-auto-before', '#buttonToTest')
+    off('ec-crud-remote-modal-auto-before', '#buttonToTest')
   })
 })
 
 describe('Test Modal-manager with test engine', function () {
   beforeEach(function () {
     modalManager.defineEngine(testEngine)
-    $('body').append('<div id="test-modal"><div class="content"></div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="test-modal"><div class="content"></div></div>')
 
     jasmine.Ajax.install()
     jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
@@ -272,7 +272,7 @@ describe('Test Modal-manager with test engine', function () {
   })
 
   afterEach(function () {
-    $('#test-modal').remove()
+    document.querySelectorAll('#test-modal').forEach((element) => element.remove())
     jasmine.Ajax.uninstall()
   })
 
@@ -307,13 +307,13 @@ describe('Test Modal-manager with test engine', function () {
         return opened
       })
 
-      expect(callbackOpen).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackClose).not.toHaveBeenCalled()
 
       modalManager.closeModal('#test-modal')
 
       expect(callbackOpen).toHaveBeenCalledTimes(1)
-      expect(callbackClose).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackClose).toHaveBeenCalledWith(document.querySelector('#test-modal'))
     })
   })
 
@@ -335,14 +335,14 @@ describe('Test Modal-manager with test engine', function () {
       })
 
       await wait(() => {
-        return $('#test-modal .content').text().length > 0
+        return document.querySelector('#test-modal .content').textContent.length > 0
       })
 
-      expect(callbackOpen).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackClose).not.toHaveBeenCalled()
       expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
       expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-      expect($('#test-modal .content').html()).toBe('OK')
+      expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal without option', function () {
@@ -410,16 +410,16 @@ describe('Test Modal-manager with test engine', function () {
       })
 
       await wait(() => {
-        return $('#test-modal .content').text().length > 0
+        return document.querySelector('#test-modal .content').textContent.length > 0
       })
 
-      expect(callbackOpen).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackSuccess1).toHaveBeenCalledBefore(callbackOpen)
       expect(callbackOpen).toHaveBeenCalledBefore(callbackSuccess2)
       expect(callbackClose).not.toHaveBeenCalled()
       expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
       expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-      expect($('#test-modal .content').html()).toBe('OK')
+      expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal with ajaxOptions.onSuccess without parameter', async function () {
@@ -439,10 +439,10 @@ describe('Test Modal-manager with test engine', function () {
       })
 
       await wait(() => {
-        return $('#test-modal .content').text().length > 0
+        return document.querySelector('#test-modal .content').textContent.length > 0
       })
 
-      expect(callbackOpen).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackSuccess).toHaveBeenCalledTimes(1)
     })
 
@@ -464,14 +464,14 @@ describe('Test Modal-manager with test engine', function () {
       })
 
       await wait(() => {
-        return $('#test-modal .content').text().length > 0
+        return document.querySelector('#test-modal .content').textContent.length > 0
       })
 
-      expect(callbackOpen).toHaveBeenCalledWith($('#test-modal'))
+      expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackClose).not.toHaveBeenCalled()
       expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
       expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
-      expect($('#test-modal .content').html()).toBe('OK')
+      expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal with bad request', async function () {
@@ -498,7 +498,7 @@ describe('Test Modal-manager with test engine', function () {
       expect(callbackClose).not.toHaveBeenCalled()
       expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/error404')
       expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-      expect($('#test-modal .content').html()).toBe('')
+      expect(document.querySelector('#test-modal .content').innerHTML).toBe('')
     })
   })
 })

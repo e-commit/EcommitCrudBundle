@@ -8,7 +8,7 @@
  */
 
 import * as optionsRevolser from '@ecommit/crud-bundle/js/options-resolver'
-import $ from 'jquery'
+import { fakeJQuery } from './dom'
 
 describe('Test options-resolver.resolve', function () {
   const defaultOptions = {
@@ -50,7 +50,7 @@ describe('Test options-resolver.resolve', function () {
 
 describe('Test options-resolver.getDataAttributes', function () {
   afterEach(function () {
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
   })
 
   it('Element doesn\'t exist', function () {
@@ -58,7 +58,7 @@ describe('Test options-resolver.getDataAttributes', function () {
   })
 
   it('Element exists', function () {
-    $('body').append('<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="value2"></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="value2"></div>')
 
     const expected = {
       var1: 'value1',
@@ -69,13 +69,13 @@ describe('Test options-resolver.getDataAttributes', function () {
   })
 
   it('Element without attribute', function () {
-    $('body').append('<div id="myDiv" class="html-test"></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test"></div>')
 
     expect(optionsRevolser.getDataAttributes('#myDiv', 'myPrefix')).toEqual({})
   })
 
   it('Element with different data types', function () {
-    $('body').append('<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="16" data-my-prefix-var3="falSe" data-my-prefix-var4="[8]" data-my-prefix-var5="{&quot;result&quot;:true, &quot;count&quot;:100}" data-my-prefix-var6="trUe" data-my-prefix-var7="[a" data-my-prefix-var8=""></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="16" data-my-prefix-var3="falSe" data-my-prefix-var4="[8]" data-my-prefix-var5="{&quot;result&quot;:true, &quot;count&quot;:100}" data-my-prefix-var6="trUe" data-my-prefix-var7="[a" data-my-prefix-var8=""></div>')
 
     const expected = {
       var1: 'value1',
@@ -95,15 +95,15 @@ describe('Test options-resolver.getDataAttributes', function () {
   })
 
   it('Element with Element', function () {
-    $('body').append('<div id="myDiv" class="html-test" data-my-prefix-var1="value1"></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1"></div>')
     const element = document.querySelector('#myDiv')
 
     expect(optionsRevolser.getDataAttributes(element, 'myPrefix')).toEqual({ var1: 'value1' })
   })
 
-  it('Element with jQuery', function () {
-    $('body').append('<div id="myDiv" class="html-test" data-my-prefix-var1="value1"></div>')
-    const element = $('#myDiv')
+  it('Element with jQuery object', function () {
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1"></div>')
+    const element = fakeJQuery('#myDiv')
 
     expect(optionsRevolser.getDataAttributes(element, 'myPrefix')).toEqual({ var1: 'value1' })
   })
@@ -152,11 +152,11 @@ describe('Test options-resolver.isNotBlank', function () {
 
 describe('Test options-resolver.getElement', function () {
   beforeEach(function () {
-    $('body').append('<div id="container" class="html-test"><div id="myDiv1" class="myDiv"></div><div id="myDiv2" class="myDiv"></div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="container" class="html-test"><div id="myDiv1" class="myDiv"></div><div id="myDiv2" class="myDiv"></div></div>')
   })
 
   afterEach(function () {
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
   })
 
   it('Test with null', function () {
@@ -192,21 +192,6 @@ describe('Test options-resolver.getElement', function () {
     expect(result).toBeInstanceOf(Element)
     expect(result.getAttribute('id')).toEqual('myDiv1')
     expect(result).toBe(element)
-  })
-
-  // If "jquery" dependency deleted in the future, the "Test with fake jQuery" test must be kept (replacement test)
-  it('Test with jQuery', function () {
-    const result = optionsRevolser.getElement($('#myDiv1'))
-
-    expect(result).toBeInstanceOf(Element)
-    expect(result.getAttribute('id')).toEqual('myDiv1')
-  })
-
-  // If "jquery" dependency deleted in the future, the "Test with fake empty jQuery" test must be kept (replacement test)
-  it('Test with empty jQuery', function () {
-    const result = optionsRevolser.getElement($('#notFound'))
-
-    expect(result).toBeNull()
   })
 
   it('Test with fake jQuery', function () {

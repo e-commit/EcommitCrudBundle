@@ -263,7 +263,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         foreach ($headerColumnClicks as $column) {
             $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[contains(text(), "'.$column.'")]');
             $link->click();
-            $this->waitForAjax($client);
+            $this->waitForAjax();
         }
 
         if (\count($displayColumnClicks) > 0 || null !== $resultsPerPage) {
@@ -290,7 +290,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
         $button = $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_crud_persistent_settings"]/descendant::button[contains(., "Reset display settings")]');
         $button->first()->click();
-        $this->waitForAjax($client);
+        $this->waitForAjax();
     }
 
     /**

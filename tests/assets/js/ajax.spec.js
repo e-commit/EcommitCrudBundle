@@ -9,8 +9,8 @@
 
 import * as ajax from '@ecommit/crud-bundle/js/ajax'
 import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager'
-import $ from 'jquery'
 import wait from './wait'
+import { fakeJQuery, off, on } from './dom'
 
 describe('Test Ajax.sendRequest', function () {
   beforeEach(function () {
@@ -57,11 +57,11 @@ describe('Test Ajax.sendRequest', function () {
 
   afterEach(function () {
     jasmine.Ajax.uninstall()
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
-    $(document).off('ec-crud-ajax-on-success')
-    $(document).off('ec-crud-ajax-on-error')
-    $(document).off('ec-crud-ajax-on-complete')
+    off('ec-crud-ajax-on-success')
+    off('ec-crud-ajax-on-error')
+    off('ec-crud-ajax-on-complete')
   })
 
   it('Send request', async function () {
@@ -73,15 +73,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = jasmine.createSpy('event-error')
     const eventComplete = jasmine.createSpy('event-complete')
 
-    $(document).on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-on-success', function (event) {
       expect(event.detail.data).toEqual('CONTENT')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventSuccess()
     })
-    $(document).on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-on-error', function (event) {
       eventError()
     })
-    $(document).on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-on-complete', function (event) {
       expect(event.detail.statusText).toEqual('OK')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -130,15 +130,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = jasmine.createSpy('event-error')
     const eventComplete = jasmine.createSpy('event-complete')
 
-    $(document).on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
     })
-    $(document).on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-on-error', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventError()
     })
-    $(document).on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-on-complete', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -186,15 +186,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = jasmine.createSpy('event-error')
     const eventComplete = jasmine.createSpy('event-complete')
 
-    $(document).on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
     })
-    $(document).on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-on-error', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventError()
     })
-    $(document).on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-on-complete', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -245,15 +245,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = jasmine.createSpy('event-error')
     const eventComplete = jasmine.createSpy('event-complete')
 
-    $(document).on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
     })
-    $(document).on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-on-error', function (event) {
       expect(event.detail.statusText).toMatch(/Error during query execution:.+failed/)
       expect(event.detail.response).toBeNull()
       eventError()
     })
-    $(document).on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-on-complete', function (event) {
       expect(event.detail.statusText).toMatch(/Error during query execution:.+failed/)
       expect(event.detail.response).toBeNull()
       eventComplete()
@@ -671,7 +671,7 @@ describe('Test Ajax.sendRequest', function () {
     'data:text/html,goodRequest'
   ].forEach((url) => {
     it('Cross-origin request is forbidden by default: ' + url, async function () {
-      $('body').append('<div id="ajax-result" class="html-test">BEFORE</div>')
+      document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test">BEFORE</div>')
       const callbackSuccess = jasmine.createSpy('success')
       const callbackError = jasmine.createSpy('error')
       const callbackComplete = jasmine.createSpy('complete')
@@ -688,7 +688,7 @@ describe('Test Ajax.sendRequest', function () {
       expect(callbackSuccess).not.toHaveBeenCalled()
       expect(callbackError).toHaveBeenCalledTimes(1)
       expect(callbackComplete).toHaveBeenCalledTimes(1)
-      expect($('#ajax-result').html()).toBe('BEFORE')
+      expect(document.querySelector('#ajax-result').innerHTML).toBe('BEFORE')
     })
   })
 
@@ -710,14 +710,14 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request and update DOM with default mode', async function () {
-    $('body').append('<div id="ajax-result" class="html-test"><div class="content"></div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content"></div></div>')
     const callbackSuccess = jasmine.createSpy('success')
 
     await ajax.sendRequest({
       url: '/goodRequest',
       onSuccess: {
         callback: function (data, response) {
-          callbackSuccess($('#ajax-result').html())
+          callbackSuccess(document.querySelector('#ajax-result').innerHTML)
         },
         priority: -99
       },
@@ -815,7 +815,7 @@ describe('Test Ajax.sendRequest', function () {
     const callbackBeforeSend = jasmine.createSpy('beforeSend')
     const eventBeforeSend = jasmine.createSpy('event-before-send')
 
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       eventBeforeSend()
     })
 
@@ -844,7 +844,7 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackBeforeSend).toHaveBeenCalledBefore(callbackSuccess)
     expect(callbackSuccess).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Send request canceled by onValidate option', async function () {
@@ -854,10 +854,10 @@ describe('Test Ajax.sendRequest', function () {
     const eventBeginning = jasmine.createSpy('event-beginning')
     const eventBeforeSend = jasmine.createSpy('event-before-send')
 
-    $(document).on('ec-crud-ajax', function (event) {
+    on('ec-crud-ajax', function (event) {
       eventBeginning()
     })
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       eventBeforeSend()
     })
 
@@ -887,8 +887,8 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackBeforeSend).not.toHaveBeenCalled()
     expect(callbackSuccess).not.toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax')
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Send request without onValidate option', async function () {
@@ -898,10 +898,10 @@ describe('Test Ajax.sendRequest', function () {
     const eventBeginning = jasmine.createSpy('event-beginning')
     const eventBeforeSend = jasmine.createSpy('event-before-send')
 
-    $(document).on('ec-crud-ajax', function (event) {
+    on('ec-crud-ajax', function (event) {
       eventBeginning()
     })
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       expect(event.detail.options.onValidate).toBeNull() // Default value
       eventBeforeSend()
     })
@@ -929,8 +929,8 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).toHaveBeenCalledBefore(callbackComplete)
     expect(callbackComplete).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax')
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Send request with callbacks without parameter', async function () {
@@ -960,7 +960,7 @@ describe('Test Ajax.sendRequest', function () {
     const callbackSuccess = jasmine.createSpy('success')
     const callbackBeforeSend = jasmine.createSpy('beforeSend')
 
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       expect(event.detail.options.url).toEqual('/goodRequest')
       callbackBeforeSend()
@@ -979,14 +979,14 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackBeforeSend).toHaveBeenCalledBefore(callbackSuccess)
 
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Send request canceled by ec-crud-ajax-before-send event', async function () {
     const callbackSuccess = jasmine.createSpy('success')
     const callbackBeforeSend = jasmine.createSpy('beforeSend')
 
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       expect(event.detail.options.url).toEqual('/goodRequest')
       event.preventDefault()
@@ -1006,14 +1006,14 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackBeforeSend).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Test ec-crud-ajax event', async function () {
     const callbackSuccess = jasmine.createSpy('success')
     const callbackBeginning = jasmine.createSpy('beginning')
 
-    $(document).on('ec-crud-ajax', function (event) {
+    on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       expect(event.detail.options.url).toEqual('/goodRequest')
       callbackBeginning()
@@ -1032,14 +1032,14 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackBeginning).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax')
+    off('ec-crud-ajax')
   })
 
   it('Send request canceled by ec-crud-ajax event', async function () {
     const callbackSuccess = jasmine.createSpy('success')
     const callbackBeginning = jasmine.createSpy('beginning')
 
-    $(document).on('ec-crud-ajax', function (event) {
+    on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       expect(event.detail.options.url).toEqual('/goodRequest')
       event.preventDefault()
@@ -1059,14 +1059,14 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackBeginning).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax')
+    off('ec-crud-ajax')
   })
 
   it('Send request with options changed by ec-crud-ajax event', async function () {
     const callbackSuccess = jasmine.createSpy('success')
     const callbackBeginning = jasmine.createSpy('beginning')
 
-    $(document).on('ec-crud-ajax', function (event) {
+    on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       expect(event.detail.options.body).toBeUndefined()
       event.detail.options.body = 'BODY ADDED BY EVENT'
@@ -1087,7 +1087,7 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackBeginning).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax')
+    off('ec-crud-ajax')
   })
 
   it('Send request with text responseDataType', async function () {
@@ -1167,14 +1167,14 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with SCRIPT tag in response', async function () {
-    $('body').append('<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
     const callbackSuccess = jasmine.createSpy('success')
 
     await ajax.sendRequest({
       url: '/resultJavaScript',
       onSuccess: {
         callback: function (data, response) {
-          callbackSuccess($('#ajax-result').html())
+          callbackSuccess(document.querySelector('#ajax-result').innerHTML)
         },
         priority: -99
       },
@@ -1185,14 +1185,14 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   async function testUpdate (updateMode, expectedContent) {
-    $('body').append('<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
     const callbackSuccess = jasmine.createSpy('success')
 
     await ajax.sendRequest({
       url: '/goodRequest',
       onSuccess: {
         callback: function (data, response) {
-          callbackSuccess($('#ajax-result').html())
+          callbackSuccess(document.querySelector('#ajax-result').innerHTML)
         },
         priority: -99
       },
@@ -1217,12 +1217,12 @@ describe('Test Ajax.click', function () {
 
   afterEach(function () {
     jasmine.Ajax.uninstall()
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
   })
 
   it('Send request with button', async function () {
-    $('body').append('<button class="html-test" id="buttonToTest">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1242,7 +1242,7 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send request with button and Element', async function () {
-    $('body').append('<button class="html-test" id="buttonToTest">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1261,12 +1261,12 @@ describe('Test Ajax.click', function () {
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
-  it('Send request with button and jQuery', async function () {
-    $('body').append('<button class="html-test" id="buttonToTest">Go !</button>')
+  it('Send request with button and jQuery object', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
-    const promise = ajax.click($('#buttonToTest'), {
+    const promise = ajax.click(fakeJQuery('#buttonToTest'), {
       url: '/goodRequest',
       onSuccess: function (data, response) {
         callbackSuccess()
@@ -1282,7 +1282,7 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send request with button and data-*', async function () {
-    $('body').append('<button id="buttonToTest" class="html-test" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button id="buttonToTest" class="html-test" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</button>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1297,7 +1297,7 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send request with button and data-* and options', async function () {
-    $('body').append('<button id="buttonToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<button id="buttonToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
 
     const callbackSuccess1 = jasmine.createSpy('success1')
     const callbackSuccess2 = jasmine.createSpy('success2')
@@ -1326,9 +1326,9 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send auto-request with button', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
 
-    $('#buttonToTest').get(0).click()
+    document.querySelector('#buttonToTest').click()
 
     await wait(() => {
       return false
@@ -1338,9 +1338,9 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send auto-request with button and child', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest" data-ec-crud-ajax-url="/goodRequest"><span id="childToTest">Go !</span></button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest" data-ec-crud-ajax-url="/goodRequest"><span id="childToTest">Go !</span></button>')
 
-    $('#childToTest').get(0).click()
+    document.querySelector('#childToTest').click()
 
     await wait(() => {
       return false
@@ -1350,12 +1350,12 @@ describe('Test Ajax.click', function () {
   })
 
   it('Send auto-request with button canceled', async function () {
-    $(document).on('ec-crud-ajax-click-auto-before', '#clickToTest', function (event) {
+    on('ec-crud-ajax-click-auto-before', '#clickToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest">Go !</button>')
 
-    $('#clickToTest').get(0).click()
+    document.querySelector('#clickToTest').click()
 
     await wait(() => {
       return false
@@ -1363,17 +1363,17 @@ describe('Test Ajax.click', function () {
 
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-ajax-click-auto-before', '#clickToTest')
+    off('ec-crud-ajax-click-auto-before', '#clickToTest')
   })
 
   it('Send auto-request canceled by onBeforeSend option', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-before-send="my_callback_on_before_send">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-before-send="my_callback_on_before_send">Go !</button>')
 
     callbackManager.registerCallback('my_callback_on_before_send', function (options) {
       options.stop = true
     })
 
-    $('#clickToTest').get(0).click()
+    document.querySelector('#clickToTest').click()
 
     await wait(() => {
       return false
@@ -1381,11 +1381,11 @@ describe('Test Ajax.click', function () {
 
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-ajax-click-auto-before', '#clickToTest')
+    off('ec-crud-ajax-click-auto-before', '#clickToTest')
   })
 
   it('Send auto-request canceled by onValidate option', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-validate="my_callback_on_validate">Go !</button>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-validate="my_callback_on_validate">Go !</button>')
 
     const callbackValidate = jasmine.createSpy('validate')
 
@@ -1394,7 +1394,7 @@ describe('Test Ajax.click', function () {
       options.stop = true
     })
 
-    $('#clickToTest').get(0).click()
+    document.querySelector('#clickToTest').click()
 
     await wait(() => {
       return false
@@ -1403,14 +1403,14 @@ describe('Test Ajax.click', function () {
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
     expect(callbackValidate).toHaveBeenCalled()
 
-    $(document).off('ec-crud-ajax-click-auto-before', '#clickToTest')
+    off('ec-crud-ajax-click-auto-before', '#clickToTest')
   })
 
   it('Send auto-request with button and error', async function () {
-    $('body').append('<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest">Go !</a>')
     spyOn(window.console, 'error')
 
-    $('#buttonToTest').get(0).click()
+    document.querySelector('#buttonToTest').click()
 
     await wait(() => {
       return false
@@ -1439,32 +1439,32 @@ describe('Test allowCrossOrigin option with data attributes', function () {
 
   afterEach(function () {
     jasmine.Ajax.uninstall()
-    $('.html-test').remove()
-    $(document).off('ec-crud-ajax-form-complete')
-    $(document).off('ec-crud-ajax-form-cancel')
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
+    off('ec-crud-ajax-form-complete')
+    off('ec-crud-ajax-form-cancel')
   })
 
   attributes.forEach((attribute) => {
     it('Attribute is ignored by click: ' + attribute, async function () {
-      $('body').append('<button class="html-test" id="buttonToTest" data-ec-crud-ajax-url="http://test.demo/goodRequest" ' + attribute + '>Go !</button>')
+      document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest" data-ec-crud-ajax-url="http://test.demo/goodRequest" ' + attribute + '>Go !</button>')
 
       await expectAsync(ajax.click('#buttonToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
       expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
     })
 
     it('Attribute is ignored by link: ' + attribute, async function () {
-      $('body').append('<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" ' + attribute + '>Go !</a>')
+      document.body.insertAdjacentHTML('beforeend', '<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" ' + attribute + '>Go !</a>')
 
       await expectAsync(ajax.link('#linkToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
       expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
     })
 
     it('Attribute is ignored by sendForm: ' + attribute, async function () {
-      $('body').append('<form action="http://test.demo/goodRequest" method="POST" class="html-test" id="formToTest" ' + attribute + '></form>')
+      document.body.insertAdjacentHTML('beforeend', '<form action="http://test.demo/goodRequest" method="POST" class="html-test" id="formToTest" ' + attribute + '></form>')
       const callbackFormComplete = jasmine.createSpy('form_complete')
       const callbackFormCancel = jasmine.createSpy('form_cancel')
-      $(document).on('ec-crud-ajax-form-complete', () => callbackFormComplete())
-      $(document).on('ec-crud-ajax-form-cancel', () => callbackFormCancel())
+      on('ec-crud-ajax-form-complete', () => callbackFormComplete())
+      on('ec-crud-ajax-form-cancel', () => callbackFormCancel())
 
       await expectAsync(ajax.sendForm('#formToTest')).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
       expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
@@ -1474,7 +1474,7 @@ describe('Test allowCrossOrigin option with data attributes', function () {
   })
 
   it('JavaScript option is not ignored', async function () {
-    $('body').append('<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" data-ec-crud-ajax-allow-cross-origin="false">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" data-ec-crud-ajax-allow-cross-origin="false">Go !</a>')
 
     const response = await ajax.link('#linkToTest', { allowCrossOrigin: true })
 
@@ -1496,12 +1496,12 @@ describe('Test Ajax.link', function () {
 
   afterEach(function () {
     jasmine.Ajax.uninstall()
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
   })
 
   it('Send request with link', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1520,7 +1520,7 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send request with link and Element', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1538,12 +1538,12 @@ describe('Test Ajax.link', function () {
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
-  it('Send request with link and jQuery', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
+  it('Send request with link and jQuery object', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
-    const promise = ajax.link($('#linkToTest'), {
+    const promise = ajax.link(fakeJQuery('#linkToTest'), {
       onSuccess: function (data, response) {
         callbackSuccess()
       }
@@ -1558,7 +1558,7 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send request with link and data-*', async function () {
-    $('body').append('<a href="/goodRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</a>')
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -1573,7 +1573,7 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send request with link and data-* and options', async function () {
-    $('body').append('<a href="/badRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/badRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
     // href is overridden by url option
 
     const callbackSuccess1 = jasmine.createSpy('success1')
@@ -1603,9 +1603,9 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send auto-request with link', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
 
     await wait(() => {
       return false
@@ -1615,9 +1615,9 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send auto-request with link and child', async function () {
-    $('body').append('<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest"><span id="childToTest">Go !</span></a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest"><span id="childToTest">Go !</span></a>')
 
-    $('#childToTest').get(0).click()
+    document.querySelector('#childToTest').click()
 
     await wait(() => {
       return false
@@ -1627,12 +1627,12 @@ describe('Test Ajax.link', function () {
   })
 
   it('Send auto-request with link canceled', async function () {
-    $(document).on('ec-crud-ajax-link-auto-before', '#linkToTest', function (event) {
+    on('ec-crud-ajax-link-auto-before', '#linkToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
 
     await wait(() => {
       return false
@@ -1640,14 +1640,14 @@ describe('Test Ajax.link', function () {
 
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-ajax-link-auto-before', '#linkToTest')
+    off('ec-crud-ajax-link-auto-before', '#linkToTest')
   })
 
   it('Send auto-request with link and error', async function () {
-    $('body').append('<a class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
+    document.body.insertAdjacentHTML('beforeend', '<a class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
     spyOn(window.console, 'error')
 
-    $('#linkToTest').get(0).click()
+    document.querySelector('#linkToTest').click()
 
     await wait(() => {
       return false
@@ -1678,27 +1678,27 @@ describe('Test Ajax.form', function () {
 
   afterEach(function () {
     jasmine.Ajax.uninstall()
-    $('.html-test').remove()
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
-    $(document).off('ec-crud-ajax-form-before')
-    $(document).off('ec-crud-ajax-form-complete')
-    $(document).off('ec-crud-ajax-form-cancel')
-    $(document).off('ec-crud-ajax-before-send')
+    off('ec-crud-ajax-form-before')
+    off('ec-crud-ajax-form-complete')
+    off('ec-crud-ajax-form-cancel')
+    off('ec-crud-ajax-before-send')
   })
 
   it('Send request with form', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackFormBefore = jasmine.createSpy('form_before')
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackSuccess = jasmine.createSpy('success')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
 
@@ -1721,16 +1721,16 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form canceled', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       event.preventDefault()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
 
@@ -1743,15 +1743,15 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form: ec-crud-ajax-form-complete is dispatched and ec-crud-ajax-form-cancel is not dispatched', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       callbackFormCancel()
     })
 
@@ -1764,15 +1764,15 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form with error: ec-crud-ajax-form-complete is dispatched and ec-crud-ajax-form-cancel is not dispatched', async function () {
-    $('body').append('<form action="/error404" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/error404" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       callbackFormCancel()
     })
 
@@ -1784,18 +1784,18 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form canceled by ec-crud-ajax-form-before event: ec-crud-ajax-form-cancel is dispatched', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       event.preventDefault()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       expect(event.detail.form).toBe(document.querySelector('#formToTest'))
       callbackFormCancel()
     })
@@ -1809,19 +1809,19 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form stopped by onValidate: ec-crud-ajax-form-cancel is dispatched', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormBefore = jasmine.createSpy('form_before')
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       expect(event.detail.form).toBe(document.querySelector('#formToTest'))
       callbackFormCancel()
     })
@@ -1840,7 +1840,7 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form and callbacks without parameter', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackValidate = jasmine.createSpy('validate')
     const callbackBeforeSend = jasmine.createSpy('beforeSend')
@@ -1865,15 +1865,15 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form stopped by onBeforeSend: ec-crud-ajax-form-cancel is dispatched', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       callbackFormCancel()
     })
 
@@ -1890,18 +1890,18 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form canceled by ec-crud-ajax-before-send event: ec-crud-ajax-form-cancel is dispatched', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-before-send', function (event) {
+    on('ec-crud-ajax-before-send', function (event) {
       event.preventDefault()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       callbackFormCancel()
     })
 
@@ -1914,19 +1914,19 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form without action: promise rejected, neither ec-crud-ajax-form-complete nor ec-crud-ajax-form-cancel is dispatched', async function () {
-    $('body').append('<form method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
     const callbackFormBefore = jasmine.createSpy('form_before')
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackFormCancel = jasmine.createSpy('form_cancel')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
-    $(document).on('ec-crud-ajax-form-cancel', function (event) {
+    on('ec-crud-ajax-form-cancel', function (event) {
       callbackFormCancel()
     })
 
@@ -1939,12 +1939,12 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form without options argument and options changed by ec-crud-ajax-form-before event', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="hidden" name="_token" value="my-csrf-token" /><input type="text" name="var1" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="hidden" name="_token" value="my-csrf-token" /><input type="text" name="var1" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
 
     const callbackFormBefore = jasmine.createSpy('form_before')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
       event.detail.options.options = {
         headers: {
@@ -1973,18 +1973,18 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form and complete callback', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackFormBefore = jasmine.createSpy('form_before')
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackComplete = jasmine.createSpy('complete')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
 
@@ -2007,14 +2007,14 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form and error', async function () {
-    $('body').append('<form action="/error404" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/error404" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackFormComplete = jasmine.createSpy('form_complete')
     const callbackSuccess = jasmine.createSpy('success')
 
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
 
@@ -2032,9 +2032,9 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form with Element', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -2054,14 +2054,14 @@ describe('Test Ajax.form', function () {
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
-  it('Send request with form with jQuery', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+  it('Send request with form with jQuery object', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackSuccess = jasmine.createSpy('success')
 
-    const promise = ajax.sendForm($('#formToTest'), {
+    const promise = ajax.sendForm(fakeJQuery('#formToTest'), {
       onSuccess: function (data, response) {
         callbackSuccess()
       }
@@ -2078,10 +2078,10 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form with multi values', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><select name="var2[]" multiple><option value="val2A">val2A</option><option value="val2B">val2B</option><option value="val2C">val2C</option></select></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest option[value=val2A]').prop('selected', true)
-    $('#formToTest option[value=val2C]').prop('selected', true)
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><select name="var2[]" multiple><option value="val2A">val2A</option><option value="val2B">val2B</option><option value="val2C">val2C</option></select></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest option[value=val2A]').selected = true
+    document.querySelector('#formToTest option[value=val2C]').selected = true
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -2098,9 +2098,9 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with PUT form', async function () {
-    $('body').append('<form action="/goodRequest" method="PUT" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="PUT" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackSuccess = jasmine.createSpy('success')
 
@@ -2117,9 +2117,9 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form and data-*', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-on-success="my_callback_on_success"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-on-success="my_callback_on_success"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackSuccess = jasmine.createSpy('success')
     callbackManager.registerCallback('my_callback_on_success', function (data, response) {
@@ -2135,10 +2135,10 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send request with form and data-* and options', async function () {
-    $('body').append('<form action="/badRequest" method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/badRequest" method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
     // action is overridden by url option
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackSuccess1 = jasmine.createSpy('success1')
     const callbackSuccess2 = jasmine.createSpy('success2')
@@ -2168,21 +2168,21 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send auto-request with form', async function () {
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /><button type="submit"></button></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /><button type="submit"></button></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
     const callbackFormBefore = jasmine.createSpy('form_before')
     const callbackFormComplete = jasmine.createSpy('form_complete')
 
-    $(document).on('ec-crud-ajax-form-before', function (event) {
+    on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
     })
-    $(document).on('ec-crud-ajax-form-complete', function (event) {
+    on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
     })
 
-    $('#formToTest button[type="submit"]').get(0).click()
+    document.querySelector('#formToTest button[type="submit"]').click()
 
     await wait(() => {
       return false
@@ -2196,14 +2196,14 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send auto-request with form canceled', async function () {
-    $(document).on('ec-crud-ajax-form-auto-before', '#formToTest', function (event) {
+    on('ec-crud-ajax-form-auto-before', '#formToTest', function (event) {
       event.preventDefault()
     })
-    $('body').append('<form action="/goodRequest" method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /><button type="submit"></button></form>')
-    $('#formToTest input[name=var1]').val('My value 1')
-    $('#formToTest input[name=var2]').val('My value 2')
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /><button type="submit"></button></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    $('#formToTest button[type="submit"]').get(0).click()
+    document.querySelector('#formToTest button[type="submit"]').click()
 
     await wait(() => {
       return false
@@ -2211,14 +2211,14 @@ describe('Test Ajax.form', function () {
 
     expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
 
-    $(document).off('ec-crud-ajax-form-auto-before', '#formToTest')
+    off('ec-crud-ajax-form-auto-before', '#formToTest')
   })
 
   it('Send auto-request with form and error', async function () {
-    $('body').append('<form  method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><button type="submit"></button></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form  method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><button type="submit"></button></form>')
     spyOn(window.console, 'error')
 
-    $('#formToTest button[type="submit"]').get(0).click()
+    document.querySelector('#formToTest button[type="submit"]').click()
 
     await wait(() => {
       return false
@@ -2231,13 +2231,13 @@ describe('Test Ajax.form', function () {
 
 describe('Test Ajax.updateDom', function () {
   beforeEach(function () {
-    $('body').append('<div id="container" class="html-test"><div class="content">X</div></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="container" class="html-test"><div class="content">X</div></div>')
   })
 
   afterEach(function () {
-    $('.html-test').remove()
-    $(document).off('ec-crud-ajax-update-dom-before')
-    $(document).off('ec-crud-ajax-update-dom-after')
+    document.querySelectorAll('.html-test').forEach((element) => element.remove())
+    off('ec-crud-ajax-update-dom-before')
+    off('ec-crud-ajax-update-dom-after')
     callbackManager.clear()
   })
 
@@ -2262,7 +2262,7 @@ describe('Test Ajax.updateDom', function () {
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-before event - change updateMode', function () {
-    $(document).on('ec-crud-ajax-update-dom-before', function (event) {
+    on('ec-crud-ajax-update-dom-before', function (event) {
       event.detail.updateMode = 'append'
     })
 
@@ -2270,7 +2270,7 @@ describe('Test Ajax.updateDom', function () {
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-before event - change content', function () {
-    $(document).on('ec-crud-ajax-update-dom-before', function (event) {
+    on('ec-crud-ajax-update-dom-before', function (event) {
       event.detail.content = 'NEW OK'
     })
 
@@ -2278,7 +2278,7 @@ describe('Test Ajax.updateDom', function () {
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-before event - preventDefault', function () {
-    $(document).on('ec-crud-ajax-update-dom-before', function (event) {
+    on('ec-crud-ajax-update-dom-before', function (event) {
       event.preventDefault()
     })
 
@@ -2286,12 +2286,12 @@ describe('Test Ajax.updateDom', function () {
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-after event', function () {
-    $(document).on('ec-crud-ajax-update-dom-after', function (event) {
-      $(event.detail.element).find('.content').html('OK')
+    on('ec-crud-ajax-update-dom-after', function (event) {
+      document.querySelector(event.detail.element).querySelector('.content').innerHTML = 'OK'
     })
 
     ajax.updateDom('#container .content', 'update', '<div><span class="content"></span></div>')
-    expect($('#container').html()).toEqual('<div class="content"><div><span class="content">OK</span></div></div>')
+    expect(document.querySelector('#container').innerHTML).toEqual('<div class="content"><div><span class="content">OK</span></div></div>')
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-after event - with scopes', function () {
@@ -2299,13 +2299,13 @@ describe('Test Ajax.updateDom', function () {
     const callbackCalled2 = jasmine.createSpy('called2')
     const callbackNotCalled = jasmine.createSpy('not-called')
 
-    $(document).on('ec-crud-ajax-update-dom-before', function (event) {
+    on('ec-crud-ajax-update-dom-before', function (event) {
       callbackCalled1()
     })
-    $(document).on('ec-crud-ajax-update-dom-before', '#container', function (event) {
+    on('ec-crud-ajax-update-dom-before', '#container', function (event) {
       callbackCalled2()
     })
-    $(document).on('ec-crud-ajax-update-dom-before', '#id-does-not-exit', function (event) {
+    on('ec-crud-ajax-update-dom-before', '#id-does-not-exit', function (event) {
       callbackNotCalled()
     })
 
@@ -2317,24 +2317,24 @@ describe('Test Ajax.updateDom', function () {
 
   function testUpdateDom (updateMode, expected) {
     ajax.updateDom('#container .content', updateMode, 'OK')
-    expect($('#container').html()).toEqual(expected)
+    expect(document.querySelector('#container').innerHTML).toEqual(expected)
   }
 
   it('Update with bad mode', function () {
     spyOn(window.console, 'error')
     ajax.updateDom('#container .content', 'badMode', 'OK')
     expect(window.console.error).toHaveBeenCalledWith('Bad updateMode: badMode')
-    expect($('#container').html()).toEqual('<div class="content">X</div>')
+    expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">X</div>')
   })
 
   it('Update with "update" mode and Element', function () {
     ajax.updateDom(document.querySelector('#container .content'), 'update', 'OK')
-    expect($('#container').html()).toEqual('<div class="content">OK</div>')
+    expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">OK</div>')
   })
 
-  it('Update with "update" mode and jQuery', function () {
-    ajax.updateDom($('#container .content'), 'update', 'OK')
-    expect($('#container').html()).toEqual('<div class="content">OK</div>')
+  it('Update with "update" mode and jQuery object', function () {
+    ajax.updateDom(fakeJQuery('#container .content'), 'update', 'OK')
+    expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">OK</div>')
   })
 })
 

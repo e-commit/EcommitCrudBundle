@@ -8,17 +8,17 @@
  */
 
 import runCallback from '@ecommit/crud-bundle/js/callback'
-import $ from 'jquery'
 
 export function openModal (options) {
-  runCallback(options.onOpen, $(options.element))
+  const element = document.querySelector(options.element)
+  runCallback(options.onOpen, element)
 
-  $(document).one('testEngineClose', options.element, function () {
-    runCallback(options.onClose, $(options.element))
-  })
+  document.addEventListener('testEngineClose', function () {
+    runCallback(options.onClose, element)
+  }, { once: true })
 }
 
 export function closeModal (element) {
-  $(element + ' .content').remove()
-  $(document).find(element).trigger('testEngineClose')
+  document.querySelectorAll(element + ' .content').forEach((content) => content.remove())
+  document.dispatchEvent(new CustomEvent('testEngineClose'))
 }
