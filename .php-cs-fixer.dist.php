@@ -34,8 +34,13 @@ return $config->setRiskyAllowed(true)
         'no_useless_else' => true,
         'no_useless_return' => true,
         'ordered_imports' => true,
+        'php_unit_attributes' => true,
         'phpdoc_order' => true,
+        'phpdoc_to_param_type' => true,
+        'phpdoc_to_property_type' => true,
+        'phpdoc_to_return_type' => true,
         'protected_to_private' => false,
+        'strict_comparison' => true,
         'fully_qualified_strict_types' => false,
     ])
     ->setFinder($finder)

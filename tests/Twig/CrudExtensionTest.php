@@ -40,20 +40,11 @@ use Twig\Node\Expression\ArrayExpression;
  */
 class CrudExtensionTest extends KernelTestCase
 {
-    /**
-     * @var CrudExtension
-     */
-    protected $crudExtension;
+    protected CrudExtension $crudExtension;
 
-    /**
-     * @var FormFactoryInterface
-     */
-    protected $formFactory;
+    protected FormFactoryInterface $formFactory;
 
-    /**
-     * @var Environment
-     */
-    protected $environment;
+    protected Environment $environment;
 
     protected function setUp(): void
     {

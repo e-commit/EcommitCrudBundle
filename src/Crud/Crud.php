@@ -333,7 +333,7 @@ final class Crud
                 $columns[] = $column->getId();
             }
         }
-        if (0 == \count($columns)) {
+        if (0 === \count($columns)) {
             throw new \Exception('The CRUD should contain 1 displayed column or more.');
         }
 
@@ -522,7 +522,7 @@ final class Crud
         if ($request->query->has('reset')) {
             return $this;
         }
-        if ('POST' == $request->getMethod()) {
+        if ('POST' === $request->getMethod()) {
             if ($this->getDisplayResultsOnlyIfSearch()) {
                 $this->displayResults = false;
             }
@@ -567,7 +567,7 @@ final class Crud
     {
         // Builds query
         $columnSortId = $this->sessionValues->getSort();
-        if ('defaultPersonalizedSort' == $columnSortId) {
+        if ('defaultPersonalizedSort' === $columnSortId) {
             // Default personalised sort is used
             foreach ($this->getDefaultPersonalizedSort() as $key => $value) {
                 if (\is_int($key)) {
@@ -738,7 +738,7 @@ final class Crud
 
     private function testIfDatabaseMustBeUpdated(mixed $oldValue, mixed $newValue): void
     {
-        if ($oldValue != $newValue) {
+        if ($oldValue !== $newValue) {
             $this->updateDatabase = true;
         }
     }
@@ -797,7 +797,7 @@ final class Crud
                 $newDisplayedColumns[] = $columnName;
             }
         }
-        if (0 == \count($newDisplayedColumns)) {
+        if (0 === \count($newDisplayedColumns)) {
             $newDisplayedColumns = $this->getDefaultDisplayedColumns();
         }
         $this->sessionValues = $this->sessionValues->setDisplayedColumns($newDisplayedColumns);
@@ -1015,10 +1015,10 @@ final class Crud
         }
 
         // Create settings in database only if not default values
-        if ($this->sessionValues->getDisplayedColumns() != $this->getDefaultDisplayedColumns()
-            || $this->sessionValues->getMaxPerPage() != $this->getDefaultMaxPerPage()
-            || $this->sessionValues->getSortDirection() != $this->getDefaultSortDirection()
-            || $this->sessionValues->getSort() != $this->getDefaultSort()
+        if ($this->sessionValues->getDisplayedColumns() !== $this->getDefaultDisplayedColumns()
+            || $this->sessionValues->getMaxPerPage() !== $this->getDefaultMaxPerPage()
+            || $this->sessionValues->getSortDirection() !== $this->getDefaultSortDirection()
+            || $this->sessionValues->getSort() !== $this->getDefaultSort()
         ) {
             // If the application has already started a transaction, it must remain usable after an error
             $savepoint = $connection->isTransactionActive() ? 'ecommit_crud_settings' : null;

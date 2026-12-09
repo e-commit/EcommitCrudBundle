@@ -403,7 +403,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         ];
 
         // Pages before the current page
-        $limit = ('sliding' == $options['type']) ? $paginator->getPage() - $options['max_pages_before'] : 1;
+        $limit = ('sliding' === $options['type']) ? $paginator->getPage() - $options['max_pages_before'] : 1;
         for ($page = $limit; $page < $paginator->getPage(); ++$page) {
             if ($page <= $paginator->getLastPage() && $page >= $paginator->getFirstPage()) {
                 $pages['before_current'][] = $page;
@@ -411,7 +411,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         }
 
         // Pages after the current page
-        $limit = ('sliding' == $options['type']) ? $paginator->getPage() + $options['max_pages_after'] : $paginator->getLastPage();
+        $limit = ('sliding' === $options['type']) ? $paginator->getPage() + $options['max_pages_after'] : $paginator->getLastPage();
         for ($page = $paginator->getPage() + 1; $page <= $limit; ++$page) {
             if ($page <= $paginator->getLastPage() && $page >= $paginator->getFirstPage()) {
                 $pages['after_current'][] = $page;
