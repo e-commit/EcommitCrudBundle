@@ -58,8 +58,9 @@ function transformDataValue (value) {
 }
 
 export function isNotBlank (value) {
-  // A function is never blank (its "length" property is its arity, not a size)
-  if (value instanceof Function) {
+  // A function or an element is never blank: their "length" property is not a size (arity of a function, number of options
+  // of a <select>, number of fields of a <form>)
+  if (value instanceof Function || value instanceof Element) {
     return true
   }
   if (undefined === value || value === null || value.length === 0) {

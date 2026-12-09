@@ -149,6 +149,13 @@ describe('Test options-resolver.isNotBlank', function () {
   it('Function with parameter is not blank', function () {
     expect(optionsRevolser.isNotBlank((a) => {})).toBe(true)
   })
+
+  it('Element is not blank, even without children', function () {
+    // "length" of a <select> or a <form> is its number of options or fields
+    expect(optionsRevolser.isNotBlank(document.createElement('select'))).toBe(true)
+    expect(optionsRevolser.isNotBlank(document.createElement('form'))).toBe(true)
+    expect(optionsRevolser.isNotBlank(document.createElement('div'))).toBe(true)
+  })
 })
 
 describe('Test options-resolver.getElement', function () {

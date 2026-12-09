@@ -721,6 +721,21 @@ describe('Test Ajax.sendRequest', function () {
     expect(callbackSuccess).toHaveBeenCalledWith('<div class="content">CONTENT</div>')
   })
 
+  it('Send request and update DOM with an empty select element', async function () {
+    fetchMock.stubRequest(/selectOptions/).andReturn({
+      status: 200,
+      responseText: '<option value="1">A</option>'
+    })
+    document.body.insertAdjacentHTML('beforeend', '<select id="ajax-result" class="html-test"></select>')
+
+    await ajax.sendRequest({
+      url: '/selectOptions',
+      update: document.querySelector('#ajax-result')
+    })
+
+    expect(document.querySelector('#ajax-result').options).toHaveLength(1)
+  })
+
   it('Send request and update DOM with "update" mode', async function () {
     await testUpdate('update', '<div class="content">CONTENT</div>')
   })
