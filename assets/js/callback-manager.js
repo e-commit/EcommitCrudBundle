@@ -11,9 +11,9 @@
 const createRegistry = () => Object.create(null)
 
 const ENGINE_KEY = Symbol.for('ecommit.crudbundle.callbackengine')
-const globalSymbols = Object.getOwnPropertySymbols(global)
+const globalSymbols = Object.getOwnPropertySymbols(globalThis)
 if (globalSymbols.indexOf(ENGINE_KEY) === -1) {
-  global[ENGINE_KEY] = createRegistry()
+  globalThis[ENGINE_KEY] = createRegistry()
 }
 
 export function registerCallback (name, callback) {
@@ -24,7 +24,7 @@ export function registerCallback (name, callback) {
     console.error('Invalid callback ' + name)
   }
 
-  global[ENGINE_KEY][name] = callback
+  globalThis[ENGINE_KEY][name] = callback
 }
 
 export function isCallbackRegistered (name) {
@@ -32,7 +32,7 @@ export function isCallbackRegistered (name) {
     console.error('Bad name')
   }
 
-  return (undefined !== global[ENGINE_KEY][name])
+  return (undefined !== globalThis[ENGINE_KEY][name])
 }
 
 export function getRegisteredCallback (name) {
@@ -42,9 +42,9 @@ export function getRegisteredCallback (name) {
     return null
   }
 
-  return global[ENGINE_KEY][name]
+  return globalThis[ENGINE_KEY][name]
 }
 
 export function clear () {
-  global[ENGINE_KEY] = createRegistry()
+  globalThis[ENGINE_KEY] = createRegistry()
 }

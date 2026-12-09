@@ -11,9 +11,9 @@ import * as optionsResolver from '../options-resolver.js'
 import * as ajax from '../ajax.js'
 
 const ENGINE_KEY = Symbol.for('ecommit.crudbundle.modalengine')
-const globalSymbols = Object.getOwnPropertySymbols(global)
+const globalSymbols = Object.getOwnPropertySymbols(globalThis)
 if (globalSymbols.indexOf(ENGINE_KEY) === -1) {
-  global[ENGINE_KEY] = null
+  globalThis[ENGINE_KEY] = null
 }
 
 const ready = (callback) => {
@@ -101,17 +101,17 @@ function getRemoteModalDataAttributes (element) {
 }
 
 export function defineEngine (newEngine) {
-  global[ENGINE_KEY] = newEngine
+  globalThis[ENGINE_KEY] = newEngine
 }
 
 export function getEngine () {
-  if (global[ENGINE_KEY] === null) {
+  if (globalThis[ENGINE_KEY] === null) {
     console.error('Engine not defined')
 
     return
   }
 
-  return global[ENGINE_KEY]
+  return globalThis[ENGINE_KEY]
 }
 
 export function openModal (options) {
