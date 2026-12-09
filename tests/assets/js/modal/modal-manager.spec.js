@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as fetchMock from '../fetch-mock.js'
 import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
 import wait from './../wait.js'
 import { off, on } from './../dom.js'
@@ -16,7 +18,7 @@ import * as emptyEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
 it('Get engine when not defined', function () {
   modalManager.defineEngine(null)
 
-  spyOn(window.console, 'error')
+  vi.spyOn(window.console, 'error').mockImplementation(() => {})
 
   const engine = modalManager.getEngine()
   expect(window.console.error).toHaveBeenCalledWith('Engine not defined')
@@ -25,9 +27,11 @@ it('Get engine when not defined', function () {
 })
 
 describe('Test Modal-manager with spy engine', function () {
+  let spyEngine
+
   beforeEach(function () {
     document.body.insertAdjacentHTML('beforeend', '<div id="test-modal"><div class="content"></div></div>')
-    this.spyEngine = {
+    spyEngine = {
       opened: false,
       openModal: function (options) {
         this.opened = true
@@ -36,15 +40,14 @@ describe('Test Modal-manager with spy engine', function () {
         this.opened = false
       }
     }
-    spyOn(this.spyEngine, 'openModal').and.callThrough()
-    spyOn(this.spyEngine, 'closeModal').and.callThrough()
+    vi.spyOn(spyEngine, 'openModal')
+    vi.spyOn(spyEngine, 'closeModal')
 
-    modalManager.defineEngine(this.spyEngine)
+    modalManager.defineEngine(spyEngine)
 
-    jasmine.Ajax.install()
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.install()
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
-      response: 'OK',
       responseText: 'OK'
     })
   })
@@ -52,7 +55,7 @@ describe('Test Modal-manager with spy engine', function () {
   afterEach(function () {
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     document.querySelectorAll('#test-modal').forEach((element) => element.remove())
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
   })
 
   it('Test openModal', function () {
@@ -60,12 +63,12 @@ describe('Test Modal-manager with spy engine', function () {
       element: '#test-modal'
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
   })
 
   it('Test openModal without element option', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     modalManager.openModal({})
     expect(window.console.error).toHaveBeenCalledWith('Value required: element')
   })
@@ -73,8 +76,8 @@ describe('Test Modal-manager with spy engine', function () {
   it('Test closeModal', function () {
     modalManager.closeModal('#test-modal')
 
-    expect(this.spyEngine.openModal).not.toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).toHaveBeenCalled()
+    expect(spyEngine.openModal).not.toHaveBeenCalled()
+    expect(spyEngine.closeModal).toHaveBeenCalled()
   })
 
   it('Test auto openModal', function () {
@@ -82,8 +85,8 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
   })
 
   it('Test auto openModal with child', function () {
@@ -91,8 +94,8 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#childToTest').click()
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
   })
 
   it('Test auto openModal canceled', function () {
@@ -103,8 +106,8 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
 
-    expect(this.spyEngine.openModal).not.toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(spyEngine.openModal).not.toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
 
     off('ec-crud-modal-auto-before', '#linkToTest')
   })
@@ -114,13 +117,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   });
 
   [
@@ -151,13 +154,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#childToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
   it('Test auto openRemoteModal - link with href', async function () {
@@ -165,13 +168,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
   it('Test auto openRemoteModal - link - prioriry url attr', async function () {
@@ -179,13 +182,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
   it('Test auto openRemoteModal - link - canceled', async function () {
@@ -196,12 +199,12 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#linkToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     }, 500)
 
-    expect(this.spyEngine.openModal).not.toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(spyEngine.openModal).not.toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-remote-modal-auto-before', '#linkToTest')
   })
@@ -211,13 +214,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#buttonToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
   it('Test auto openRemoteModal - button with child', async function () {
@@ -225,13 +228,13 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#childToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     })
 
-    expect(this.spyEngine.openModal).toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(spyEngine.openModal).toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
   it('Test auto openRemoteModal - button - canceled', async function () {
@@ -242,12 +245,12 @@ describe('Test Modal-manager with spy engine', function () {
 
     document.querySelector('#buttonToTest').click()
     await wait(() => {
-      return this.spyEngine.opened
+      return spyEngine.opened
     }, 500)
 
-    expect(this.spyEngine.openModal).not.toHaveBeenCalled()
-    expect(this.spyEngine.closeModal).not.toHaveBeenCalled()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(spyEngine.openModal).not.toHaveBeenCalled()
+    expect(spyEngine.closeModal).not.toHaveBeenCalled()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-remote-modal-auto-before', '#buttonToTest')
   })
@@ -258,22 +261,20 @@ describe('Test Modal-manager with test engine', function () {
     modalManager.defineEngine(testEngine)
     document.body.insertAdjacentHTML('beforeend', '<div id="test-modal"><div class="content"></div></div>')
 
-    jasmine.Ajax.install()
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.install()
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
-      response: 'OK',
       responseText: 'OK'
     })
-    jasmine.Ajax.stubRequest(/error404/).andReturn({
+    fetchMock.stubRequest(/error404/).andReturn({
       status: 404,
-      response: 'Page not found !',
       responseText: 'Page not found !'
     })
   })
 
   afterEach(function () {
     document.querySelectorAll('#test-modal').forEach((element) => element.remove())
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
   })
 
   describe('Test Modal-manager.defineEngine/getEngine', function () {
@@ -287,8 +288,8 @@ describe('Test Modal-manager with test engine', function () {
     })
 
     it('Test openModal with onOpen and onClose options', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
       let opened = false
 
       modalManager.openModal({
@@ -319,8 +320,8 @@ describe('Test Modal-manager with test engine', function () {
 
   describe('Test Modal-manager.openRemoteModal', function () {
     it('Test openRemoteModal', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/goodRequest',
@@ -340,13 +341,13 @@ describe('Test Modal-manager with test engine', function () {
 
       expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackClose).not.toHaveBeenCalled()
-      expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-      expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+      expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+      expect(fetchMock.requests.mostRecent().method).toBe('POST')
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal without option', function () {
-      spyOn(window.console, 'error')
+      vi.spyOn(window.console, 'error').mockImplementation(() => {})
       modalManager.openRemoteModal({})
       expect(window.console.error).toHaveBeenCalledWith('Value required: url')
       expect(window.console.error).toHaveBeenCalledWith('Value required: element')
@@ -354,9 +355,9 @@ describe('Test Modal-manager with test engine', function () {
     })
 
     it('Test openRemoteModal without element option', function () {
-      spyOn(window.console, 'error')
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
+      vi.spyOn(window.console, 'error').mockImplementation(() => {})
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/goodRequest',
@@ -372,14 +373,14 @@ describe('Test Modal-manager with test engine', function () {
       expect(window.console.error).toHaveBeenCalledWith('Value required: element')
       expect(callbackOpen).not.toHaveBeenCalled()
       expect(callbackClose).not.toHaveBeenCalled()
-      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
     })
 
     it('Test openRemoteModal with ajaxOptions.onSuccess', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
-      const callbackSuccess1 = jasmine.createSpy('success1')
-      const callbackSuccess2 = jasmine.createSpy('success2')
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
+      const callbackSuccess1 = vi.fn()
+      const callbackSuccess2 = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/goodRequest',
@@ -417,14 +418,14 @@ describe('Test Modal-manager with test engine', function () {
       expect(callbackSuccess1).toHaveBeenCalledBefore(callbackOpen)
       expect(callbackOpen).toHaveBeenCalledBefore(callbackSuccess2)
       expect(callbackClose).not.toHaveBeenCalled()
-      expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-      expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+      expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+      expect(fetchMock.requests.mostRecent().method).toBe('POST')
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal with ajaxOptions.onSuccess without parameter', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackSuccess = jasmine.createSpy('success')
+      const callbackOpen = vi.fn()
+      const callbackSuccess = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/goodRequest',
@@ -447,8 +448,8 @@ describe('Test Modal-manager with test engine', function () {
     })
 
     it('Test openRemoteModal with method option', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/goodRequest',
@@ -469,14 +470,14 @@ describe('Test Modal-manager with test engine', function () {
 
       expect(callbackOpen).toHaveBeenCalledWith(document.querySelector('#test-modal'))
       expect(callbackClose).not.toHaveBeenCalled()
-      expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-      expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
+      expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+      expect(fetchMock.requests.mostRecent().method).toBe('PUT')
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
     it('Test openRemoteModal with bad request', async function () {
-      const callbackOpen = jasmine.createSpy('open')
-      const callbackClose = jasmine.createSpy('close')
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
 
       modalManager.openRemoteModal({
         url: '/error404',
@@ -496,8 +497,8 @@ describe('Test Modal-manager with test engine', function () {
 
       expect(callbackOpen).not.toHaveBeenCalled()
       expect(callbackClose).not.toHaveBeenCalled()
-      expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/error404')
-      expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+      expect(fetchMock.requests.mostRecent().url).toMatch('/error404')
+      expect(fetchMock.requests.mostRecent().method).toBe('POST')
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('')
     })
   })

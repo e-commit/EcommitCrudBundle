@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as fetchMock from './fetch-mock.js'
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js'
 import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
 import wait from './wait.js'
@@ -14,49 +16,43 @@ import { fakeJQuery, off, on } from './dom.js'
 
 describe('Test Ajax.sendRequest', function () {
   beforeEach(function () {
-    jasmine.Ajax.install()
-    addJasmineAjaxFormDataSupport()
+    fetchMock.install()
 
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
       statusText: 'OK',
-      response: 'CONTENT',
       responseText: 'CONTENT'
     })
 
-    jasmine.Ajax.stubRequest(/resultJSON/).andReturn({
+    fetchMock.stubRequest(/resultJSON/).andReturn({
       status: 200,
       statusText: 'OK',
-      response: '{"var1": "value1", "var2": "value2"}',
       responseText: '{"var1": "value1", "var2": "value2"}'
     })
 
-    jasmine.Ajax.stubRequest(/badJSON/).andReturn({
+    fetchMock.stubRequest(/badJSON/).andReturn({
       status: 200,
       statusText: 'OK',
-      response: '{"var1":',
       responseText: '{"var1":'
     })
 
-    jasmine.Ajax.stubRequest(/resultJavaScript/).andReturn({
+    fetchMock.stubRequest(/resultJavaScript/).andReturn({
       status: 200,
       statusText: 'OK',
-      response: '<div id="subcontent">BEFORE</div><script>document.getElementById("subcontent").innerHTML="AFTER"</script>',
       responseText: '<div id="subcontent">BEFORE</div><script>document.getElementById("subcontent").innerHTML="AFTER"</script>'
     })
 
-    jasmine.Ajax.stubRequest(/error404/).andReturn({
+    fetchMock.stubRequest(/error404/).andReturn({
       status: 404,
       statusText: 'Not Found',
-      response: 'Page not found !',
       responseText: 'Page not found !'
     })
 
-    jasmine.Ajax.stubRequest(/failure/).andError()
+    fetchMock.stubRequest(/failure/).andError()
   })
 
   afterEach(function () {
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
     off('ec-crud-ajax-on-success')
@@ -65,13 +61,13 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
-    const eventSuccess = jasmine.createSpy('event-success')
-    const eventError = jasmine.createSpy('event-error')
-    const eventComplete = jasmine.createSpy('event-complete')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
+    const eventSuccess = vi.fn()
+    const eventError = vi.fn()
+    const eventComplete = vi.fn()
 
     on('ec-crud-ajax-on-success', function (event) {
       expect(event.detail.data).toEqual('CONTENT')
@@ -110,8 +106,8 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
     expect(callbackSuccess).toHaveBeenCalledBefore(callbackComplete)
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -122,13 +118,13 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send bad request', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
-    const eventSuccess = jasmine.createSpy('event-success')
-    const eventError = jasmine.createSpy('event-error')
-    const eventComplete = jasmine.createSpy('event-complete')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
+    const eventSuccess = vi.fn()
+    const eventError = vi.fn()
+    const eventComplete = vi.fn()
 
     on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
@@ -167,7 +163,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/error404')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/error404')
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackError).toHaveBeenCalledBefore(callbackComplete)
     expect(callbackComplete).toHaveBeenCalled()
@@ -178,13 +174,13 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send bad request with successfulResponseRequired', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
-    const eventSuccess = jasmine.createSpy('event-success')
-    const eventError = jasmine.createSpy('event-error')
-    const eventComplete = jasmine.createSpy('event-complete')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
+    const eventSuccess = vi.fn()
+    const eventError = vi.fn()
+    const eventComplete = vi.fn()
 
     on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
@@ -226,7 +222,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeUndefined()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/error404')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/error404')
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackError).toHaveBeenCalledBefore(callbackComplete)
     expect(callbackComplete).toHaveBeenCalled()
@@ -237,13 +233,13 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send bad request with fetch error', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
-    const eventSuccess = jasmine.createSpy('event-success')
-    const eventError = jasmine.createSpy('event-error')
-    const eventComplete = jasmine.createSpy('event-complete')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
+    const eventSuccess = vi.fn()
+    const eventError = vi.fn()
+    const eventComplete = vi.fn()
 
     on('ec-crud-ajax-on-success', function (event) {
       eventSuccess()
@@ -283,7 +279,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeUndefined()
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/failure')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/failure')
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackError).toHaveBeenCalledBefore(callbackComplete)
     expect(callbackComplete).toHaveBeenCalled()
@@ -294,8 +290,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with callback priorities', async function () {
-    const callbackSuccess1 = jasmine.createSpy('success1')
-    const callbackSuccess2 = jasmine.createSpy('success2')
+    const callbackSuccess1 = vi.fn()
+    const callbackSuccess2 = vi.fn()
 
     await ajax.sendRequest({
       url: '/goodRequest',
@@ -317,10 +313,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request without URL', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
 
     const promise = ajax.sendRequest({
       onComplete: function (statusText, response) {
@@ -342,7 +338,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeUndefined()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).not.toHaveBeenCalled()
@@ -350,10 +346,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with string body', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -375,8 +371,8 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().params).toEqual('body-content')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().params).toEqual('body-content')
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -384,10 +380,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with FormData body', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
 
     const formData = new FormData()
     formData.append('var1', 'My value 1')
@@ -414,8 +410,8 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2[]', 'val2A'], ['var2[]', 'val2C']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2[]', 'val2A'], ['var2[]', 'val2C']])
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -423,10 +419,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with object body', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -459,8 +455,8 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([
       ['var1', 'My value 1'],
       ['var2[0]', 'val2A'],
       ['var2[1]', 'val2C'],
@@ -468,7 +464,7 @@ describe('Test Ajax.sendRequest', function () {
       ['object[property2][0]', 'B'],
       ['object[property2][1]', 'C'],
       ['object[subObject][property3]', 'D']
-    ]) // Parsed by addJasmineAjaxFormDataSupport
+    ])
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -476,10 +472,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with bad body', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackCatch = vi.fn()
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -503,7 +499,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeUndefined()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackSuccess).not.toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).not.toHaveBeenCalled()
@@ -541,7 +537,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://localhost:9876/goodRequest?user%5Bname%5D=Bob+Smith&user%5Bage%5D=47&user%5Bsex%5D=M&user%5Bdob%5D=5%2F12%2F1956&pastimes%5B0%5D=golf&pastimes%5B1%5D=opera&pastimes%5B2%5D=poker&pastimes%5B3%5D=rap&children%5Bbobby%5D%5Bage%5D=12&children%5Bbobby%5D%5Bsex%5D=M&children%5Bsally%5D%5Bage%5D=8&children%5Bsally%5D%5Bsex%5D=F')
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?user%5Bname%5D=Bob+Smith&user%5Bage%5D=47&user%5Bsex%5D=M&user%5Bdob%5D=5%2F12%2F1956&pastimes%5B0%5D=golf&pastimes%5B1%5D=opera&pastimes%5B2%5D=poker&pastimes%5B3%5D=rap&children%5Bbobby%5D%5Bage%5D=12&children%5Bbobby%5D%5Bsex%5D=M&children%5Bsally%5D%5Bage%5D=8&children%5Bsally%5D%5Bsex%5D=F')
   })
 
   it('Send request with query option and override', async function () {
@@ -557,7 +553,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://localhost:9876/goodRequest?var1=newValue1&var2=value2')
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?var1=newValue1&var2=value2')
   })
 
   it('Send request with cache', async function () {
@@ -570,7 +566,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch(/goodRequest$/)
+    expect(fetchMock.requests.mostRecent().url).toMatch(/goodRequest$/)
   })
 
   it('Send request with default cache', async function () {
@@ -582,7 +578,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch(/goodRequest\?_=\d+$/)
+    expect(fetchMock.requests.mostRecent().url).toMatch(/goodRequest\?_=\d+$/)
   })
 
   it('Send request without cache', async function () {
@@ -595,7 +591,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch(/goodRequest\?_=\d+$/)
+    expect(fetchMock.requests.mostRecent().url).toMatch(/goodRequest\?_=\d+$/)
   })
 
   it('Send request without cache but param is already used', async function () {
@@ -608,7 +604,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch(/goodRequest\?_=val$/)
+    expect(fetchMock.requests.mostRecent().url).toMatch(/goodRequest\?_=val$/)
   })
 
   it('Send request with relative URL', async function () {
@@ -621,7 +617,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://localhost:9876/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest')
   })
 
   it('Send request with absolute URL', async function () {
@@ -634,7 +630,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest')
   })
 
   it('Send cross-origin request with allowCrossOrigin option', async function () {
@@ -645,7 +641,7 @@ describe('Test Ajax.sendRequest', function () {
     })
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
   })
 
   it('Send cross-origin request allowed by ec-crud-ajax event', async function () {
@@ -661,7 +657,7 @@ describe('Test Ajax.sendRequest', function () {
     document.removeEventListener('ec-crud-ajax', listener)
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toEqual('http://test.demo/goodRequest')
   });
 
   [
@@ -672,19 +668,19 @@ describe('Test Ajax.sendRequest', function () {
   ].forEach((url) => {
     it('Cross-origin request is forbidden by default: ' + url, async function () {
       document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test">BEFORE</div>')
-      const callbackSuccess = jasmine.createSpy('success')
-      const callbackError = jasmine.createSpy('error')
-      const callbackComplete = jasmine.createSpy('complete')
+      const callbackSuccess = vi.fn()
+      const callbackError = vi.fn()
+      const callbackComplete = vi.fn()
 
-      await expectAsync(ajax.sendRequest({
+      await expect(ajax.sendRequest({
         url,
         update: '#ajax-result',
         onSuccess: callbackSuccess,
         onError: callbackError,
         onComplete: callbackComplete
-      })).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
+      })).rejects.toEqual(expect.stringContaining('Cross-origin request forbidden'))
 
-      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
       expect(callbackSuccess).not.toHaveBeenCalled()
       expect(callbackError).toHaveBeenCalledTimes(1)
       expect(callbackComplete).toHaveBeenCalledTimes(1)
@@ -693,25 +689,23 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Cross-origin redirects are forbidden by default (same-origin mode)', async function () {
-    spyOn(window, 'fetch').and.callFake(() => Promise.resolve(new Response('OK')))
-
     await ajax.sendRequest({
       url: '/goodRequest',
       options: { mode: 'cors' }
     })
-    expect(window.fetch.calls.mostRecent().args[1].mode).toBe('same-origin')
+    expect(fetchMock.requests.mostRecent().mode).toBe('same-origin')
 
     await ajax.sendRequest({
       url: '/goodRequest',
       allowCrossOrigin: true,
       options: { mode: 'cors' }
     })
-    expect(window.fetch.calls.mostRecent().args[1].mode).toBe('cors')
+    expect(fetchMock.requests.mostRecent().mode).toBe('cors')
   })
 
   it('Send request and update DOM with default mode', async function () {
     document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content"></div></div>')
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/goodRequest',
@@ -748,7 +742,7 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request and update DOM with bad mode', async function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     await testUpdate('badMode', '<div class="content">X</div>')
     expect(window.console.error).toHaveBeenCalledWith('Bad updateMode: badMode')
   })
@@ -759,12 +753,12 @@ describe('Test Ajax.sendRequest', function () {
       method: 'GET'
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().method).toEqual('GET')
+    expect(fetchMock.requests.mostRecent().method).toEqual('GET')
   })
 
   it('Send request with onBeforeSend option', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
+    const callbackSuccess = vi.fn()
+    const callbackBeforeSend = vi.fn()
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -786,8 +780,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request canceled by onBeforeSend option', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
+    const callbackSuccess = vi.fn()
+    const callbackBeforeSend = vi.fn()
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -810,10 +804,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with onValidate option', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackValidate = jasmine.createSpy('validate')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
-    const eventBeforeSend = jasmine.createSpy('event-before-send')
+    const callbackSuccess = vi.fn()
+    const callbackValidate = vi.fn()
+    const callbackBeforeSend = vi.fn()
+    const eventBeforeSend = vi.fn()
 
     on('ec-crud-ajax-before-send', function (event) {
       eventBeforeSend()
@@ -838,7 +832,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackValidate).toHaveBeenCalledBefore(eventBeforeSend)
     expect(eventBeforeSend).toHaveBeenCalledBefore(callbackBeforeSend)
     expect(callbackBeforeSend).toHaveBeenCalledBefore(callbackSuccess)
@@ -848,11 +842,11 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request canceled by onValidate option', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackValidate = jasmine.createSpy('validate')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
-    const eventBeginning = jasmine.createSpy('event-beginning')
-    const eventBeforeSend = jasmine.createSpy('event-before-send')
+    const callbackSuccess = vi.fn()
+    const callbackValidate = vi.fn()
+    const callbackBeforeSend = vi.fn()
+    const eventBeginning = vi.fn()
+    const eventBeforeSend = vi.fn()
 
     on('ec-crud-ajax', function (event) {
       eventBeginning()
@@ -880,7 +874,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeNull()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined() // No request is sent
+    expect(fetchMock.requests.mostRecent()).toBeUndefined() // No request is sent
     expect(callbackValidate).toHaveBeenCalled()
     expect(eventBeginning).toHaveBeenCalled()
     expect(eventBeforeSend).not.toHaveBeenCalled() // The event is not dispatched
@@ -892,11 +886,11 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request without onValidate option', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackComplete = jasmine.createSpy('complete')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
-    const eventBeginning = jasmine.createSpy('event-beginning')
-    const eventBeforeSend = jasmine.createSpy('event-before-send')
+    const callbackSuccess = vi.fn()
+    const callbackComplete = vi.fn()
+    const callbackBeforeSend = vi.fn()
+    const eventBeginning = vi.fn()
+    const eventBeforeSend = vi.fn()
 
     on('ec-crud-ajax', function (event) {
       eventBeginning()
@@ -922,7 +916,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(eventBeginning).toHaveBeenCalledBefore(eventBeforeSend)
     expect(eventBeforeSend).toHaveBeenCalledBefore(callbackBeforeSend)
     expect(callbackBeforeSend).toHaveBeenCalledBefore(callbackSuccess)
@@ -934,10 +928,10 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with callbacks without parameter', async function () {
-    const callbackValidate = jasmine.createSpy('validate')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackValidate = vi.fn()
+    const callbackBeforeSend = vi.fn()
+    const callbackSuccess = vi.fn()
+    const callbackComplete = vi.fn()
 
     const response = await ajax.sendRequest({
       url: '/goodRequest',
@@ -957,8 +951,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Test ec-crud-ajax-before-send event', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
+    const callbackSuccess = vi.fn()
+    const callbackBeforeSend = vi.fn()
 
     on('ec-crud-ajax-before-send', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -983,8 +977,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request canceled by ec-crud-ajax-before-send event', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
+    const callbackSuccess = vi.fn()
+    const callbackBeforeSend = vi.fn()
 
     on('ec-crud-ajax-before-send', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -1010,8 +1004,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Test ec-crud-ajax event', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeginning = jasmine.createSpy('beginning')
+    const callbackSuccess = vi.fn()
+    const callbackBeginning = vi.fn()
 
     on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -1036,8 +1030,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request canceled by ec-crud-ajax event', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeginning = jasmine.createSpy('beginning')
+    const callbackSuccess = vi.fn()
+    const callbackBeginning = vi.fn()
 
     on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -1063,8 +1057,8 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with options changed by ec-crud-ajax event', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackBeginning = jasmine.createSpy('beginning')
+    const callbackSuccess = vi.fn()
+    const callbackBeginning = vi.fn()
 
     on('ec-crud-ajax', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -1083,7 +1077,7 @@ describe('Test Ajax.sendRequest', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().params).toEqual('BODY ADDED BY EVENT')
+    expect(fetchMock.requests.mostRecent().params).toEqual('BODY ADDED BY EVENT')
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackBeginning).toHaveBeenCalled()
 
@@ -1091,13 +1085,13 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with text responseDataType', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/goodRequest',
       responseDataType: 'text',
       onSuccess: function (data, response) {
-        expect(data).toBeInstanceOf(String)
+        expect(data).toBeTypeOf('string')
         expect(data).toEqual('CONTENT')
         expect(response).toBeInstanceOf(Response)
         callbackSuccess()
@@ -1108,7 +1102,7 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with json responseDataType', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/resultJSON',
@@ -1125,9 +1119,9 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with json responseDataType and bad result', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackError = jasmine.createSpy('error')
-    const callbackCatch = jasmine.createSpy('catch')
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+    const callbackCatch = vi.fn()
 
     await ajax.sendRequest({
       url: '/badJSON',
@@ -1151,7 +1145,7 @@ describe('Test Ajax.sendRequest', function () {
   })
 
   it('Send request with no responseDataType', async function () {
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/goodRequest',
@@ -1168,7 +1162,7 @@ describe('Test Ajax.sendRequest', function () {
 
   it('Send request with SCRIPT tag in response', async function () {
     document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/resultJavaScript',
@@ -1186,7 +1180,7 @@ describe('Test Ajax.sendRequest', function () {
 
   async function testUpdate (updateMode, expectedContent) {
     document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test"><div class="content">X</div></div>')
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendRequest({
       url: '/goodRequest',
@@ -1206,17 +1200,16 @@ describe('Test Ajax.sendRequest', function () {
 
 describe('Test Ajax.click', function () {
   beforeEach(function () {
-    jasmine.Ajax.install()
-    addJasmineAjaxFormDataSupport()
+    fetchMock.install()
 
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
       responseText: 'CONTENT'
     })
   })
 
   afterEach(function () {
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
   })
@@ -1224,7 +1217,7 @@ describe('Test Ajax.click', function () {
   it('Send request with button', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.click('#buttonToTest', {
       url: '/goodRequest',
@@ -1237,14 +1230,14 @@ describe('Test Ajax.click', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with button and Element', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.click(document.querySelector('#buttonToTest'), {
       url: '/goodRequest',
@@ -1257,14 +1250,14 @@ describe('Test Ajax.click', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with button and jQuery object', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest">Go !</button>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.click(fakeJQuery('#buttonToTest'), {
       url: '/goodRequest',
@@ -1277,14 +1270,14 @@ describe('Test Ajax.click', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with button and data-*', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button id="buttonToTest" class="html-test" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</button>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_success', function (data, response) {
       callbackSuccess()
@@ -1292,16 +1285,16 @@ describe('Test Ajax.click', function () {
 
     await ajax.click('#buttonToTest')
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with button and data-* and options', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button id="buttonToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
 
-    const callbackSuccess1 = jasmine.createSpy('success1')
-    const callbackSuccess2 = jasmine.createSpy('success2')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackSuccess1 = vi.fn()
+    const callbackSuccess2 = vi.fn()
+    const callbackComplete = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_success_1', function (data, response) {
       callbackSuccess1()
@@ -1318,8 +1311,8 @@ describe('Test Ajax.click', function () {
       }
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('PUT')
     expect(callbackSuccess1).toHaveBeenCalled()
     expect(callbackSuccess2).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -1334,7 +1327,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
   })
 
   it('Send auto-request with button and child', async function () {
@@ -1346,7 +1339,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
   })
 
   it('Send auto-request with button canceled', async function () {
@@ -1361,7 +1354,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-ajax-click-auto-before', '#clickToTest')
   })
@@ -1379,7 +1372,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-ajax-click-auto-before', '#clickToTest')
   })
@@ -1387,7 +1380,7 @@ describe('Test Ajax.click', function () {
   it('Send auto-request canceled by onValidate option', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="clickToTest" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-validate="my_callback_on_validate">Go !</button>')
 
-    const callbackValidate = jasmine.createSpy('validate')
+    const callbackValidate = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_validate', function (options) {
       callbackValidate()
@@ -1400,7 +1393,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackValidate).toHaveBeenCalled()
 
     off('ec-crud-ajax-click-auto-before', '#clickToTest')
@@ -1408,7 +1401,7 @@ describe('Test Ajax.click', function () {
 
   it('Send auto-request with button and error', async function () {
     document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest">Go !</a>')
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
 
     document.querySelector('#buttonToTest').click()
 
@@ -1416,7 +1409,7 @@ describe('Test Ajax.click', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(window.console.error).toHaveBeenCalledWith(new TypeError('Value required: url'))
   })
 })
@@ -1428,17 +1421,16 @@ describe('Test allowCrossOrigin option with data attributes', function () {
   ]
 
   beforeEach(function () {
-    jasmine.Ajax.install()
-    addJasmineAjaxFormDataSupport()
+    fetchMock.install()
 
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
       responseText: 'CONTENT'
     })
   })
 
   afterEach(function () {
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     off('ec-crud-ajax-form-complete')
     off('ec-crud-ajax-form-cancel')
@@ -1448,26 +1440,26 @@ describe('Test allowCrossOrigin option with data attributes', function () {
     it('Attribute is ignored by click: ' + attribute, async function () {
       document.body.insertAdjacentHTML('beforeend', '<button class="html-test" id="buttonToTest" data-ec-crud-ajax-url="http://test.demo/goodRequest" ' + attribute + '>Go !</button>')
 
-      await expectAsync(ajax.click('#buttonToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
-      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      await expect(ajax.click('#buttonToTest', {})).rejects.toEqual(expect.stringContaining('Cross-origin request forbidden'))
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
     })
 
     it('Attribute is ignored by link: ' + attribute, async function () {
       document.body.insertAdjacentHTML('beforeend', '<a href="http://test.demo/goodRequest" class="html-test" id="linkToTest" ' + attribute + '>Go !</a>')
 
-      await expectAsync(ajax.link('#linkToTest', {})).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
-      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      await expect(ajax.link('#linkToTest', {})).rejects.toEqual(expect.stringContaining('Cross-origin request forbidden'))
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
     })
 
     it('Attribute is ignored by sendForm: ' + attribute, async function () {
       document.body.insertAdjacentHTML('beforeend', '<form action="http://test.demo/goodRequest" method="POST" class="html-test" id="formToTest" ' + attribute + '></form>')
-      const callbackFormComplete = jasmine.createSpy('form_complete')
-      const callbackFormCancel = jasmine.createSpy('form_cancel')
+      const callbackFormComplete = vi.fn()
+      const callbackFormCancel = vi.fn()
       on('ec-crud-ajax-form-complete', () => callbackFormComplete())
       on('ec-crud-ajax-form-cancel', () => callbackFormCancel())
 
-      await expectAsync(ajax.sendForm('#formToTest')).toBeRejectedWith(jasmine.stringContaining('Cross-origin request forbidden'))
-      expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+      await expect(ajax.sendForm('#formToTest')).rejects.toEqual(expect.stringContaining('Cross-origin request forbidden'))
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
       expect(callbackFormComplete).toHaveBeenCalledTimes(1)
       expect(callbackFormCancel).not.toHaveBeenCalled()
     })
@@ -1479,23 +1471,22 @@ describe('Test allowCrossOrigin option with data attributes', function () {
     const response = await ajax.link('#linkToTest', { allowCrossOrigin: true })
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('http://test.demo/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('http://test.demo/goodRequest')
   })
 })
 
 describe('Test Ajax.link', function () {
   beforeEach(function () {
-    jasmine.Ajax.install()
-    addJasmineAjaxFormDataSupport()
+    fetchMock.install()
 
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
       responseText: 'CONTENT'
     })
   })
 
   afterEach(function () {
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
   })
@@ -1503,7 +1494,7 @@ describe('Test Ajax.link', function () {
   it('Send request with link', async function () {
     document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.link('#linkToTest', {
       onSuccess: function (data, response) {
@@ -1515,14 +1506,14 @@ describe('Test Ajax.link', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with link and Element', async function () {
     document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.link(document.querySelector('#linkToTest'), {
       onSuccess: function (data, response) {
@@ -1534,14 +1525,14 @@ describe('Test Ajax.link', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with link and jQuery object', async function () {
     document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" class="html-test" id="linkToTest">Go !</a>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.link(fakeJQuery('#linkToTest'), {
       onSuccess: function (data, response) {
@@ -1553,14 +1544,14 @@ describe('Test Ajax.link', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
   it('Send request with link and data-*', async function () {
     document.body.insertAdjacentHTML('beforeend', '<a href="/goodRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success">Go !</a>')
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_success', function (data, response) {
       callbackSuccess()
@@ -1568,7 +1559,7 @@ describe('Test Ajax.link', function () {
 
     await ajax.link('#linkToTest')
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -1576,9 +1567,9 @@ describe('Test Ajax.link', function () {
     document.body.insertAdjacentHTML('beforeend', '<a href="/badRequest" id="linkToTest" class="html-test" data-ec-crud-ajax-on-success="my_callback_on_success_1" data-ec-crud-ajax-method="PUT" data-ec-crud-ajax-url="/goodRequest">Go !</a>')
     // href is overridden by url option
 
-    const callbackSuccess1 = jasmine.createSpy('success1')
-    const callbackSuccess2 = jasmine.createSpy('success2')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackSuccess1 = vi.fn()
+    const callbackSuccess2 = vi.fn()
+    const callbackComplete = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_success_1', function (data, response) {
       callbackSuccess1()
@@ -1595,8 +1586,8 @@ describe('Test Ajax.link', function () {
       }
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('PUT')
     expect(callbackSuccess1).toHaveBeenCalled()
     expect(callbackSuccess2).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -1611,7 +1602,7 @@ describe('Test Ajax.link', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
   })
 
   it('Send auto-request with link and child', async function () {
@@ -1623,7 +1614,7 @@ describe('Test Ajax.link', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
   })
 
   it('Send auto-request with link canceled', async function () {
@@ -1638,14 +1629,14 @@ describe('Test Ajax.link', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-ajax-link-auto-before', '#linkToTest')
   })
 
   it('Send auto-request with link and error', async function () {
     document.body.insertAdjacentHTML('beforeend', '<a class="html-test" data-ec-crud-toggle="ajax-link" id="linkToTest">Go !</a>')
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
 
     document.querySelector('#linkToTest').click()
 
@@ -1653,31 +1644,29 @@ describe('Test Ajax.link', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(window.console.error).toHaveBeenCalledWith(new TypeError('Value required: url'))
   })
 })
 
 describe('Test Ajax.form', function () {
   beforeEach(function () {
-    jasmine.Ajax.install()
-    addJasmineAjaxFormDataSupport()
+    fetchMock.install()
 
-    jasmine.Ajax.stubRequest(/goodRequest/).andReturn({
+    fetchMock.stubRequest(/goodRequest/).andReturn({
       status: 200,
       responseText: 'CONTENT'
     })
 
-    jasmine.Ajax.stubRequest(/error404/).andReturn({
+    fetchMock.stubRequest(/error404/).andReturn({
       status: 404,
       statusText: 'Not Found',
-      response: 'Page not found !',
       responseText: 'Page not found !'
     })
   })
 
   afterEach(function () {
-    jasmine.Ajax.uninstall()
+    fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
     off('ec-crud-ajax-form-before')
@@ -1691,9 +1680,9 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackFormBefore = vi.fn()
+    const callbackFormComplete = vi.fn()
+    const callbackSuccess = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
@@ -1712,9 +1701,9 @@ describe('Test Ajax.form', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackFormBefore).toHaveBeenCalled()
     expect(callbackFormComplete).toHaveBeenCalled()
     expect(callbackSuccess).toHaveBeenCalled()
@@ -1725,7 +1714,7 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
+    const callbackFormComplete = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       event.preventDefault()
@@ -1745,8 +1734,8 @@ describe('Test Ajax.form', function () {
   it('Send request with form: ec-crud-ajax-form-complete is dispatched and ec-crud-ajax-form-cancel is not dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
@@ -1758,7 +1747,7 @@ describe('Test Ajax.form', function () {
     const response = await ajax.sendForm('#formToTest')
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackFormComplete).toHaveBeenCalledTimes(1)
     expect(callbackFormCancel).not.toHaveBeenCalled()
   })
@@ -1766,8 +1755,8 @@ describe('Test Ajax.form', function () {
   it('Send request with form with error: ec-crud-ajax-form-complete is dispatched and ec-crud-ajax-form-cancel is not dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/error404" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
@@ -1786,8 +1775,8 @@ describe('Test Ajax.form', function () {
   it('Send request with form canceled by ec-crud-ajax-form-before event: ec-crud-ajax-form-cancel is dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       event.preventDefault()
@@ -1803,7 +1792,7 @@ describe('Test Ajax.form', function () {
     const response = await ajax.sendForm('#formToTest')
 
     expect(response).toBeNull()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackFormComplete).not.toHaveBeenCalled()
     expect(callbackFormCancel).toHaveBeenCalledTimes(1)
   })
@@ -1811,9 +1800,9 @@ describe('Test Ajax.form', function () {
   it('Send request with form stopped by onValidate: ec-crud-ajax-form-cancel is dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormBefore = vi.fn()
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
@@ -1833,7 +1822,7 @@ describe('Test Ajax.form', function () {
     })
 
     expect(response).toBeNull()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackFormBefore).toHaveBeenCalledTimes(1)
     expect(callbackFormComplete).not.toHaveBeenCalled()
     expect(callbackFormCancel).toHaveBeenCalledTimes(1)
@@ -1842,10 +1831,10 @@ describe('Test Ajax.form', function () {
   it('Send request with form and callbacks without parameter', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackValidate = jasmine.createSpy('validate')
-    const callbackBeforeSend = jasmine.createSpy('beforeSend')
-    const callbackSuccess = jasmine.createSpy('success')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackValidate = vi.fn()
+    const callbackBeforeSend = vi.fn()
+    const callbackSuccess = vi.fn()
+    const callbackComplete = vi.fn()
 
     const response = await ajax.sendForm('#formToTest', {
       onValidate: function () {
@@ -1857,7 +1846,7 @@ describe('Test Ajax.form', function () {
     })
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(callbackValidate).toHaveBeenCalledBefore(callbackBeforeSend)
     expect(callbackBeforeSend).toHaveBeenCalledBefore(callbackSuccess)
     expect(callbackSuccess).toHaveBeenCalledBefore(callbackComplete)
@@ -1867,8 +1856,8 @@ describe('Test Ajax.form', function () {
   it('Send request with form stopped by onBeforeSend: ec-crud-ajax-form-cancel is dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
@@ -1884,7 +1873,7 @@ describe('Test Ajax.form', function () {
     })
 
     expect(response).toBeNull()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackFormComplete).not.toHaveBeenCalled()
     expect(callbackFormCancel).toHaveBeenCalledTimes(1)
   })
@@ -1892,8 +1881,8 @@ describe('Test Ajax.form', function () {
   it('Send request with form canceled by ec-crud-ajax-before-send event: ec-crud-ajax-form-cancel is dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-before-send', function (event) {
       event.preventDefault()
@@ -1908,7 +1897,7 @@ describe('Test Ajax.form', function () {
     const response = await ajax.sendForm('#formToTest')
 
     expect(response).toBeNull()
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackFormComplete).not.toHaveBeenCalled()
     expect(callbackFormCancel).toHaveBeenCalledTimes(1)
   })
@@ -1916,9 +1905,9 @@ describe('Test Ajax.form', function () {
   it('Send request with form without action: promise rejected, neither ec-crud-ajax-form-complete nor ec-crud-ajax-form-cancel is dispatched', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackFormCancel = jasmine.createSpy('form_cancel')
+    const callbackFormBefore = vi.fn()
+    const callbackFormComplete = vi.fn()
+    const callbackFormCancel = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
@@ -1930,9 +1919,9 @@ describe('Test Ajax.form', function () {
       callbackFormCancel()
     })
 
-    await expectAsync(ajax.sendForm('#formToTest')).toBeRejectedWith(new TypeError('Value required: url'))
+    await expect(ajax.sendForm('#formToTest')).rejects.toEqual(new TypeError('Value required: url'))
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(callbackFormBefore).toHaveBeenCalledTimes(1)
     expect(callbackFormComplete).not.toHaveBeenCalled()
     expect(callbackFormCancel).not.toHaveBeenCalled()
@@ -1942,7 +1931,7 @@ describe('Test Ajax.form', function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="hidden" name="_token" value="my-csrf-token" /><input type="text" name="var1" /></form>')
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
+    const callbackFormBefore = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       expect(event.detail.options).toBeInstanceOf(Object)
@@ -1961,13 +1950,13 @@ describe('Test Ajax.form', function () {
     const response = await promise
 
     const requestHeaders = {}
-    Object.entries(jasmine.Ajax.requests.mostRecent().requestHeaders).forEach((header) => {
+    Object.entries(fetchMock.requests.mostRecent().requestHeaders).forEach((header) => {
       requestHeaders[header[0].toLowerCase()] = header[1]
     })
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['_token', 'my-csrf-token'], ['var1', 'My value 1']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['_token', 'my-csrf-token'], ['var1', 'My value 1']])
     expect(requestHeaders['x-test']).toEqual('1')
     expect(callbackFormBefore).toHaveBeenCalled()
   })
@@ -1977,9 +1966,9 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackFormBefore = vi.fn()
+    const callbackFormComplete = vi.fn()
+    const callbackComplete = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
@@ -1998,9 +1987,9 @@ describe('Test Ajax.form', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackFormBefore).toHaveBeenCalled()
     expect(callbackFormComplete).toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -2011,8 +2000,8 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackFormComplete = jasmine.createSpy('form_complete')
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackFormComplete = vi.fn()
+    const callbackSuccess = vi.fn()
 
     on('ec-crud-ajax-form-complete', function (event) {
       callbackFormComplete()
@@ -2036,7 +2025,7 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.sendForm(document.querySelector('#formToTest'), {
       onSuccess: function (data, response) {
@@ -2048,9 +2037,9 @@ describe('Test Ajax.form', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -2059,7 +2048,7 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     const promise = ajax.sendForm(fakeJQuery('#formToTest'), {
       onSuccess: function (data, response) {
@@ -2071,9 +2060,9 @@ describe('Test Ajax.form', function () {
     const response = await promise
 
     expect(response).toBeInstanceOf(Response)
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -2083,7 +2072,7 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest option[value=val2A]').selected = true
     document.querySelector('#formToTest option[value=val2C]').selected = true
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendForm('#formToTest', {
       onSuccess: function (data, response) {
@@ -2091,9 +2080,9 @@ describe('Test Ajax.form', function () {
       }
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2[]', 'val2A'], ['var2[]', 'val2C']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2[]', 'val2A'], ['var2[]', 'val2C']])
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -2102,7 +2091,7 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
 
     await ajax.sendForm('#formToTest', {
       onSuccess: function (data, response) {
@@ -2110,9 +2099,9 @@ describe('Test Ajax.form', function () {
       }
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('PUT')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -2121,16 +2110,16 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackSuccess = jasmine.createSpy('success')
+    const callbackSuccess = vi.fn()
     callbackManager.registerCallback('my_callback_on_success', function (data, response) {
       callbackSuccess()
     })
 
     await ajax.sendForm('#formToTest')
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
@@ -2140,9 +2129,9 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackSuccess1 = jasmine.createSpy('success1')
-    const callbackSuccess2 = jasmine.createSpy('success2')
-    const callbackComplete = jasmine.createSpy('complete')
+    const callbackSuccess1 = vi.fn()
+    const callbackSuccess2 = vi.fn()
+    const callbackComplete = vi.fn()
 
     callbackManager.registerCallback('my_callback_on_success_1', function (data, response) {
       callbackSuccess1()
@@ -2159,9 +2148,9 @@ describe('Test Ajax.form', function () {
       }
     })
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('PUT')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('PUT')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess1).toHaveBeenCalled()
     expect(callbackSuccess2).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
@@ -2172,8 +2161,8 @@ describe('Test Ajax.form', function () {
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
     document.querySelector('#formToTest input[name=var2]').value = 'My value 2'
 
-    const callbackFormBefore = jasmine.createSpy('form_before')
-    const callbackFormComplete = jasmine.createSpy('form_complete')
+    const callbackFormBefore = vi.fn()
+    const callbackFormComplete = vi.fn()
 
     on('ec-crud-ajax-form-before', function (event) {
       callbackFormBefore()
@@ -2188,9 +2177,9 @@ describe('Test Ajax.form', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent().url).toMatch('/goodRequest')
-    expect(jasmine.Ajax.requests.mostRecent().method).toBe('POST')
-    expect(jasmine.Ajax.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']]) // Parsed by addJasmineAjaxFormDataSupport
+    expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+    expect(fetchMock.requests.mostRecent().method).toBe('POST')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackFormBefore).toHaveBeenCalled()
     expect(callbackFormComplete).toHaveBeenCalled()
   })
@@ -2209,14 +2198,14 @@ describe('Test Ajax.form', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
 
     off('ec-crud-ajax-form-auto-before', '#formToTest')
   })
 
   it('Send auto-request with form and error', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form  method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><button type="submit"></button></form>')
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
 
     document.querySelector('#formToTest button[type="submit"]').click()
 
@@ -2224,7 +2213,7 @@ describe('Test Ajax.form', function () {
       return false
     }, 500)
 
-    expect(jasmine.Ajax.requests.mostRecent()).toBeUndefined()
+    expect(fetchMock.requests.mostRecent()).toBeUndefined()
     expect(window.console.error).toHaveBeenCalledWith(new TypeError('Value required: url'))
   })
 })
@@ -2295,9 +2284,9 @@ describe('Test Ajax.updateDom', function () {
   })
 
   it('Update with "update" mode and ec-crud-ajax-update-dom-after event - with scopes', function () {
-    const callbackCalled1 = jasmine.createSpy('called1')
-    const callbackCalled2 = jasmine.createSpy('called2')
-    const callbackNotCalled = jasmine.createSpy('not-called')
+    const callbackCalled1 = vi.fn()
+    const callbackCalled2 = vi.fn()
+    const callbackNotCalled = vi.fn()
 
     on('ec-crud-ajax-update-dom-before', function (event) {
       callbackCalled1()
@@ -2321,7 +2310,7 @@ describe('Test Ajax.updateDom', function () {
   }
 
   it('Update with bad mode', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     ajax.updateDom('#container .content', 'badMode', 'OK')
     expect(window.console.error).toHaveBeenCalledWith('Bad updateMode: badMode')
     expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">X</div>')
@@ -2337,19 +2326,3 @@ describe('Test Ajax.updateDom', function () {
     expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">OK</div>')
   })
 })
-
-function addJasmineAjaxFormDataSupport () {
-  jasmine.Ajax.addCustomParamParser({
-    test: function (xhr) {
-      return xhr.params instanceof FormData
-    },
-    parse: function (params) {
-      const array = []
-      params.forEach((value, key) => {
-        array.push([key, value])
-      })
-
-      return array
-    }
-  })
-}

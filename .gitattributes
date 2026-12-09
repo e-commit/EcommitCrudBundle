@@ -4,10 +4,10 @@
 /.gitignore export-ignore
 /.php-cs-fixer.dist.php export-ignore
 /eslint.config.mjs export-ignore
-/karma.conf.js export-ignore
 /phpstan-baseline.neon export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /tests export-ignore
+/vitest.config.mjs export-ignore
 /webpack.config.js export-ignore
 /webpack-encore-config.js export-ignore

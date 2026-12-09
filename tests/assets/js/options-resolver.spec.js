@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import * as optionsRevolser from '@ecommit/crud-bundle/js/options-resolver.js'
 import { fakeJQuery } from './dom.js'
 

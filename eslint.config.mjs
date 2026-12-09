@@ -10,10 +10,8 @@ export default [
             globals: {
                 ...globals.browser,
                 ...globals.node,
-                ...globals.jasmine,
                 Atomics: 'readonly',
-                SharedArrayBuffer: 'readonly',
-                jasmine: true
+                SharedArrayBuffer: 'readonly'
             }
         },
 

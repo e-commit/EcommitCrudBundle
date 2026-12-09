@@ -7,12 +7,13 @@
  * file that was distributed with this source code.
  */
 
+import { describe, expect, it, vi } from 'vitest'
 import runCallback from '@ecommit/crud-bundle/js/callback.js'
 import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
 
 describe('Test callback', function () {
   it('Test callback with function', function () {
-    const callback = jasmine.createSpy('callback')
+    const callback = vi.fn()
 
     runCallback(function (arg) {
       callback(arg)
@@ -22,7 +23,7 @@ describe('Test callback', function () {
   })
 
   it('Test callback with string', function () {
-    const myCallback = jasmine.createSpy('callback')
+    const myCallback = vi.fn()
     callbackManager.registerCallback('my_callback', function (arg) {
       myCallback(arg)
     })
@@ -34,17 +35,17 @@ describe('Test callback', function () {
   })
 
   it('Test callback with string - Callback not registered', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     runCallback('my_callback_never_registered', 3)
     expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback_never_registered')
   })
 
   it('Test callback with sub array', function () {
-    const callback1 = jasmine.createSpy('callback1')
-    const callback2 = jasmine.createSpy('callback2')
-    const callback3 = jasmine.createSpy('callback3')
-    const callback4 = jasmine.createSpy('callback4')
-    const callback5 = jasmine.createSpy('callback5')
+    const callback1 = vi.fn()
+    const callback2 = vi.fn()
+    const callback3 = vi.fn()
+    const callback4 = vi.fn()
+    const callback5 = vi.fn()
 
     runCallback([
       function () {
@@ -76,11 +77,11 @@ describe('Test callback', function () {
   })
 
   it('Test callback with priorities', function () {
-    const callback1 = jasmine.createSpy('callback1')
-    const callback2 = jasmine.createSpy('callback2')
-    const callback3 = jasmine.createSpy('callback3')
-    const callback4 = jasmine.createSpy('callback4')
-    const callback5 = jasmine.createSpy('callback5')
+    const callback1 = vi.fn()
+    const callback2 = vi.fn()
+    const callback3 = vi.fn()
+    const callback4 = vi.fn()
+    const callback5 = vi.fn()
 
     callbackManager.registerCallback('my_callback3', function (arg) {
       callback3(arg)
@@ -135,7 +136,7 @@ describe('Test callback', function () {
   })
 
   it('Test callback with many arguments', function () {
-    const callback = jasmine.createSpy('callback')
+    const callback = vi.fn()
 
     runCallback(function (arg1, arg2) {
       callback(arg1, arg2)

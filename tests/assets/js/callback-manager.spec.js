@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
 
 describe('Test callback manager', function () {
@@ -15,58 +16,58 @@ describe('Test callback manager', function () {
   })
 
   it('Test registerCallback with invalid name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.registerCallback(function () {}, function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
   it('Test registerCallback with null name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.registerCallback(null, function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
   it('Test registerCallback with invalid callback', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.registerCallback('my_callback', 'callback')
     expect(window.console.error).toHaveBeenCalledWith('Invalid callback my_callback')
   })
 
   it('Test registerCallback with null callback', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.registerCallback('my_callback', null)
     expect(window.console.error).toHaveBeenCalledWith('Invalid callback my_callback')
   })
 
   it('Test isCallbackRegistered with invalid name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.isCallbackRegistered(function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
   it('Test isCallbackRegistered with null name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.isCallbackRegistered(null)
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
   it('Test isCallbackRegistered with found callback', function () {
     callbackManager.registerCallback('my_callback', function () {})
-    expect(callbackManager.isCallbackRegistered('my_callback')).toBeTrue()
+    expect(callbackManager.isCallbackRegistered('my_callback')).toBe(true)
   })
 
   it('Test isCallbackRegistered with not found callback', function () {
-    expect(callbackManager.isCallbackRegistered('my_callback')).toBeFalse()
+    expect(callbackManager.isCallbackRegistered('my_callback')).toBe(false)
   })
 
   it('Test getRegisteredCallback with invalid name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.getRegisteredCallback(function () {})
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
 
   it('Test getRegisteredCallback with null name', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     callbackManager.getRegisteredCallback(null)
     expect(window.console.error).toHaveBeenCalledWith('Bad name')
   })
@@ -78,7 +79,7 @@ describe('Test callback manager', function () {
   })
 
   it('Test getRegisteredCallback with not found callback', function () {
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     const callback = callbackManager.getRegisteredCallback('my_callback')
     expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback')
     expect(callback).toBeNull()
@@ -86,8 +87,8 @@ describe('Test callback manager', function () {
 
   ;['constructor', 'sort', 'length', 'toString', '__proto__'].forEach((name) => {
     it('Test native property name: ' + name, function () {
-      spyOn(window.console, 'error')
-      expect(callbackManager.isCallbackRegistered(name)).toBeFalse()
+      vi.spyOn(window.console, 'error').mockImplementation(() => {})
+      expect(callbackManager.isCallbackRegistered(name)).toBe(false)
       expect(callbackManager.getRegisteredCallback(name)).toBeNull()
       expect(window.console.error).toHaveBeenCalledWith('Callback not found: ' + name)
 
@@ -103,7 +104,7 @@ describe('Test callback manager', function () {
 
     callbackManager.clear()
 
-    spyOn(window.console, 'error')
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
     const callback = callbackManager.getRegisteredCallback('my_callback')
     expect(window.console.error).toHaveBeenCalledWith('Callback not found: my_callback')
     expect(callback).toBeNull()
