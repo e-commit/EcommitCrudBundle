@@ -2324,5 +2324,29 @@ describe('Test Ajax.updateDom', function () {
   it('Update with "update" mode and jQuery object', function () {
     ajax.updateDom(fakeJQuery('#container .content'), 'update', 'OK')
     expect(document.querySelector('#container').innerHTML).toEqual('<div class="content">OK</div>')
+  });
+
+  ['update', 'before', 'after', 'prepend', 'append'].forEach((updateMode) => {
+    it('Update with "' + updateMode + '" mode: ec-crud-ajax-update-dom-after event is received by document', function () {
+      const callbackAfter = vi.fn()
+      on('ec-crud-ajax-update-dom-after', callbackAfter)
+
+      ajax.updateDom('#container .content', updateMode, 'OK')
+      expect(callbackAfter).toHaveBeenCalledTimes(1)
+    })
+  });
+
+  ['before', 'after', 'prepend', 'append'].forEach((updateMode) => {
+    it('Update with "' + updateMode + '" mode: existing elements are kept', function () {
+      const element = document.querySelector('#container .content')
+      element.insertAdjacentHTML('beforeend', '<input type="text">')
+      const input = element.querySelector('input')
+      input.value = 'Typed value'
+
+      ajax.updateDom(element, updateMode, 'OK')
+      expect(element.isConnected).toBe(true)
+      expect(input.isConnected).toBe(true)
+      expect(input.value).toBe('Typed value')
+    })
   })
 })

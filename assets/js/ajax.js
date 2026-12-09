@@ -356,16 +356,17 @@ export function updateDom (element, updateMode, content) {
   updateMode = eventBefore.detail.updateMode
   content = eventBefore.detail.content
 
+  // insertAdjacentHTML: the existing elements are kept (not recreated from their HTML) and stay in the page
   if (updateMode === 'update') {
     element.innerHTML = content
   } else if (updateMode === 'before') {
-    element.outerHTML = content + element.outerHTML
+    element.insertAdjacentHTML('beforebegin', content)
   } else if (updateMode === 'after') {
-    element.outerHTML = element.outerHTML + content
+    element.insertAdjacentHTML('afterend', content)
   } else if (updateMode === 'prepend') {
-    element.innerHTML = content + element.innerHTML
+    element.insertAdjacentHTML('afterbegin', content)
   } else if (updateMode === 'append') {
-    element.innerHTML = element.innerHTML + content
+    element.insertAdjacentHTML('beforeend', content)
   } else {
     console.error('Bad updateMode: ' + updateMode)
 
