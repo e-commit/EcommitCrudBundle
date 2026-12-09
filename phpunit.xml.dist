@@ -5,6 +5,8 @@
     <env name="KERNEL_CLASS" value="Ecommit\CrudBundle\Tests\Functional\App\Kernel"/>
     <env name="APP_ENV" value="test"/>
     <server name="PANTHER_WEB_SERVER_DIR" value="./tests/Functional/App/public"/>
+    <!-- @legacy PHP < 8.4: see tests/Functional/App/public/router.php (the path is relative to PANTHER_WEB_SERVER_DIR) -->
+    <server name="PANTHER_WEB_SERVER_ROUTER" value="router.php"/>
     <ini name="intl.default_locale" value="en"/>
   </php>
   <extensions>
