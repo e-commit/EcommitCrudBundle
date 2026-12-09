@@ -36,7 +36,8 @@ var callbacks = [
     'my_callback_name' //Callback enregistré par nom (voir méthode 2 plus haut)
 ];
 
-//Gestion des priorités (priorité par défaut = 0)
+//Gestion des priorités (priorité par défaut = 0). La priorité la plus haute est exécutée en premier.
+//À priorité égale, les callbacks sont exécutés dans l'ordre de déclaration.
 var callbacks = [
     //Callback 1
     {

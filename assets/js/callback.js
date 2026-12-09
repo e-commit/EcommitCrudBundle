@@ -27,13 +27,9 @@ export default function (callbacks, ...args) {
     addCallbacksToStack(value, newCallbacks)
   })
 
-  newCallbacks.sort(function (a, b) {
-    if (parseInt(a.priority, 10) >= parseInt(b.priority, 10)) {
-      return -1
-    }
-
-    return 1
-  })
+  // Highest priority first. Same priority: order of declaration, as the sort is stable. The comparison must return 0 in
+  // this case: otherwise, the order depends on the browser
+  newCallbacks.sort((a, b) => parseInt(b.priority, 10) - parseInt(a.priority, 10))
 
   newCallbacks.forEach((value) => {
     processCallback(value.callback, args)
