@@ -139,6 +139,17 @@ class EntityAjaxType extends AbstractType
             'max_elements' => 10000,
             'identifier' => null, // Internal
         ]);
+        $resolver->setAllowedTypes('class', 'string');
+        $resolver->setAllowedValues('class', static fn (string $value): bool => class_exists($value));
+        $resolver->setAllowedTypes('route_name', 'string');
+        $resolver->setAllowedTypes('route_parameters', 'array');
+        $resolver->setAllowedTypes('multiple', 'bool');
+        $resolver->setAllowedTypes('em', ['null', 'string']);
+        $resolver->setAllowedTypes('query_builder', ['null', QueryBuilder::class, \Closure::class]);
+        $resolver->setAllowedTypes('choice_label', ['null', 'string', \Closure::class]);
+        $resolver->setAllowedTypes('max_elements', 'int');
+        $resolver->setAllowedValues('max_elements', static fn (int $value): bool => $value >= 0);
+        $resolver->setAllowedTypes('identifier', ['null', 'string']);
 
         $emNormalizer = function (Options $options, ?string $em): ObjectManager {
             if (null !== $em) {

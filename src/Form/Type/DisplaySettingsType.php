@@ -90,6 +90,9 @@ final class DisplaySettingsType extends AbstractType
             'columns_choices',
             'reset_settings_url',
         ]);
+        $resolver->setAllowedTypes('results_per_page_choices', 'int[]');
+        $resolver->setAllowedTypes('columns_choices', 'array');
+        $resolver->setAllowedTypes('reset_settings_url', 'string');
     }
 
     public function getBlockPrefix(): string

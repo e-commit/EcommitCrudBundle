@@ -120,5 +120,9 @@ class EntityAjaxFilter extends AbstractFilter
             'class',
             'route_name',
         ]);
+        $resolver->setAllowedTypes('class', 'string');
+        $resolver->setAllowedValues('class', static fn (string $value): bool => class_exists($value));
+        $resolver->setAllowedTypes('route_name', 'string');
+        $resolver->setAllowedTypes('route_parameters', 'array');
     }
 }

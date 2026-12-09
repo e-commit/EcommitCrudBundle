@@ -63,6 +63,8 @@ final class SearchFormBuilder
             'validation_groups' => null,
             'form_options' => [],
         ]);
+        $resolver->setAllowedTypes('autovalidate', 'bool');
+        $resolver->setAllowedTypes('form_options', 'array');
         $defaultData->configureOptions($resolver);
         /** @var CommonSearcherResolvedOptions $resolvedOptions */
         $resolvedOptions = $resolver->resolve($options);
@@ -148,7 +150,13 @@ final class SearchFormBuilder
                 return null;
             },
         ]);
+        $resolver->setAllowedTypes('column_id', 'string');
+        $resolver->setAllowedTypes('autovalidate', 'bool');
+        $resolver->setAllowedTypes('required', 'bool');
+        $resolver->setAllowedTypes('type_options', 'array');
         $resolver->setAllowedTypes('update_query_builder', ['null', 'callable']);
+        $resolver->setAllowedTypes('search_alias', ['null', 'string']);
+        $resolver->setAllowedTypes('label', ['null', 'bool', 'string', TranslatableInterface::class]);
         $filterService->configureOptions($resolver);
         /** @var CommonFilterResolvedOptions $resolvedOptions */
         $resolvedOptions = $resolver->resolve($options);

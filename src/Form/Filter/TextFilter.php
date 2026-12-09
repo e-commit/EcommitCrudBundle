@@ -114,5 +114,13 @@ class TextFilter extends AbstractFilter
             'max_length' => 255,
             'type' => TextType::class,
         ]);
+        $resolver->setAllowedTypes('starts_with', 'bool');
+        $resolver->setAllowedTypes('ends_with', 'bool');
+        $resolver->setAllowedTypes('min_length', ['null', 'int']);
+        $resolver->setAllowedValues('min_length', static fn (?int $value): bool => null === $value || $value >= 0);
+        $resolver->setAllowedTypes('max_length', ['null', 'int']);
+        $resolver->setAllowedValues('max_length', static fn (?int $value): bool => null === $value || $value >= 1);
+        $resolver->setAllowedTypes('type', 'string');
+        $resolver->setAllowedValues('type', static fn (string $value): bool => is_a($value, FormTypeInterface::class, true));
     }
 }

@@ -20,6 +20,7 @@ use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\EntityToManyToOneSearcher;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -202,6 +203,35 @@ class TextFilterTest extends AbstractFilterTestCase
         }
 
         parent::tearDown();
+    }
+
+    /**
+     * @dataProvider getTestBadOptionsProvider
+     *
+     * @param array<string, mixed> $options
+     */
+    public function testBadOptions(array $options): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.name'));
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, $options); // @phpstan-ignore argument.type (Bad value)
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestBadOptionsProvider(): array
+    {
+        return [
+            [['max_length' => 0]],
+            [['max_length' => '255']],
+            [['min_length' => -1]],
+            [['starts_with' => 'yes']],
+            [['type' => \DateTime::class]],
+            [['required' => 1]],
+            [['label' => 5]],
+        ];
     }
 
     public function testInvalidInput(): void

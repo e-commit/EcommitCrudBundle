@@ -70,5 +70,8 @@ class ChoiceFilter extends AbstractFilter
             'choices' => [],
             'type' => ChoiceType::class,
         ]);
+        $resolver->setAllowedTypes('choices', 'array');
+        $resolver->setAllowedTypes('type', 'string');
+        $resolver->setAllowedValues('type', static fn (string $value): bool => is_a($value, FormTypeInterface::class, true));
     }
 }

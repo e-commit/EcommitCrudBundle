@@ -27,6 +27,7 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Contracts\Service\ResetInterface;
 use Twig\Environment;
@@ -159,6 +160,12 @@ class CrudExtensionTest extends KernelTestCase
             [['cache' => false], ' data-ec-crud-ajax-cache="false"'],
             [['body' => ['var1' => 'value1']], ' data-ec-crud-ajax-body="{&quot;var1&quot;:&quot;value1&quot;}"'],
         ];
+    }
+
+    public function testAjaxAttributesWithBadUpdateMode(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+        $this->crudExtension->ajaxAttributes($this->environment, ['update_mode' => 'replace']); // @phpstan-ignore argument.type (Bad value)
     }
 
     public function testAjaxAttributesWithBadAjaxOptions(): void

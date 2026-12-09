@@ -333,6 +333,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'paginator_links',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $this->nestedOptions($resolver, 'li_attr', static function (OptionsResolver $liResolver): void {
             $liResolver->setDefaults([
                 'first_page' => [],
@@ -373,6 +374,9 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             }
         });
         $resolver->setAllowedTypes('ajax_options', ['null', 'array']);
+        $resolver->setAllowedTypes('page_parameter', 'string');
+        $resolver->setAllowedTypes('nav_attr', 'array');
+        $resolver->setAllowedTypes('ul_attr', 'array');
         $resolver->setAllowedTypes('max_pages_before', 'int');
         $resolver->setAllowedTypes('max_pages_after', 'int');
         $resolver->setAllowedValues('type', ['sliding', 'elastic']);
@@ -468,6 +472,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'th',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $this->nestedOptions($resolver, 'th_attr', static function (OptionsResolver $thResolver): void {
             $thResolver->setDefaults([
                 'not_sortable' => [],
@@ -567,6 +572,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'td',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('escape', 'bool');
         $resolver->setAllowedTypes('repeated_values_string', ['null', 'string']);
         $resolver->setAllowedTypes('td_attr', ['null', 'array']);
@@ -628,6 +634,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'display_settings',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('modal', 'bool');
         /** @var CrudDisplaySettingsResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_display_settings', $options, $crud));
@@ -672,6 +679,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'search_form_start',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('ajax_options', ['array']);
         $resolver->setAllowedTypes('form_attr', ['array']);
         $resolver->addNormalizer('form_attr', function (Options $options, array $value) use ($crud): array {
@@ -729,6 +737,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'search_form_submit',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('button_attr', ['array']);
         /** @var CrudSearchFormSubmitResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_search_form_submit', $options, $crud));
@@ -766,6 +775,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'theme' => $this->theme,
             'block' => 'search_form_reset',
         ]);
+        $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('ajax_options', ['array']);
         $resolver->setAllowedTypes('button_attr', ['array']);
         $resolver->addNormalizer('button_attr', function (Options $options, array $value) use ($crud): array {
@@ -875,6 +885,20 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'options' => null,
         ]);
 
+        $resolver->setAllowedTypes('url', ['null', 'string']);
+        $resolver->setAllowedTypes('update', ['null', 'string']);
+        $resolver->setAllowedTypes('update_mode', ['null', 'string']);
+        $resolver->setAllowedTypes('on_before_send', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('on_success', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('on_error', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('on_complete', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('method', ['null', 'string']);
+        $resolver->setAllowedTypes('query', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('body', ['null', 'string', 'array']);
+        $resolver->setAllowedTypes('cache', ['null', 'bool']);
+        $resolver->setAllowedTypes('options', ['null', 'array']);
+        $resolver->setAllowedValues('update_mode', [null, 'update', 'before', 'after', 'prepend', 'append']);
+
         /** @var AjaxResolvedOptions $resolvedOptions */
         $resolvedOptions = $resolver->resolve($options);
 
@@ -914,6 +938,16 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         }
 
         return $this->renderBlock($environment, $iconTheme, $iconName);
+    }
+
+    /**
+     * Types of the "render", "theme" and "block" options.
+     */
+    private function setRenderAllowedTypes(OptionsResolver $resolver): void
+    {
+        $resolver->setAllowedTypes('render', ['null', 'string']);
+        $resolver->setAllowedTypes('theme', 'string');
+        $resolver->setAllowedTypes('block', 'string');
     }
 
     /**

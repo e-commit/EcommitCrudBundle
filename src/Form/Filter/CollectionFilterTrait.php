@@ -98,5 +98,10 @@ trait CollectionFilterTrait
             'min_elements' => null,
             'max_elements' => 1000,
         ]);
+        $resolver->setAllowedTypes('multiple', 'bool');
+        $resolver->setAllowedTypes('min_elements', ['null', 'int']);
+        $resolver->setAllowedValues('min_elements', static fn (?int $value): bool => null === $value || $value >= 0);
+        $resolver->setAllowedTypes('max_elements', 'int');
+        $resolver->setAllowedValues('max_elements', static fn (int $value): bool => $value >= 0);
     }
 }

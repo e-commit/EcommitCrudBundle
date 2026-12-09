@@ -124,5 +124,6 @@ class DateFilter extends AbstractFilter
         ]);
 
         $resolver->setAllowedTypes('comparator', Comparator::class);
+        $resolver->setAllowedTypes('with_time', 'bool');
     }
 }

@@ -38,7 +38,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  *         |(callable(QueryBuilderInterface, string, mixed, CommonFilterResolvedOptions): mixed)
  *     )|null,
  *     search_alias?: string,
- *     label?: string|TranslatableInterface|null,
+ *     label?: string|TranslatableInterface|false|null,
  * }
  * @phpstan-type CommonFilterResolvedOptions array{
  *     column_id: string,
@@ -48,7 +48,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  *     type_options: array<string, mixed>,
  *     update_query_builder: (callable(\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface, string, mixed, array<string, mixed>): mixed)|null,
  *     search_alias: string,
- *     label: string|TranslatableInterface|null,
+ *     label: string|TranslatableInterface|false|null,
  *     ...<string, mixed>
  * }
  *

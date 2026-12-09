@@ -124,5 +124,7 @@ class EntityFilter extends AbstractFilter
         $resolver->setRequired([
             'class',
         ]);
+        $resolver->setAllowedTypes('class', 'string');
+        $resolver->setAllowedValues('class', static fn (string $value): bool => class_exists($value));
     }
 }
