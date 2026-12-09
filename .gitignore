@@ -6,6 +6,7 @@ composer.lock
 /node_modules/
 /package-lock.json
 /tests/Functional/App/config/reference.php
+/tests/Functional/App/config/schema.json
 /tests/Functional/App/public/build/
 /tests/Functional/App/var/
 /vendor/
