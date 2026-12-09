@@ -20,11 +20,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @phpstan-type DateFilterOptions array{
- *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     comparator: Comparator,
  *     with_time?: bool,
  * }
  * @phpstan-type DateFilterResolvedOptions array{
- *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     comparator: Comparator,
  *     with_time: bool,
  *     ...<string, mixed>
  * }
@@ -40,12 +40,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class DateFilter extends AbstractFilter
 {
-    public const GREATER_THAN = '>';
-    public const GREATER_EQUAL = '>=';
-    public const SMALLER_THAN = '<';
-    public const SMALLER_EQUAL = '<=';
-    public const EQUAL = '=';
-
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
     {
         $typeOptions = $this->getTypeOptions($options, [
@@ -71,22 +65,22 @@ class DateFilter extends AbstractFilter
         $startFormat = ($options['with_time']) ? 'Y-m-d H:i:s' : 'Y-m-d';
 
         switch ($options['comparator']) {
-            case self::SMALLER_THAN:
-            case self::GREATER_EQUAL:
+            case Comparator::SmallerThan:
+            case Comparator::GreaterEqual:
                 $value = $value->format($startFormat);
                 $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator'], $parameterName)
+                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
                 )
                     ->setParameter($parameterName, $value);
                 break;
-            case self::SMALLER_EQUAL:
-            case self::GREATER_THAN:
+            case Comparator::SmallerEqual:
+            case Comparator::GreaterThan:
                 if (!$options['with_time']) {
                     $value = $value->setTime(23, 59, 59);
                 }
                 $value = $value->format('Y-m-d H:i:s');
                 $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator'], $parameterName)
+                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
                 )
                     ->setParameter($parameterName, $value);
                 break;
@@ -124,12 +118,6 @@ class DateFilter extends AbstractFilter
             'comparator',
         ]);
 
-        $resolver->setAllowedValues('comparator', [
-            self::EQUAL,
-            self::GREATER_EQUAL,
-            self::GREATER_THAN,
-            self::SMALLER_EQUAL,
-            self::SMALLER_THAN,
-        ]);
+        $resolver->setAllowedTypes('comparator', Comparator::class);
     }
 }

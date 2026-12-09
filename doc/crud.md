@@ -284,7 +284,7 @@ class CarSearcher extends AbstractSearcher
         //la colonne du CRUD associée (voir exemples ci-dessous pour les filtres "nameEmpty", "purchaseBeginningDate" et "purchaseEndDate")
 
         $builder->addFilter('id', Filter\IntegerFilter::class, [
-            'comparator' => Filter\IntegerFilter::EQUAL,
+            'comparator' => Filter\Comparator::Equal,
             'type_options' => [
                 //Limites d'une colonne "integer" (une valeur hors limites provoque une erreur SQL avec PostgreSQL)
                 'constraints' => [new Assert\Range(min: -2147483648, max: 2147483647)],
@@ -305,7 +305,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('purchaseBeginningDate', Filter\DateFilter::class, [
-            'comparator' => Filter\DateFilter::GREATER_EQUAL,
+            'comparator' => Filter\Comparator::GreaterEqual,
             'column_id' => 'purchase_date',
             'type_options' => [
                 'label' => 'Purchase date - From'
@@ -313,7 +313,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('purchaseEndDate', Filter\DateFilter::class, [
-            'comparator' => Filter\DateFilter::SMALLER_EQUAL,
+            'comparator' => Filter\Comparator::SmallerEqual,
             'column_id' => 'purchase_date',
             'type_options' => [
                 'label' => 'Purchase date - To'

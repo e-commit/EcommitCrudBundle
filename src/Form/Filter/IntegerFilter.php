@@ -19,10 +19,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @phpstan-type IntegerFilterOptions array{
- *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     comparator: Comparator,
  * }
  * @phpstan-type IntegerFilterResolvedOptions array{
- *     comparator: self::GREATER_*|self::SMALLER_*|self::EQUAL,
+ *     comparator: Comparator,
  *     ...<string, mixed>
  * }
  *
@@ -37,12 +37,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class IntegerFilter extends AbstractFilter
 {
-    public const GREATER_THAN = '>';
-    public const GREATER_EQUAL = '>=';
-    public const SMALLER_THAN = '<';
-    public const SMALLER_EQUAL = '<=';
-    public const EQUAL = '=';
-
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
     {
         $typeOptions = $this->getTypeOptions($options);
@@ -57,7 +51,7 @@ class IntegerFilter extends AbstractFilter
 
         $parameterName = 'value_integer_'.str_replace(' ', '', $property);
 
-        $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $options['comparator'], $parameterName))
+        $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName))
             ->setParameter($parameterName, $value);
     }
 
@@ -72,12 +66,6 @@ class IntegerFilter extends AbstractFilter
             'comparator',
         ]);
 
-        $resolver->setAllowedValues('comparator', [
-            self::EQUAL,
-            self::GREATER_EQUAL,
-            self::GREATER_THAN,
-            self::SMALLER_EQUAL,
-            self::SMALLER_THAN,
-        ]);
+        $resolver->setAllowedTypes('comparator', Comparator::class);
     }
 }

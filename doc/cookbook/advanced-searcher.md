@@ -28,7 +28,7 @@ class CarSearcher extends AbstractSearcher
     {
         //Filtre habituel
         $builder->addFilter('id', Filter\IntegerFilter::class, [
-            'comparator' => Filter\IntegerFilter::EQUAL,
+            'comparator' => Filter\Comparator::Equal,
         ]);
 
         //Ajout manuel d'un champ dans filtre de recherche

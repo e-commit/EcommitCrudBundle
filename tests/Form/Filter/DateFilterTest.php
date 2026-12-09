@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
+use Ecommit\CrudBundle\Form\Filter\Comparator;
 use Ecommit\CrudBundle\Form\Filter\DateFilter;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
@@ -29,11 +30,10 @@ class DateFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
      *
-     * @param DateFilter::GREATER_*|DateFilter::SMALLER_*|DateFilter::EQUAL $comparator
-     * @param array<string, mixed>                                          $expectedViewData
-     * @param array<string, mixed>                                          $parametersExpected
+     * @param array<string, mixed> $expectedViewData
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, bool $withTime, string $comparator, array $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, bool $withTime, Comparator $comparator, array $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
@@ -54,33 +54,33 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $data = [
             // Null value
-            [null, false, DateFilter::GREATER_THAN, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, false, DateFilter::GREATER_EQUAL, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, false, DateFilter::SMALLER_THAN, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, false, DateFilter::SMALLER_EQUAL, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, false, DateFilter::EQUAL, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, false, Comparator::GreaterThan, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, false, Comparator::GreaterEqual, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, false, Comparator::SmallerThan, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, false, Comparator::SmallerEqual, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, false, Comparator::Equal, ['year' => '', 'month' => '', 'day' => ''], null, []],
 
-            [null, true, DateFilter::GREATER_THAN, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, true, DateFilter::GREATER_EQUAL, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, true, DateFilter::SMALLER_THAN, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, true, DateFilter::SMALLER_EQUAL, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, true, DateFilter::EQUAL, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, true, Comparator::GreaterThan, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, true, Comparator::GreaterEqual, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, true, Comparator::SmallerThan, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, true, Comparator::SmallerEqual, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, true, Comparator::Equal, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
         ];
 
         // Not empty value
         foreach ([new \DateTimeImmutable('2021-04-01 13:10:20'), new \DateTime('2021-04-01 13:10:20')] as $inputDate) {
             $data = array_merge($data, [
-                [$inputDate, false, DateFilter::GREATER_THAN, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, false, DateFilter::GREATER_EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, false, DateFilter::SMALLER_THAN, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, false, DateFilter::SMALLER_EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, false, DateFilter::EQUAL, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, false, Comparator::GreaterThan, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, false, Comparator::GreaterEqual, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, false, Comparator::SmallerThan, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, false, Comparator::SmallerEqual, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, false, Comparator::Equal, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
 
-                [$inputDate, true, DateFilter::GREATER_THAN, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, true, DateFilter::GREATER_EQUAL, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, true, DateFilter::SMALLER_THAN, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, true, DateFilter::SMALLER_EQUAL, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, true, DateFilter::EQUAL, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, true, Comparator::GreaterThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, true, Comparator::GreaterEqual, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, true, Comparator::SmallerThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, true, Comparator::SmallerEqual, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, true, Comparator::Equal, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:20']],
             ]);
         }
 
@@ -92,7 +92,7 @@ class DateFilterTest extends AbstractFilterTestCase
      *
      * @param array<int> $expectedIds
      */
-    public function testResults(string $comparator, array $expectedIds): void
+    public function testResults(Comparator $comparator, array $expectedIds): void
     {
         $connection = $this->em->getConnection();
         $connection->executeStatement('CREATE TEMPORARY TABLE test_date (id INTEGER, date DATE, datetime DATETIME)');
@@ -119,11 +119,11 @@ class DateFilterTest extends AbstractFilterTestCase
     public static function getTestResultsProvider(): array
     {
         return [
-            [DateFilter::EQUAL, [2, 3]],
-            [DateFilter::GREATER_EQUAL, [2, 3, 4]],
-            [DateFilter::GREATER_THAN, [4]],
-            [DateFilter::SMALLER_EQUAL, [1, 2, 3]],
-            [DateFilter::SMALLER_THAN, [1]],
+            [Comparator::Equal, [2, 3]],
+            [Comparator::GreaterEqual, [2, 3, 4]],
+            [Comparator::GreaterThan, [4]],
+            [Comparator::SmallerEqual, [1, 2, 3]],
+            [Comparator::SmallerThan, [1]],
         ];
     }
 
@@ -136,7 +136,7 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
-            'comparator' => DateFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
         ]);
 
         $this->checkQueryBuilder($crud, null, []);
@@ -163,7 +163,7 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
-            'comparator' => DateFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
             'with_time' => $withTime,
         ]);
 
@@ -206,7 +206,7 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
-            'comparator' => DateFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
         ]);
 
         $form = $this->createAndGetForm($crud);
@@ -234,10 +234,9 @@ class DateFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestViewAndQueryBuilderWithSingleTextWidgetProvider
      *
-     * @param DateFilter::GREATER_*|DateFilter::SMALLER_*|DateFilter::EQUAL $comparator
-     * @param array<string, mixed>                                          $parametersExpected
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilderWithSingleTextWidget(?\DateTime $modelData, bool $withTime, string $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilderWithSingleTextWidget(?\DateTime $modelData, bool $withTime, Comparator $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
@@ -265,12 +264,12 @@ class DateFilterTest extends AbstractFilterTestCase
 
         return [
             // Null value
-            [null, false, DateFilter::GREATER_THAN, '', null, []],
-            [null, true, DateFilter::GREATER_THAN, '', null, []],
+            [null, false, Comparator::GreaterThan, '', null, []],
+            [null, true, Comparator::GreaterThan, '', null, []],
 
             // Not empty value
-            [$inputValue, false, DateFilter::GREATER_THAN, '01/04/2021', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-            [$inputValue, true, DateFilter::GREATER_THAN, '01/04/2021 13:10', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+            [$inputValue, false, Comparator::GreaterThan, '01/04/2021', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
+            [$inputValue, true, Comparator::GreaterThan, '01/04/2021 13:10', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
         ];
     }
 
@@ -281,7 +280,7 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
-            'comparator' => DateFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
             'with_time' => $withTime,
             'type_options' => [
                 'widget' => 'single_text',

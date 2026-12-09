@@ -76,7 +76,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
-| comparator | Signe de comparaison (>, >= <, <=, =) à utiliser pour filtrer la date. Utiliser une constante de `Ecommit\CrudBundle\Form\Filter\DateFilter` | Oui | |
+| comparator | Signe de comparaison à utiliser pour filtrer la date : valeur de l'enum `Ecommit\CrudBundle\Form\Filter\Comparator` | Oui | |
 | with_time | Si `true`, gère aussi l'heure | Non | false|
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
@@ -150,7 +150,7 @@ $builder->addFilter('client', Filter\EntityAjaxFilter::class, [
 
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
-| comparator | Signe de comparaison (>, >= <, <=, =) à utiliser pour filtrer la valeur. Utiliser une constante de `Ecommit\CrudBundle\Form\Filter\IntegerFilter` | Oui | |
+| comparator | Signe de comparaison à utiliser pour filtrer la valeur : valeur de l'enum `Ecommit\CrudBundle\Form\Filter\Comparator` | Oui | |
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
@@ -199,7 +199,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 
 | Option | Description | Requis  | Valeur par défaut |
 | ------ | ----------- | --------| ----------------- |
-| comparator | Signe de comparaison (>, >= <, <=, =) à utiliser pour filtrer la valeur. Utiliser une constante de `Ecommit\CrudBundle\Form\Filter\NumberFilter` | Oui | |
+| comparator | Signe de comparaison à utiliser pour filtrer la valeur : valeur de l'enum `Ecommit\CrudBundle\Form\Filter\Comparator` | Oui | |
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 

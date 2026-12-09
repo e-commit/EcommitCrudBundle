@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
+use Ecommit\CrudBundle\Form\Filter\Comparator;
 use Ecommit\CrudBundle\Form\Filter\IntegerFilter;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
@@ -32,10 +33,9 @@ class IntegerFilterTest extends AbstractFilterTestCase
     /**
      * @dataProvider getTestViewAndQueryBuilderProvider
      *
-     * @param IntegerFilter::GREATER_*|IntegerFilter::SMALLER_*|IntegerFilter::EQUAL $comparator
-     * @param array<string, mixed>                                                   $parametersExpected
+     * @param array<string, mixed> $parametersExpected
      */
-    public function testViewAndQueryBuilder(string|int|float|null $modelData, string $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(string|int|float|null $modelData, Comparator $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
@@ -55,25 +55,25 @@ class IntegerFilterTest extends AbstractFilterTestCase
     {
         return [
             // Null value
-            [null, IntegerFilter::GREATER_THAN, '', null, []],
-            [null, IntegerFilter::GREATER_EQUAL, '', null, []],
-            [null, IntegerFilter::SMALLER_THAN, '', null, []],
-            [null, IntegerFilter::SMALLER_EQUAL, '', null, []],
-            [null, IntegerFilter::EQUAL, '', null, []],
+            [null, Comparator::GreaterThan, '', null, []],
+            [null, Comparator::GreaterEqual, '', null, []],
+            [null, Comparator::SmallerThan, '', null, []],
+            [null, Comparator::SmallerEqual, '', null, []],
+            [null, Comparator::Equal, '', null, []],
 
             // String value
-            ['5', IntegerFilter::GREATER_THAN, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', IntegerFilter::GREATER_EQUAL, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', IntegerFilter::SMALLER_THAN, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', IntegerFilter::SMALLER_EQUAL, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', IntegerFilter::EQUAL, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::Equal, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
 
             // Int value
-            [5, IntegerFilter::GREATER_THAN, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, IntegerFilter::GREATER_EQUAL, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, IntegerFilter::SMALLER_THAN, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, IntegerFilter::SMALLER_EQUAL, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, IntegerFilter::EQUAL, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::Equal, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
         ];
     }
 
@@ -81,7 +81,7 @@ class IntegerFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', ['not-scalar']));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
-            'comparator' => IntegerFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
         ]);
 
         $this->checkQueryBuilder($crud, null, []);
@@ -94,7 +94,7 @@ class IntegerFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
-            'comparator' => IntegerFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
         ]);
 
         $form = $this->createAndGetForm($crud);
@@ -130,7 +130,7 @@ class IntegerFilterTest extends AbstractFilterTestCase
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', static::TEST_FILTER, [
-            'comparator' => IntegerFilter::GREATER_THAN,
+            'comparator' => Comparator::GreaterThan,
         ]);
 
         $form = $this->createAndGetForm($crud);

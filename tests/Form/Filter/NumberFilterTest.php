@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
+use Ecommit\CrudBundle\Form\Filter\Comparator;
 use Ecommit\CrudBundle\Form\Filter\NumberFilter;
 
 class NumberFilterTest extends IntegerFilterTest
@@ -26,25 +27,25 @@ class NumberFilterTest extends IntegerFilterTest
     {
         return [
             // Null value
-            [null, NumberFilter::GREATER_THAN, '', null, []],
-            [null, NumberFilter::GREATER_EQUAL, '', null, []],
-            [null, NumberFilter::SMALLER_THAN, '', null, []],
-            [null, NumberFilter::SMALLER_EQUAL, '', null, []],
-            [null, NumberFilter::EQUAL, '', null, []],
+            [null, Comparator::GreaterThan, '', null, []],
+            [null, Comparator::GreaterEqual, '', null, []],
+            [null, Comparator::SmallerThan, '', null, []],
+            [null, Comparator::SmallerEqual, '', null, []],
+            [null, Comparator::Equal, '', null, []],
 
             // String value
-            ['5', NumberFilter::GREATER_THAN, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', NumberFilter::GREATER_EQUAL, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', NumberFilter::SMALLER_THAN, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', NumberFilter::SMALLER_EQUAL, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5.25', NumberFilter::EQUAL, '5.25', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5.25']],
+            ['5', Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5.25', Comparator::Equal, '5.25', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5.25']],
 
             // Int value
-            [5, NumberFilter::GREATER_THAN, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, NumberFilter::GREATER_EQUAL, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, NumberFilter::SMALLER_THAN, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, NumberFilter::SMALLER_EQUAL, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5.25, NumberFilter::EQUAL, '5.25', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5.25']],
+            [5, Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5.25, Comparator::Equal, '5.25', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5.25']],
         ];
     }
 
