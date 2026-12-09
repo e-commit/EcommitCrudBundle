@@ -84,11 +84,6 @@ jobs:
                         description: 'with Static Analysis'
                         static-analysis: true
 
-                    #Vitest
-                    -   php-version: '8.6'
-                        description: 'with Vitest'
-                        vitest: true
-
         name: PHP ${{ matrix.php-version }} ${{ matrix.description }}
 
         runs-on: 'ubuntu-latest'
@@ -162,10 +157,6 @@ jobs:
                     composer update --no-interaction --no-progress ${{ matrix.composer-flags }}
                     vendor/bin/bdi detect drivers
 
-            -   name: Install npm dependencies
-                if: matrix.coding-standards || matrix.vitest || matrix.frontend == 'webpack_encore'
-                run: npm install
-
             -   name: Build assets with Webpack Encore
                 if: matrix.frontend == 'webpack_encore'
                 run: |
@@ -173,23 +164,12 @@ jobs:
                     ./node_modules/.bin/encore dev
 
             -   name: Run PHPUnit
-                if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true && matrix.vitest != true
+                if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true
                 run: php vendor/bin/phpunit
-
-            -   name: Run Vitest
-                if: matrix.vitest
-                run: |
-                    # --with-deps also installs the system dependencies (root required): remove it locally
-                    ./node_modules/.bin/playwright install --with-deps firefox
-                    ./node_modules/.bin/vitest run
 
             -   name: Run PHP CS Fixer
                 if: matrix.coding-standards
                 run: php vendor/bin/php-cs-fixer fix --diff --dry-run -v
-
-            -   name: Run ESLint
-                if: matrix.coding-standards
-                run: ./node_modules/.bin/eslint assets/js/* tests/assets/js/*
 
             -   name: Analyze composer dependencies
                 if: matrix.analyze-dependencies
@@ -202,3 +182,52 @@ jobs:
                 run: |
                     php tests/phpstan/console-application.php about > /dev/null
                     php vendor/bin/phpstan --no-progress --error-format=github
+
+    # JavaScript (without PHP)
+    eslint:
+        if: (github.event_name == 'schedule' && github.repository == 'e-commit/EcommitCrudBundle') || (github.event_name != 'schedule')
+
+        name: ESLint
+
+        runs-on: 'ubuntu-latest'
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v2
+
+            -   name: Setup Node.js
+                uses: actions/setup-node@v6
+                with:
+                    node-version: '24'
+
+            -   name: Install npm dependencies
+                run: npm install
+
+            -   name: Run ESLint
+                run: ./node_modules/.bin/eslint assets/js/* tests/assets/js/*
+
+    vitest:
+        if: (github.event_name == 'schedule' && github.repository == 'e-commit/EcommitCrudBundle') || (github.event_name != 'schedule')
+
+        name: Vitest
+
+        runs-on: 'ubuntu-latest'
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v2
+
+            -   name: Setup Node.js
+                uses: actions/setup-node@v6
+                with:
+                    node-version: '24'
+
+            -   name: Install npm dependencies
+                run: npm install
+
+            -   name: Install Firefox for Playwright
+                # --with-deps also installs the system dependencies (root required): remove it locally
+                run: ./node_modules/.bin/playwright install --with-deps firefox
+
+            -   name: Run Vitest
+                run: ./node_modules/.bin/vitest run
