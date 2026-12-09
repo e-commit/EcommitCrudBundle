@@ -1,6 +1,12 @@
 <html>
     <head>
         <title>{% block title %}{% endblock %}</title>
+        <script>
+            // Number of completed Ajax requests: see waitForAjax() in the functional tests
+            window.ajaxCompleted = 0;
+            window.ajaxChecked = 0;
+            document.addEventListener('ec-crud-ajax-on-complete', () => window.ajaxCompleted++);
+        </script>
         {% block stylesheets %}{% endblock %}
     </head>
     <body>

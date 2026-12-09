@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
+use Facebook\WebDriver\JavaScriptExecutor;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\DomCrawler\Crawler;
 use Symfony\Component\Panther\DomCrawler\Form;
@@ -91,11 +92,22 @@ trait TestTrait
     {
         // Do not use Client::submit(): with Firefox, it waits 5 seconds for a page reload
         $form->getButton()?->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
     }
 
-    protected function waitForAjax(): void
+    /**
+     * Waits until the Ajax request sent by the last action is completed (the page is then updated).
+     */
+    protected function waitForAjax(Client $client): void
     {
-        usleep(500000);
+        // Counters defined in layout.html.twig
+        $client->wait(10, 50)->until(static fn (JavaScriptExecutor $driver): bool => true === $driver->executeScript(<<<'JS'
+            if (window.ajaxCompleted === window.ajaxChecked) {
+                return false;
+            }
+            window.ajaxChecked = window.ajaxCompleted;
+
+            return true;
+            JS), 'No Ajax request completed');
     }
 }

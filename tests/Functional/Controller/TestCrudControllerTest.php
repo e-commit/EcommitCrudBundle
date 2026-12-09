@@ -56,7 +56,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[contains(text(), "first_name")]');
         $link->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
@@ -72,7 +72,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[text()="last_name"]');
         $link->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
@@ -92,7 +92,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::input[@value="username"]')->click();
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[@type="submit"]')->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
         $client->waitForInvisibility('#ec-crud-display-settings-'.static::SESSION_NAME);
 
         $this->assertSame([5, 3], $this->countRowsAndColumns($client->getCrawler()));
@@ -142,7 +142,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $page = $client->getCrawler()->filterXPath('//ul[@class="ec-crud-pagination"]/li/a[text()="2"]');
         $page->first()->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
 
         $this->assertSame([1, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([2, 2], $this->getPagination($client->getCrawler()));
@@ -218,7 +218,7 @@ class TestCrudControllerTest extends PantherTestCase
     {
         $button = $client->getCrawler()->filterXPath('//div[@id="crud_search"]/descendant::button[contains(text(), "Reset")]');
         $button->first()->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
@@ -253,7 +253,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $button = $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[contains(., "Reset display settings")]');
         $button->first()->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
@@ -302,7 +302,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         // Save and error (save not done)
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[@type="submit"]')->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
         $client->waitForVisibility('#ec-crud-display-settings-'.static::SESSION_NAME);
         $this->assertCount(1, $client->getCrawler()->filterXPath('//div[@id="ec-crud-display-settings-'.static::SESSION_NAME.'"]/descendant::li[contains(text(), "This collection should contain 1 element or more")]'));
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
@@ -326,7 +326,7 @@ class TestCrudControllerTest extends PantherTestCase
         $button->first()->click();
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::input[@value="username"]')->click();
         $client->getCrawler()->filterXPath('//form[@name="crud_display_settings_'.static::SESSION_NAME.'"]/descendant::button[@type="submit"]')->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
         $this->assertSame([5, 3], $this->countRowsAndColumns($client->getCrawler()));
 
         // Search
@@ -362,7 +362,7 @@ class TestCrudControllerTest extends PantherTestCase
         // Sort
         $link = $client->getCrawler()->filterXPath('//table[@class="result"]/thead/tr/th/a[text()="last_name"]');
         $link->click();
-        $this->waitForAjax();
+        $this->waitForAjax($client);
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame(['last_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
