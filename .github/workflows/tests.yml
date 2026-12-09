@@ -69,6 +69,18 @@ jobs:
                         frontend: 'webpack_encore'
                         description: 'with Webpack Encore'
 
+                    #Symfony Reprise with Vite (AssetMapper in the other jobs), requires PHP >= 8.4
+                    #Min version
+                    -   php-version: '8.4'
+                        symfony-version: '7.4.*'
+                        composer-flags: '--prefer-stable --prefer-lowest'
+                        frontend: 'reprise'
+                        description: 'with Symfony Reprise lowest'
+                    #Max version
+                    -   php-version: '8.6'
+                        frontend: 'reprise'
+                        description: 'with Symfony Reprise'
+
                     #CS
                     -   php-version: '8.2'
                         description: 'with Coding Standards'
@@ -152,6 +164,12 @@ jobs:
                     composer remove symfony/asset-mapper --dev --no-update
                     composer require symfony/webpack-encore-bundle:^2.4 --dev --no-update
 
+            -   name: Use Symfony Reprise
+                if: matrix.frontend == 'reprise'
+                run: |
+                    composer remove symfony/asset-mapper --dev --no-update
+                    composer require symfony/reprise:^1.5 --dev --no-update
+
             -   name: Install dependencies
                 run: |
                     composer update --no-interaction --no-progress ${{ matrix.composer-flags }}
@@ -162,6 +180,12 @@ jobs:
                 run: |
                     npm install --no-save @symfony/webpack-encore@^7.2
                     ./node_modules/.bin/encore dev
+
+            -   name: Build assets with Symfony Reprise (Vite)
+                if: matrix.frontend == 'reprise'
+                run: |
+                    npm install --no-save @symfony/reprise@^1.5 vite@^8.2
+                    ./node_modules/.bin/vite build
 
             -   name: Run PHPUnit
                 if: matrix.coding-standards != true && matrix.analyze-dependencies != true && matrix.static-analysis != true

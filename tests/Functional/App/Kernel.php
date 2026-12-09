@@ -28,6 +28,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Reprise\RepriseBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 
 class Kernel extends BaseKernel implements CompilerPassInterface
@@ -50,7 +51,11 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $loader->load($this->getProjectDir().'/config/services.yaml');
 
         // @legacy DoctrineBundle < 3.1 (option deprecated since 3.1, as native lazy objects are always enabled)
-        if (\PHP_VERSION_ID >= 80400 && version_compare((string) InstalledVersions::getVersion('doctrine/doctrine-bundle'), '3.1', '<')) {
+        // @legacy ORM < 3.4 (native lazy objects not supported, and option unknown to the lowest DoctrineBundle versions)
+        if (\PHP_VERSION_ID >= 80400
+            && version_compare((string) InstalledVersions::getVersion('doctrine/doctrine-bundle'), '3.1', '<')
+            && method_exists(OrmConfiguration::class, 'enableNativeLazyObjects') // @phpstan-ignore function.alreadyNarrowedType (Always true with ORM >= 3.4)
+        ) {
             $container->loadFromExtension('doctrine', [
                 'orm' => [
                     'enable_native_lazy_objects' => true,
@@ -85,21 +90,29 @@ class Kernel extends BaseKernel implements CompilerPassInterface
             new SecurityBundle(),
             new EcommitCrudBundle(),
         ];
-        if (class_exists(WebpackEncoreBundle::class)) { // See getFrontend()
+        // See getFrontend()
+        if (class_exists(WebpackEncoreBundle::class)) {
             $bundles[] = new WebpackEncoreBundle();
         }
+        if (class_exists(RepriseBundle::class)) {
+            $bundles[] = new RepriseBundle();
+        }
 
-        return $bundles; // @phpstan-ignore return.type (WebpackEncoreBundle is unknown when it is not installed)
+        return $bundles; // @phpstan-ignore return.type (WebpackEncoreBundle and RepriseBundle are unknown when they are not installed)
     }
 
     /**
-     * Frontend tool: Webpack Encore if installed, AssetMapper otherwise (see the CI).
+     * Frontend tool: Webpack Encore or Symfony Reprise if installed, AssetMapper otherwise (see the CI).
      *
-     * @return 'webpack_encore'|'asset_mapper'
+     * @return 'webpack_encore'|'reprise'|'asset_mapper'
      */
     private function getFrontend(): string
     {
-        return class_exists(WebpackEncoreBundle::class) ? 'webpack_encore' : 'asset_mapper';
+        return match (true) {
+            class_exists(WebpackEncoreBundle::class) => 'webpack_encore',
+            class_exists(RepriseBundle::class) => 'reprise',
+            default => 'asset_mapper',
+        };
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

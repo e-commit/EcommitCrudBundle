@@ -3,14 +3,15 @@
 Prérequis :
 * Projet Symfony fonctionnel
 * Entité utilisateur avec Doctrine
-* [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) ou [Webpack Encore](https://symfony.com/doc/current/frontend/encore/index.html)
+* [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html), [Webpack Encore](https://symfony.com/doc/current/frontend/encore/index.html)
+  ou [Symfony Reprise](https://github.com/symfony/reprise) (Vite ou Rsbuild)
 * Avec Webpack Encore, pour une compatibilité avec un maximum de navigateurs Internet, il est conseillé :
   * De configurer Webpack Encore pour activer Babel et core-js
   * D'utiliser un [polyfill pour Fetch](https://github.com/github/fetch)
-* Un gestionnaire de thème chargé par AssetMapper ou Webpack Encore parmi :
+* Un gestionnaire de thème chargé par votre outil (AssetMapper, Webpack Encore ou Symfony Reprise) parmi :
     * Bootstrap 5
     * Votre thème personnalisé (créer un thème Twig qui hérite `@EcommitCrud/Theme/base.html.twig`)
-* Un gestionnaire d'icones chargé par AssetMapper ou Webpack Encore parmi :
+* Un gestionnaire d'icones chargé par votre outil (AssetMapper, Webpack Encore ou Symfony Reprise) parmi :
     * Fontawesome 4
     * Fontawesome 5 Solid
     * Fontawesome 6 Solid
@@ -60,7 +61,7 @@ Dans votre entrée JavaScript principale, rajoutez les instructions suivantes :
 import '@ecommit/crud-bundle/js/crud.js';
 import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 //Choix du moteur de modal (exemple avec Boostrap5)
-//Bootstrap5 requis (et chargé via AssetMapper ou Webpack Encore)
+//Bootstrap5 requis (et chargé par votre outil : AssetMapper, Webpack Encore ou Symfony Reprise)
 import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
 modalManager.defineEngine(modalEngine);
 ```
@@ -87,11 +88,15 @@ return [
 Le moteur de modal Bootstrap5 importe `bootstrap` : il doit aussi être dans `importmap.php`
 (`php bin/console importmap:require bootstrap`).
 
-Avec **Webpack Encore**, installez le paquet npm du bundle, puis recompilez :
+Avec **Webpack Encore** ou **Symfony Reprise**, installez le paquet npm du bundle, puis recompilez vos assets :
 
 ```bash
 npm install --save-dev @ecommit/crud-bundle@file:vendor/ecommit/crud-bundle/assets
+
+#Webpack Encore
 npm run dev
+#Ou Symfony Reprise avec Vite
+npx vite build
 ```
 
 Mettez à jour vos entités Doctrine :
