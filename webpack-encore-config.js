@@ -1,5 +1,5 @@
 module.exports = function (outputPath) {
-    var Encore = require('@symfony/webpack-encore');
+    var Encore = require('@symfony/webpack-encore').default; // ES module since Encore 7
 
     if (!Encore.isRuntimeEnvironmentConfigured()) {
         Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
@@ -12,13 +12,8 @@ module.exports = function (outputPath) {
         .splitEntryChunks()
         .enableSingleRuntimeChunk()
         .cleanupOutputBeforeBuild()
-        .enableBuildNotifications()
         .enableSourceMaps(!Encore.isProduction())
         .enableVersioning(false)
-        .configureBabelPresetEnv((config) => {
-            config.useBuiltIns = 'usage';
-            config.corejs = '3.38';
-        })
     ;
 
     return Encore;

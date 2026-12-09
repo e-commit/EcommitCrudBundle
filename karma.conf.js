@@ -1,26 +1,31 @@
-const Encore = require('@symfony/webpack-encore');
+const Encore = require('@symfony/webpack-encore').default; // ES module since Encore 7
 
 Encore.configureRuntimeEnvironment('dev');
 
 const encoreConfig = require('./webpack-encore-config');
-const webpackConfig = encoreConfig('tests/Functional/App/var/karma/build').getWebpackConfig();
 
-delete webpackConfig.entry;
-delete webpackConfig.optimization.runtimeChunk;
-delete webpackConfig.optimization.splitChunks;
+async function createWebpackConfig() {
+    const webpackConfig = await encoreConfig('tests/Functional/App/var/karma/build').getWebpackConfig();
 
-// Replace the mini-css-extract-plugin's loader by the style-loader
-const styleExtensions = ['/\\.css$/', '/\\.s[ac]ss$/', '/\\.less$/', '/\\.styl$/'];
-for (const rule of webpackConfig.module.rules) {
-    if (rule.test && rule.oneOf && styleExtensions.includes(rule.test.toString())) {
-        rule.oneOf.forEach((oneOf) => {
-            oneOf.use[0] = 'style-loader';
-        })
+    delete webpackConfig.entry;
+    delete webpackConfig.optimization.runtimeChunk;
+    delete webpackConfig.optimization.splitChunks;
+
+    // Replace the mini-css-extract-plugin's loader by the style-loader
+    const styleExtensions = ['/\\.css$/', '/\\.s[ac]ss$/', '/\\.less$/', '/\\.styl$/'];
+    for (const rule of webpackConfig.module.rules) {
+        if (rule.test && rule.oneOf && styleExtensions.includes(rule.test.toString())) {
+            rule.oneOf.forEach((oneOf) => {
+                oneOf.use[0] = 'style-loader';
+            })
+        }
     }
+
+    return webpackConfig;
 }
 
 // Karma options
-module.exports = function(config) {
+module.exports = async function(config) {
     config.set({
         frameworks: ['jasmine-ajax', 'jasmine', 'webpack'],
         browserConsoleLogOptions: {
@@ -42,6 +47,6 @@ module.exports = function(config) {
         specReporter: {
             suppressPassed: true,
         },
-        webpack: webpackConfig
+        webpack: await createWebpackConfig()
     });
 };
