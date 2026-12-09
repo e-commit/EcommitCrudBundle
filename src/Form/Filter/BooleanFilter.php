@@ -95,6 +95,11 @@ class BooleanFilter extends AbstractFilter
         }
     }
 
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
+    }
+
     /**
      * @param non-empty-list<string> $conditions
      */

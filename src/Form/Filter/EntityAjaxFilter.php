@@ -105,6 +105,11 @@ class EntityAjaxFilter extends AbstractFilter
         $this->updateCollectionQueryBuilder($queryBuilder, $property, $value, $options);
     }
 
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
+    }
+
     public function configureOptions(OptionsResolver $resolver): void
     {
         $this->configureCollectionOptions($resolver);

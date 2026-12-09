@@ -55,6 +55,11 @@ class IntegerFilter extends AbstractFilter
             ->setParameter($parameterName, $value);
     }
 
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
+    }
+
     protected function testNumberValue(mixed $value): bool
     {
         return \is_int($value) || (\is_string($value) && preg_match('/^\d+$/', $value));

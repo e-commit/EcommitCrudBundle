@@ -42,11 +42,6 @@ abstract class AbstractFilter implements FilterInterface
     {
     }
 
-    public function supportsQueryBuilder(object $queryBuilder): bool
-    {
-        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
-    }
-
     public static function getName(): string
     {
         return static::class;

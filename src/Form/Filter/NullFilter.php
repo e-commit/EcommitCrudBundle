@@ -63,6 +63,11 @@ class NullFilter extends AbstractFilter
         $this->addCondition($queryBuilder, $value, $options, 'IS NULL', 'IS NOT NULL');
     }
 
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
+    }
+
     /**
      * @param \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder $queryBuilder
      * @param CommonFilterResolvedOptions&NullFilterResolvedOptions        $options

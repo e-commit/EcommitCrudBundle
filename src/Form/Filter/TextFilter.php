@@ -86,6 +86,11 @@ class TextFilter extends AbstractFilter
         }
     }
 
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder || $queryBuilder instanceof \Doctrine\DBAL\Query\QueryBuilder;
+    }
+
     protected function escapeLike(mixed $queryBuilder, string $value): string
     {
         if ($queryBuilder instanceof \Doctrine\ORM\QueryBuilder) {

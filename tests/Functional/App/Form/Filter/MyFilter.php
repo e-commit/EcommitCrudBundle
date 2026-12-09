@@ -20,4 +20,8 @@ use Ecommit\CrudBundle\Form\Filter\AbstractFilter;
  */
 class MyFilter extends AbstractFilter
 {
+    public function supportsQueryBuilder(object $queryBuilder): bool
+    {
+        return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder;
+    }
 }

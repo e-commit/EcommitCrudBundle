@@ -71,6 +71,9 @@ interface FilterInterface
 
     public function configureOptions(OptionsResolver $resolver): void;
 
+    /**
+     * @phpstan-assert-if-true TQueryBuilder $queryBuilder
+     */
     public function supportsQueryBuilder(object $queryBuilder): bool;
 
     public static function getName(): string;

@@ -10,6 +10,14 @@ Un filtre doit être une classe qui hérite de `AbstractFilter` ou implémente `
 * La méthode `buildForm` ajoute le filtre dans le fromulaire de recherche (utiliser `$builder->addField()`).
 * La méthode `updateQueryBuilder` modifie le QueryBuilder en fonction de la valeur saisie dans le filtre.
 * La méthode `configureOptions` définie les éventuelles options.
+* La méthode `supportsQueryBuilder` indique les QueryBuilder acceptés par le filtre. Exemple :
+
+```php
+public function supportsQueryBuilder(object $queryBuilder): bool
+{
+    return $queryBuilder instanceof \Doctrine\ORM\QueryBuilder;
+}
+```
 
 > **_REMARQUE :_** Il est conseillé de regarder le code source des filtres existants.
 
