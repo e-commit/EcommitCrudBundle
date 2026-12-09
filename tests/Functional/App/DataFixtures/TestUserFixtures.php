@@ -15,7 +15,6 @@ namespace Ecommit\CrudBundle\Tests\Functional\App\DataFixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 
@@ -55,7 +54,7 @@ class TestUserFixtures extends Fixture
             50,
             ['username', 'firstName'],
             'firstName',
-            Crud::DESC
+            \SortDirection::Descending
         );
         $manager->persist($userCrudSettings);
 

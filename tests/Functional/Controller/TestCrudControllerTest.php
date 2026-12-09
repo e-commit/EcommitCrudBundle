@@ -43,7 +43,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
         $this->assertSame('AudeJavel', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -61,7 +61,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('YvonEmbavé', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -79,7 +79,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -102,7 +102,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([5, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -123,7 +123,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -139,7 +139,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -157,7 +157,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([1, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([2, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('JudieCieux', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -173,7 +173,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([1, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([2, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('JudieCieux', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -191,7 +191,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 1], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('HenriPoste', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -207,7 +207,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 1], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('HenriPoste', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -225,7 +225,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([1, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 1], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('HenriPlait', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -243,7 +243,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -259,7 +259,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 2], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
         $this->assertSame('ClémentTine', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -282,7 +282,7 @@ class TestCrudControllerTest extends PantherTestCase
 
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
         $this->assertSame('AudeJavel', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
         $this->assertSame(['firstName', 'lastName'], $this->getCheckedColumns($client->getCrawler()));
@@ -300,7 +300,7 @@ class TestCrudControllerTest extends PantherTestCase
         $this->assertSame(['firstName', 'lastName'], $this->getCheckedColumns($client->getCrawler()));
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
         $this->assertSame([1, 3], $this->getPagination($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
         $this->assertSame('AudeJavel', $this->getFirstUsername($client->getCrawler()));
         $this->checkBeforeAndAfterBuild($client->getCrawler());
 
@@ -397,7 +397,7 @@ class TestCrudControllerTest extends PantherTestCase
         $link->click();
         $this->waitForAjax($client);
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         // Manuel RESET (before CRUD initialization)
         if (parse_url(static::URL, \PHP_URL_QUERY)) {
@@ -408,7 +408,7 @@ class TestCrudControllerTest extends PantherTestCase
         $client->request('GET', $resetUrl);
 
         $this->assertSame([2, 3], $this->countRowsAndColumns($client->getCrawler())); // Not reset display settings and search
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         return $client;
     }

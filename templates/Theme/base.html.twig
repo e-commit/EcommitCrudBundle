@@ -82,7 +82,7 @@
         {{- block('th_not_sortable', template_name) -}}
     {% elseif crud.sessionValues.sort != column.id -%}
         {{- block('th_sortable_not_active', template_name) -}}
-    {% elseif crud.sessionValues.sortDirection == constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') -%}
+    {% elseif crud.sessionValues.sortDirection == constant('SortDirection::Descending') -%}
         {{- block('th_sortable_active_desc', template_name) -}}
     {% else -%}
         {{- block('th_sortable_active_asc', template_name) -}}
@@ -105,7 +105,7 @@
 {% block th_sortable_active_asc -%}
     {% set th_attr = th_attr.sortable_active_asc|merge({class: (th_attr.sortable_active_asc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-asc')|trim}) -%}
     {% set a_attr = a_attr.sortable_active_asc -%}
-    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::DESC') -%}
+    {% set new_sort_direction = 'DESC' -%}
     {% set icon_name = 'asc' -%}
     {{ block('th_sortable_active', template_name) }}
 {%- endblock %}
@@ -113,7 +113,7 @@
 {% block th_sortable_active_desc -%}
     {% set th_attr = th_attr.sortable_active_desc|merge({class: (th_attr.sortable_active_desc.class|default('') ~ ' ec-crud-th ec-crud-th-sortable-active-desc')|trim}) -%}
     {% set a_attr = a_attr.sortable_active_desc -%}
-    {% set new_sort_direction = constant('Ecommit\\CrudBundle\\Crud\\Crud::ASC') -%}
+    {% set new_sort_direction = 'ASC' -%}
     {% set icon_name = 'desc' -%}
     {{ block('th_sortable_active', template_name) }}
 {%- endblock %}

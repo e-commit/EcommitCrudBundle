@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
-use Ecommit\CrudBundle\Crud\Crud;
 use Facebook\WebDriver\JavaScriptExecutor;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\DomCrawler\Crawler;
@@ -52,7 +51,7 @@ trait TestTrait
     }
 
     /**
-     * @return array{string, Crud::ASC|Crud::DESC}|array{}
+     * @return array{string, \SortDirection}|array{}
      */
     protected function getSort(Crawler $crawler): array
     {
@@ -64,10 +63,10 @@ trait TestTrait
 
         switch ($iSort->text()) {
             case '^':
-                $sortDirection = Crud::ASC;
+                $sortDirection = \SortDirection::Ascending;
                 break;
             case 'v':
-                $sortDirection = Crud::DESC;
+                $sortDirection = \SortDirection::Descending;
                 break;
             default:
                 throw new \Exception('Bad sort direction');

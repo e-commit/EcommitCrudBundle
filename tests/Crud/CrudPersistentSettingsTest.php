@@ -112,7 +112,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
             'max_per_page' => 50,
             'displayed_columns' => '["firstName"]',
             'sort' => 'username',
-            'sort_direction' => Crud::ASC,
+            'sort_direction' => 'ASC',
         ]);
         if ($inTransaction) {
             $connection->beginTransaction();
@@ -121,7 +121,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         // The settings are not found: they are created by a concurrent request just after the search
         $crudConfig = $this->createValidCrudConfig(new CrudConfig(self::CRUD_NAME))
             ->setPersistentSettings(true);
-        $this->getCurrentRequest()->query->set('sort-direction', Crud::DESC);
+        $this->getCurrentRequest()->query->set('sort-direction', 'DESC');
         $this->getMockBuilder(Crud::class)
             ->setConstructorArgs([$crudConfig->getOptions(), static::getContainer()->get('ecommit_crud.locator')])
             ->onlyMethods(['settingsExist'])
@@ -272,7 +272,7 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
 
         $this->assertCount(1, $settings);
         $this->assertSame($expectedSort, $settings[0]->getSort());
-        $this->assertSame(Crud::DESC, $settings[0]->getSortDirection());
+        $this->assertSame(\SortDirection::Descending, $settings[0]->getSortDirection());
         $this->assertSame(50, $settings[0]->getMaxPerPage());
         $this->assertSame(['firstName'], $settings[0]->getDisplayedColumns());
     }

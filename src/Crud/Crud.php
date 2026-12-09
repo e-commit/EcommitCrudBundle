@@ -39,7 +39,7 @@ use Symfony\Component\Validator\Validation;
  * @phpstan-import-type CrudColumnOptions from CrudColumn
  * @phpstan-import-type TwigFunctionsConfiguration from CrudExtension
  *
- * @phpstan-type PersonalizedSort array<K of int|string, (K is int ? string : self::ASC|self::DESC)>
+ * @phpstan-type PersonalizedSort array<K of int|string, (K is int ? string : \SortDirection)>
  * @phpstan-type CrudOptions array{
  *     session_name: string,
  *     columns: array<CrudColumn|CrudColumnOptions>,
@@ -49,7 +49,7 @@ use Symfony\Component\Validator\Validation;
  *     query_builder: \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface,
  *     route_name: string,
  *     virtual_columns?: array<CrudColumn|CrudColumnOptions>,
- *     default_sort_direction?: self::ASC|self::DESC,
+ *     default_sort_direction?: \SortDirection,
  *     default_personalized_sort?: PersonalizedSort,
  *     route_parameters?: array<string, mixed>,
  *     search_form_data?: SearcherInterface<*, *, *>|null,
@@ -71,7 +71,7 @@ use Symfony\Component\Validator\Validation;
  *     query_builder: \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface,
  *     route_name: string,
  *     virtual_columns: array<string, CrudColumn>,
- *     default_sort_direction: self::ASC|self::DESC,
+ *     default_sort_direction: \SortDirection,
  *     default_personalized_sort: PersonalizedSort,
  *     route_parameters: array<string, mixed>,
  *     search_form_data: SearcherInterface<*, *, *>|null,
@@ -88,9 +88,6 @@ use Symfony\Component\Validator\Validation;
  */
 final class Crud
 {
-    public const DESC = 'DESC';
-    public const ASC = 'ASC';
-
     private const SESSION_KEY_PREFIX = 'ecommit_crud/';
 
     /**
@@ -130,7 +127,7 @@ final class Crud
         ]);
         $resolver->setDefaults([
             'virtual_columns' => [],
-            'default_sort_direction' => self::ASC,
+            'default_sort_direction' => \SortDirection::Ascending,
             'default_personalized_sort' => [],
             'route_parameters' => [],
             'search_form_data' => null,
@@ -197,8 +194,17 @@ final class Crud
         $resolver->setAllowedTypes('default_max_per_page', 'int');
 
         $resolver->setAllowedTypes('default_sort', 'string');
-        $resolver->setAllowedValues('default_sort_direction', [self::ASC, self::DESC]);
-        $resolver->setAllowedTypes('default_personalized_sort', 'string[]');
+        $resolver->setAllowedTypes('default_sort_direction', \SortDirection::class);
+        $resolver->setAllowedTypes('default_personalized_sort', 'array');
+        $resolver->setAllowedValues('default_personalized_sort', static function (array $criteria): bool {
+            foreach ($criteria as $key => $value) {
+                if (\is_int($key) ? !\is_string($value) : !$value instanceof \SortDirection) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
 
         $resolver->setAllowedTypes('query_builder', [
             \Doctrine\ORM\QueryBuilder::class,
@@ -375,10 +381,7 @@ final class Crud
         return $this->options['default_sort'];
     }
 
-    /**
-     * @return self::ASC|self::DESC
-     */
-    public function getDefaultSortDirection(): string
+    public function getDefaultSortDirection(): \SortDirection
     {
         return $this->options['default_sort_direction'];
     }
@@ -546,6 +549,20 @@ final class Crud
         return $this;
     }
 
+    private function addOrderBy(string $sort, \SortDirection $sortDirection, bool $replace = false): void
+    {
+        $queryBuilder = $this->getQueryBuilder();
+        // @legacy Doctrine ORM < 3.7 (the direction must be a string)
+        $enumIsSupportedByOrm = str_contains((string) (new \ReflectionParameter([\Doctrine\ORM\QueryBuilder::class, 'addOrderBy'], 1))->getType(), \SortDirection::class);
+
+        if ($queryBuilder instanceof QueryBuilderInterface || ($queryBuilder instanceof \Doctrine\ORM\QueryBuilder && $enumIsSupportedByOrm)) {
+            $replace ? $queryBuilder->orderBy($sort, $sortDirection) : $queryBuilder->addOrderBy($sort, $sortDirection);
+        } else {
+            $order = SortDirectionConverter::toString($sortDirection);
+            $replace ? $queryBuilder->orderBy($sort, $order) : $queryBuilder->addOrderBy($sort, $order);
+        }
+    }
+
     private function updateQueryBuilder(): void
     {
         // Builds query
@@ -554,25 +571,26 @@ final class Crud
             // Default personalised sort is used
             foreach ($this->getDefaultPersonalizedSort() as $key => $value) {
                 if (\is_int($key)) {
+                    /** @var string $sort */
                     $sort = $value;
                     $sortDirection = $this->getDefaultSortDirection();
                 } else {
                     $sort = $key;
-                    /** @var self::ASC|self::DESC $sortDirection */
+                    /** @var \SortDirection $sortDirection */
                     $sortDirection = $value;
                 }
-                $this->getQueryBuilder()->addOrderBy($sort, $sortDirection);
+                $this->addOrderBy($sort, $sortDirection);
             }
         } else {
             $columnSortAlias = $this->getColumn($columnSortId)->getSortAlias();
             if (\is_array($columnSortAlias)) {
                 // Sort alias in many columns
                 foreach ($columnSortAlias as $oneColumnSortAlias) {
-                    $this->getQueryBuilder()->addOrderBy($oneColumnSortAlias, $this->sessionValues->getSortDirection());
+                    $this->addOrderBy($oneColumnSortAlias, $this->sessionValues->getSortDirection());
                 }
             } else {
                 // Sort alias in one column
-                $this->getQueryBuilder()->orderBy($columnSortAlias, $this->sessionValues->getSortDirection());
+                $this->addOrderBy($columnSortAlias, $this->sessionValues->getSortDirection(), true);
             }
         }
 
@@ -809,7 +827,10 @@ final class Crud
     private function changeSortDirection(mixed $value): void
     {
         $oldValue = $this->sessionValues->getSortDirection();
-        if (\is_string($value) && (self::ASC === $value || self::DESC === $value)) {
+        if (\is_string($value)) { // URL
+            $value = SortDirectionConverter::fromString($value);
+        }
+        if ($value instanceof \SortDirection) {
             $this->sessionValues = $this->sessionValues->setSortDirection($value);
             $this->testIfDatabaseMustBeUpdated($oldValue, $value);
         } else {

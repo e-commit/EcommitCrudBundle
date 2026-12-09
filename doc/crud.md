@@ -86,7 +86,6 @@ namespace App\Controller;
 use App\Entity\Car;
 use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Controller\AbstractCrudController;
-use Ecommit\CrudBundle\Crud\Crud;
 use Symfony\Component\Routing\Attribute\Route;
 
 class MyCrudController extends AbstractCrudController
@@ -110,7 +109,7 @@ class MyCrudController extends AbstractCrudController
             ->addColumn(id: 'active', alias: 'c1.active', label: 'Active')
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([2, 5, 10], 5)
-            ->setDefaultSort('id', Crud::ASC)
+            ->setDefaultSort('id', \SortDirection::Ascending)
             ->setRoute('my_crud_ajax')
             ->setPersistentSettings(true); //Enregistre les paramètres d'affichage en base de données. Par défaut: false
 
@@ -159,7 +158,7 @@ Explications de getCrudOptions():
     * Le nombre de résultats par page, par défaut. **Requis**
 * Nous définissions le tri par défaut par la méthode `setDefaultSort`. Cette méthode prend 2 paramètres :
     * L'id de la colonne utilisée pour le tri par défaut **Requis**
-    * Le sens du tri par défaut (`Crud::ASC` ou `Crud::DESC`). **Requis**
+    * Le sens du tri par défaut (`\SortDirection::Ascending` ou `\SortDirection::Descending`). **Requis**
 * On définit par la fonction `setRoute` la route Ajax utilisée pour mettre à jour notre liste
 * On active par la fonction `setPersistentSettings` l'enregistrement des propriétés d'affichage des utilisateurs en base de données. Par défaut, désactivé.
   Ignoré si l'utilisateur connecté n'est pas une entité Doctrine (exemple : utilisateur en mémoire) ou si son identifiant est composite.

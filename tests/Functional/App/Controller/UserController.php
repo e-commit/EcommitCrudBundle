@@ -39,7 +39,7 @@ class UserController extends AbstractCrudController
             ->addColumn('lastName', 'u.lastName', new TranslatableMessage('last_name'))
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([5, 10, 50], 5)
-            ->setDefaultSort('firstName', Crud::ASC)
+            ->setDefaultSort('firstName', \SortDirection::Ascending)
             ->createSearchForm(new UserSearcher())
             ->setRoute(static::getCrudRouteName(), static::getCrudRouteParameters())
             ->setPersistentSettings(static::getPersistentSettings());

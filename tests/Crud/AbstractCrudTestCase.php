@@ -115,7 +115,7 @@ abstract class AbstractCrudTestCase extends KernelTestCase
             ->addColumn(id: 'firstName', alias: 'u.firstName', label: 'first_name')
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([10, 50, 100], 50)
-            ->setDefaultSort('username', Crud::DESC)
+            ->setDefaultSort('username', \SortDirection::Descending)
             ->setRoute('user_ajax_crud', ['param1' => 'val1'])
         ;
         if ($withSearcher) {

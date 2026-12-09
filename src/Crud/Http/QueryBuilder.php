@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Crud\Http;
 
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\QueryBuilderInterface;
 use Ecommit\CrudBundle\Crud\QueryBuilderParameterInterface;
 use Symfony\Component\HttpClient\HttpClient;
@@ -41,7 +40,7 @@ final class QueryBuilder implements QueryBuilderInterface
     private array $headerParameters = [];
 
     /**
-     * @var (\Closure(self, array<string, Crud::ASC|Crud::DESC>): mixed)|null
+     * @var (\Closure(self, array<string, \SortDirection>): mixed)|null
      */
     private ?\Closure $orderBuilder = null;
 
@@ -51,7 +50,7 @@ final class QueryBuilder implements QueryBuilderInterface
     private ?\Closure $paginationBuilder = null;
 
     /**
-     * @var array<string, Crud::ASC|Crud::DESC>
+     * @var array<string, \SortDirection>
      */
     private array $orders = [];
 
@@ -69,7 +68,7 @@ final class QueryBuilder implements QueryBuilderInterface
     }
 
     /**
-     * @param \Closure(self, array<string, Crud::ASC|Crud::DESC>): mixed $orderBuilder Closure arguments: $queryBuilder, $orders
+     * @param \Closure(self, array<string, \SortDirection>): mixed $orderBuilder Closure arguments: $queryBuilder, $orders
      */
     public function setOrderBuilder(\Closure $orderBuilder): self
     {
@@ -118,14 +117,14 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
-    public function addOrderBy(string $sort, string $sortDirection): self
+    public function addOrderBy(string $sort, \SortDirection $sortDirection): self
     {
         $this->orders[$sort] = $sortDirection;
 
         return $this;
     }
 
-    public function orderBy(string $sort, string $sortDirection): self
+    public function orderBy(string $sort, \SortDirection $sortDirection): self
     {
         $this->orders = [];
         $this->addOrderBy($sort, $sortDirection);

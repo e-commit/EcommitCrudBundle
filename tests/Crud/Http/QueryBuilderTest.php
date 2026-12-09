@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Crud\Http;
 
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilder;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilderBody;
 use Ecommit\CrudBundle\Crud\Http\QueryBuilderBodyParameter;
@@ -150,14 +149,14 @@ class QueryBuilderTest extends TestCase
         $queryBuilder->setOrderBuilder(static function (QueryBuilder $queryBuilder, $orders): void {
             foreach ($orders as $sort => $sortDirection) {
                 $queryBuilder->addParameter(new QueryBuilderBodyParameter('sort', $sort));
-                $queryBuilder->addParameter(new QueryBuilderBodyParameter('sort-direction', $sortDirection));
+                $queryBuilder->addParameter(new QueryBuilderBodyParameter('sort-direction', $sortDirection->name));
             }
         });
-        $queryBuilder->orderBy('col1', Crud::ASC);
+        $queryBuilder->orderBy('col1', \SortDirection::Ascending);
         $response = $queryBuilder->getResponse(1, 1);
 
         $this->checkRequest($response, [
-            'body' => 'sort=col1&sort-direction=ASC',
+            'body' => 'sort=col1&sort-direction=Ascending',
         ]);
     }
 
@@ -169,17 +168,17 @@ class QueryBuilderTest extends TestCase
             $paramSortDirection = [];
             foreach ($orders as $sort => $sortDirection) {
                 $paramSort[] = $sort;
-                $paramSortDirection[] = $sortDirection;
+                $paramSortDirection[] = $sortDirection->name;
             }
             $queryBuilder->addParameter(new QueryBuilderBodyParameter('sort', implode(',', $paramSort)));
             $queryBuilder->addParameter(new QueryBuilderBodyParameter('sort-direction', implode(',', $paramSortDirection)));
         });
-        $queryBuilder->addOrderBy('col1', Crud::ASC);
-        $queryBuilder->addOrderBy('col2', Crud::DESC);
+        $queryBuilder->addOrderBy('col1', \SortDirection::Ascending);
+        $queryBuilder->addOrderBy('col2', \SortDirection::Descending);
         $response = $queryBuilder->getResponse(1, 1);
 
         $this->checkRequest($response, [
-            'body' => 'sort=col1%2Ccol2&sort-direction=ASC%2CDESC',
+            'body' => 'sort=col1%2Ccol2&sort-direction=Ascending%2CDescending',
         ]);
     }
 
@@ -206,7 +205,7 @@ class QueryBuilderTest extends TestCase
         $queryBuilder->setOrderBuilder(static function (QueryBuilder $queryBuilder, $orders): void {
             foreach ($orders as $sort => $sortDirection) {
                 $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', $sort));
-                $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort-direction', $sortDirection));
+                $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort-direction', $sortDirection->name));
             }
         });
         $queryBuilder->setPaginationBuilder(static function (QueryBuilder $queryBuilder, $page, $resultsPerPage): void {
@@ -214,12 +213,12 @@ class QueryBuilderTest extends TestCase
             $queryBuilder->addParameter(new QueryBuilderQueryParameter('per_page', $resultsPerPage));
         });
 
-        $queryBuilder->orderBy('col1', Crud::ASC);
+        $queryBuilder->orderBy('col1', \SortDirection::Ascending);
         $response = $queryBuilder->getResponse(10, 100);
 
         $this->checkRequest($response, [
             'method' => 'POST',
-            'url' => 'http://test/url?queryparam1=queryparamval1&page=10&per_page=100&sort=col1&sort-direction=ASC',
+            'url' => 'http://test/url?queryparam1=queryparamval1&page=10&per_page=100&sort=col1&sort-direction=Ascending',
             'body' => 'bodyparam1=bodyparamval1',
             'headers' => [
                 'headerparam1: headerparamval1',

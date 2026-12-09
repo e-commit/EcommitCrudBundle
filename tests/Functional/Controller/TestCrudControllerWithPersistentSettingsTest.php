@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Functional\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\TestUser;
 use Symfony\Component\Panther\Client;
@@ -39,14 +38,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
         // Check default values
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 50,
             displayedColumns: ['username', 'firstName'],
             sort: 'firstName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -65,14 +64,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         );
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 50,
             displayedColumns: ['username', 'firstName'],
             sort: 'firstName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -90,7 +89,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
             maxPerPage: 50,
             displayedColumns: ['username', 'firstName'],
             sort: 'firstName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         $this->logout($client);
@@ -108,14 +107,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
         // Check persistent values
         $this->assertSame([11, 2], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 50,
             displayedColumns: ['username', 'firstName'],
             sort: 'firstName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -134,14 +133,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         );
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['username', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['username', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 10,
             displayedColumns: ['username', 'firstName', 'lastName'],
             sort: 'username',
-            sortDirection: Crud::ASC
+            sortDirection: \SortDirection::Ascending
         );
 
         return $client;
@@ -156,7 +155,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
         // Check default values
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         $this->assertNull($this->getUserCrudSettings('EveReste'));
 
@@ -176,14 +175,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         );
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 10,
             displayedColumns: ['firstName', 'lastName', 'username'],
             sort: 'lastName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         $this->logout($client);
@@ -200,14 +199,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
 
         // Check default values
         $this->assertSame([5, 2], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['first_name', Crud::ASC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['first_name', \SortDirection::Ascending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 10,
             displayedColumns: ['firstName', 'lastName', 'username'],
             sort: 'lastName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -226,14 +225,14 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         );
 
         $this->assertSame([10, 3], $this->countRowsAndColumns($client->getCrawler()));
-        $this->assertSame(['last_name', Crud::DESC], $this->getSort($client->getCrawler()));
+        $this->assertSame(['last_name', \SortDirection::Descending], $this->getSort($client->getCrawler()));
 
         $this->checkUserCrudSettingsDatabase(
             username: 'EveReste',
             maxPerPage: 10,
             displayedColumns: ['firstName', 'lastName', 'username'],
             sort: 'lastName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -251,7 +250,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
             maxPerPage: 10,
             displayedColumns: ['firstName', 'lastName', 'username'],
             sort: 'lastName',
-            sortDirection: Crud::DESC
+            sortDirection: \SortDirection::Descending
         );
 
         return $client;
@@ -314,7 +313,7 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
     /**
      * @param array<string> $displayedColumns
      */
-    protected function checkUserCrudSettingsDatabase(string $username, int $maxPerPage, array $displayedColumns, string $sort, string $sortDirection): void
+    protected function checkUserCrudSettingsDatabase(string $username, int $maxPerPage, array $displayedColumns, string $sort, \SortDirection $sortDirection): void
     {
         $userCrudSettings = $this->getUserCrudSettings($username);
         $this->assertNotNull($userCrudSettings);

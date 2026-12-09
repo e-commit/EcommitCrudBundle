@@ -45,7 +45,7 @@ class UserWithoutTraitController extends AbstractController
             ->addColumn('lastName', 'u.lastName', 'last_name')
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([5, 5, 10, 50], 5)
-            ->setDefaultSort('firstName', Crud::ASC)
+            ->setDefaultSort('firstName', \SortDirection::Ascending)
             ->createSearchForm(new UserSearcher())
             ->setRoute('user_without_trait_ajax_crud', $routeParameters)
             ->setPersistentSettings(true);

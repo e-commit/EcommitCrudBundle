@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Ecommit\CrudBundle\Crud\Crud;
+use Ecommit\CrudBundle\Crud\SortDirectionConverter;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'user_crud_settings')]
@@ -44,17 +44,13 @@ class UserCrudSettings
     #[ORM\Column(type: 'string', length: 100)]
     protected string $sort;
 
-    /**
-     * @var Crud::ASC|Crud::DESC
-     */
     #[ORM\Column(type: 'string', length: 4)]
     protected string $sortDirection;
 
     /**
-     * @param array<string>        $displayedColumns
-     * @param Crud::ASC|Crud::DESC $sortDirection
+     * @param array<string> $displayedColumns
      */
-    public function __construct(string $userClass, string $userId, string $crudName, int $maxPerPage, array $displayedColumns, string $sort, string $sortDirection)
+    public function __construct(string $userClass, string $userId, string $crudName, int $maxPerPage, array $displayedColumns, string $sort, \SortDirection $sortDirection)
     {
         $this->userClass = $userClass;
         $this->userId = $userId;
@@ -62,7 +58,7 @@ class UserCrudSettings
         $this->maxPerPage = $maxPerPage;
         $this->displayedColumns = $displayedColumns;
         $this->sort = $sort;
-        $this->sortDirection = $sortDirection;
+        $this->sortDirection = SortDirectionConverter::toString($sortDirection);
     }
 
     public function getUserClass(): string
@@ -129,21 +125,15 @@ class UserCrudSettings
         return $this->sort;
     }
 
-    /**
-     * @param Crud::ASC|Crud::DESC $sortDirection
-     */
-    public function setSortDirection(string $sortDirection): self
+    public function setSortDirection(\SortDirection $sortDirection): self
     {
-        $this->sortDirection = $sortDirection;
+        $this->sortDirection = SortDirectionConverter::toString($sortDirection);
 
         return $this;
     }
 
-    /**
-     * @return Crud::ASC|Crud::DESC
-     */
-    public function getSortDirection(): string
+    public function getSortDirection(): \SortDirection
     {
-        return $this->sortDirection;
+        return SortDirectionConverter::fromString($this->sortDirection) ?? \SortDirection::Ascending;
     }
 }

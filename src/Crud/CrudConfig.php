@@ -111,10 +111,9 @@ final class CrudConfig implements \ArrayAccess
     /**
      * Set the default sort.
      *
-     * @param string               $sort          Column id
-     * @param Crud::ASC|Crud::DESC $sortDirection Sort direction
+     * @param string $sort Column id
      */
-    public function setDefaultSort(string $sort, string $sortDirection): self
+    public function setDefaultSort(string $sort, \SortDirection $sortDirection): self
     {
         $this->options['default_sort'] = $sort;
         $this->options['default_sort_direction'] = $sortDirection;

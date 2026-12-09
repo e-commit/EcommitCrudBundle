@@ -508,7 +508,7 @@ class CrudExtensionTest extends KernelTestCase
 
     public function testThColumnSortableActiveDesc(): void
     {
-        $html = $this->crudExtension->th($this->environment, 'column1', $this->createCrud('column1', Crud::DESC));
+        $html = $this->crudExtension->th($this->environment, 'column1', $this->createCrud('column1', \SortDirection::Descending));
         $this->assertSame('<th class="ec-crud-th ec-crud-th-sortable-active-desc"><a href="/user?sort=column1&amp;sort-direction=ASC" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>v</i></a></th>', $html);
     }
 
@@ -532,10 +532,8 @@ class CrudExtensionTest extends KernelTestCase
 
     /**
      * @dataProvider getTestThWithAttrOptionsProvider
-     *
-     * @param Crud::ASC|Crud::DESC $sortDirection
      */
-    public function testThWithAttrOptions(string $columnId, string $sort, string $sortDirection, string $expected): void
+    public function testThWithAttrOptions(string $columnId, string $sort, \SortDirection $sortDirection, string $expected): void
     {
         $html = $this->crudExtension->th($this->environment, $columnId, $this->createCrud($sort, $sortDirection), [
             'th_attr' => [
@@ -560,10 +558,10 @@ class CrudExtensionTest extends KernelTestCase
     public static function getTestThWithAttrOptionsProvider(): array
     {
         return [
-            ['column3', 'column1', Crud::ASC, '<th class="a ec-crud-th ec-crud-th-not-sortable" data-a="val">label3</th>'],
-            ['column1', 'column1', Crud::ASC, '<th class="b ec-crud-th ec-crud-th-sortable-active-asc" data-b="val"><a href="/user?sort=column1&amp;sort-direction=DESC" class="e" data-e="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>^</i></a></th>'],
-            ['column1', 'column1', Crud::DESC, '<th class="c ec-crud-th ec-crud-th-sortable-active-desc" data-c="val"><a href="/user?sort=column1&amp;sort-direction=ASC" class="f" data-f="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>v</i></a></th>'],
-            ['column2', 'column1', Crud::ASC, '<th class="d ec-crud-th ec-crud-th-sortable-not-active" data-d="val"><a href="/user?sort=column2" class="g" data-g="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label2</a></th>'],
+            ['column3', 'column1', \SortDirection::Ascending, '<th class="a ec-crud-th ec-crud-th-not-sortable" data-a="val">label3</th>'],
+            ['column1', 'column1', \SortDirection::Ascending, '<th class="b ec-crud-th ec-crud-th-sortable-active-asc" data-b="val"><a href="/user?sort=column1&amp;sort-direction=DESC" class="e" data-e="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>^</i></a></th>'],
+            ['column1', 'column1', \SortDirection::Descending, '<th class="c ec-crud-th ec-crud-th-sortable-active-desc" data-c="val"><a href="/user?sort=column1&amp;sort-direction=ASC" class="f" data-f="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label1 <i>v</i></a></th>'],
+            ['column2', 'column1', \SortDirection::Ascending, '<th class="d ec-crud-th ec-crud-th-sortable-not-active" data-d="val"><a href="/user?sort=column2" class="g" data-g="val" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId">label2</a></th>'],
         ];
     }
 
@@ -756,10 +754,7 @@ class CrudExtensionTest extends KernelTestCase
         ]);
     }
 
-    /**
-     * @param Crud::ASC|Crud::DESC $sortDirection
-     */
-    protected function createCrud(string $sort = 'column1', string $sortDirection = Crud::ASC): Crud
+    protected function createCrud(string $sort = 'column1', \SortDirection $sortDirection = \SortDirection::Ascending): Crud
     {
         $columns = [
             'column1' => new CrudColumn(['id' => 'column1', 'alias' => 'alias1', 'label' => 'label1']),

@@ -107,7 +107,7 @@ class CrudTest extends AbstractCrudTestCase
     {
         $crudConfig = $this->createValidCrudConfig()
             ->addColumn('my_column', 'u.alias', 'My Column', sortAlias: 'u.lastName')
-            ->setDefaultSort('my_column', Crud::ASC);
+            ->setDefaultSort('my_column', \SortDirection::Ascending);
         $crud = $this->createCrud($crudConfig)->build();
 
         /** @var QueryBuilder $queryBuilder */
@@ -342,11 +342,11 @@ class CrudTest extends AbstractCrudTestCase
     public function testDefaultSort(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->setDefaultSort('username', Crud::DESC);
+            ->setDefaultSort('username', \SortDirection::Descending);
         $crud = $this->createCrud($crudConfig);
 
         $this->assertSame('username', $crud->getDefaultSort());
-        $this->assertSame(Crud::DESC, $crud->getDefaultSortDirection());
+        $this->assertSame(\SortDirection::Descending, $crud->getDefaultSortDirection());
     }
 
     public function testAddBadDefaultSort(): void
@@ -365,28 +365,46 @@ class CrudTest extends AbstractCrudTestCase
         $crudConfig['default_sort_direction'] = 'bad';
 
         $this->expectException(InvalidOptionsException::class);
-        $this->expectExceptionMessage('The option "default_sort_direction" with value "bad" is invalid');
+        $this->expectExceptionMessage('The option "default_sort_direction" with value "bad" is expected to be of type "SortDirection"');
         $this->createCrud($crudConfig);
     }
 
     public function testDefaultPersonalizedSort(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->setDefaultPersonalizedSort(['u.userId']);
-        $crud = $this->createCrud($crudConfig);
+            ->setDefaultPersonalizedSort(['u.lastName' => \SortDirection::Ascending, 'u.userId']);
+        $crud = $this->createCrud($crudConfig)->build();
 
-        $this->assertSame(['u.userId'], $crud->getDefaultPersonalizedSort());
+        $this->assertSame(['u.lastName' => \SortDirection::Ascending, 'u.userId'], $crud->getDefaultPersonalizedSort());
         $this->assertSame('defaultPersonalizedSort', $crud->getDefaultSort());
+        /** @var QueryBuilder $queryBuilder */
+        $queryBuilder = $crud->getQueryBuilder();
+        $this->assertStringEndsWith('ORDER BY u.lastName ASC, u.userId DESC', $queryBuilder->getDQL());
     }
 
-    public function testAddBadDefaultPersonalizedSort(): void
+    /**
+     * @dataProvider getTestAddBadDefaultPersonalizedSortProvider
+     */
+    public function testAddBadDefaultPersonalizedSort(mixed $value): void
     {
         $crudConfig = $this->createValidCrudConfig();
-        $crudConfig['default_personalized_sort'] = 'bad';
+        $crudConfig['default_personalized_sort'] = $value;
 
         $this->expectException(InvalidOptionsException::class);
-        $this->expectExceptionMessage('The option "default_personalized_sort" with value "bad" is expected to be of type "string[]"');
+        $this->expectExceptionMessage('The option "default_personalized_sort" with value ');
         $this->createCrud($crudConfig);
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestAddBadDefaultPersonalizedSortProvider(): array
+    {
+        return [
+            ['bad'],
+            [[\SortDirection::Ascending]],
+            [['u.userId' => 'ASC']],
+        ];
     }
 
     public function testRouting(): void
@@ -866,7 +884,7 @@ class CrudTest extends AbstractCrudTestCase
 
     public function testLoadSessionWithSearchForm(): void
     {
-        $sessionValue = new CrudSession(10, ['username'], 'firstName', Crud::ASC, new UserSearcher());
+        $sessionValue = new CrudSession(10, ['username'], 'firstName', \SortDirection::Ascending, new UserSearcher());
         $crud = $this->createCrud(crudConfig: $this->createValidCrudConfig(withSearcher: true), sessionValue: clone $sessionValue);
 
         $this->assertEquals($sessionValue, $crud->getSessionValues());
@@ -874,7 +892,7 @@ class CrudTest extends AbstractCrudTestCase
 
     public function testLoadSessionWithoutSearchForm(): void
     {
-        $sessionValue = new CrudSession(10, ['username'], 'firstName', Crud::ASC);
+        $sessionValue = new CrudSession(10, ['username'], 'firstName', \SortDirection::Ascending);
         $crud = $this->createCrud(crudConfig: $this->createValidCrudConfig(), sessionValue: clone $sessionValue);
 
         $this->assertEquals($sessionValue, $crud->getSessionValues());
@@ -1075,8 +1093,8 @@ class CrudTest extends AbstractCrudTestCase
         $crud = $this->createCrud($this->createValidCrudConfig());
 
         $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeSortDirection');
-        $reflectionMethod->invoke($crud, Crud::ASC);
-        $this->assertSame(Crud::ASC, $crud->getSessionValues()->getSortDirection());
+        $reflectionMethod->invoke($crud, 'ASC');
+        $this->assertSame(\SortDirection::Ascending, $crud->getSessionValues()->getSortDirection());
     }
 
     /**
@@ -1088,7 +1106,7 @@ class CrudTest extends AbstractCrudTestCase
 
         $reflectionMethod = (new \ReflectionClass($crud))->getMethod('changeSortDirection');
         $reflectionMethod->invoke($crud, $value);
-        $this->assertSame(Crud::DESC, $crud->getSessionValues()->getSortDirection());
+        $this->assertSame(\SortDirection::Descending, $crud->getSessionValues()->getSortDirection());
     }
 
     /**

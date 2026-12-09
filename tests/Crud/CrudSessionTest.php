@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Crud;
 
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudSession;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\NestedSearcher;
@@ -95,7 +94,7 @@ class CrudSessionTest extends TestCase
             10,
             ['col2'],
             'sort2',
-            Crud::DESC,
+            \SortDirection::Descending,
         );
 
         $newCrudSession = $crudSession->updateFromUserCrudSettings($userCrudSettings);
@@ -107,8 +106,8 @@ class CrudSessionTest extends TestCase
         $this->assertSame(['col2'], $this->getPropertyWithoutGetter($newCrudSession, 'displayedColumns'));
         $this->assertSame('sort1', $this->getPropertyWithoutGetter($crudSession, 'sort'));
         $this->assertSame('sort2', $this->getPropertyWithoutGetter($newCrudSession, 'sort'));
-        $this->assertSame(Crud::ASC, $this->getPropertyWithoutGetter($crudSession, 'sortDirection'));
-        $this->assertSame(Crud::DESC, $this->getPropertyWithoutGetter($newCrudSession, 'sortDirection'));
+        $this->assertSame(\SortDirection::Ascending, $this->getPropertyWithoutGetter($crudSession, 'sortDirection'));
+        $this->assertSame(\SortDirection::Descending, $this->getPropertyWithoutGetter($newCrudSession, 'sortDirection'));
         $this->assertNotSame(
             $this->getPropertyWithoutGetter($crudSession, 'searchFormData'),
             $this->getPropertyWithoutGetter($newCrudSession, 'searchFormData')
@@ -152,11 +151,11 @@ class CrudSessionTest extends TestCase
     public function testSortDirection(): void
     {
         $crudSession = $this->createCrudSession();
-        $newCrudSession = $crudSession->setSortDirection(Crud::DESC);
+        $newCrudSession = $crudSession->setSortDirection(\SortDirection::Descending);
 
         $this->assertNotSame($crudSession, $newCrudSession);
-        $this->assertSame(Crud::ASC, $crudSession->getSortDirection());
-        $this->assertSame(Crud::DESC, $newCrudSession->getSortDirection());
+        $this->assertSame(\SortDirection::Ascending, $crudSession->getSortDirection());
+        $this->assertSame(\SortDirection::Descending, $newCrudSession->getSortDirection());
     }
 
     public function testSearchFormData(): void
@@ -181,7 +180,7 @@ class CrudSessionTest extends TestCase
     {
         $searcherFormData = new NestedSearcher();
         $searcherFormData->user->lastName = 'value';
-        $crudSession1 = new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $searcherFormData);
+        $crudSession1 = new CrudSession(100, ['col1'], 'sort1', \SortDirection::Ascending, $searcherFormData);
         $crudSession2 = $crudSession1->setSearchFormData($searcherFormData);
 
         $searcherFormData->user->lastName = 'modified';
@@ -296,13 +295,13 @@ class CrudSessionTest extends TestCase
         $this->assertSame(100, $crudSession->getMaxPerPage());
         $this->assertSame(['col1'], $crudSession->getDisplayedColumns());
         $this->assertSame('sort1', $crudSession->getSort());
-        $this->assertSame(Crud::ASC, $crudSession->getSortDirection());
+        $this->assertSame(\SortDirection::Descending, $crudSession->getSortDirection());
         $this->assertSame('user1', $crudSession->getUserIdentifier());
     }
 
     protected function createCrudSessionToSerialize(bool $withSearcher): CrudSession
     {
-        return (new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $withSearcher ? $this->createSearcher() : null, 'user1'))
+        return (new CrudSession(100, ['col1'], 'sort1', \SortDirection::Descending, $withSearcher ? $this->createSearcher() : null, 'user1'))
             ->setPage(5)
             ->setSearchFormSubmittedAndValid(true);
     }
@@ -314,6 +313,9 @@ class CrudSessionTest extends TestCase
     {
         $data = [];
         foreach ((array) $crudSession as $name => $value) {
+            if ($value instanceof \SortDirection) {
+                $value = 'DESC'; // The direction was a string
+            }
             $data[str_replace("\0".CrudSession::class."\0", "\0*\0", $name)] = $value; // The properties were protected
         }
 
@@ -329,7 +331,7 @@ class CrudSessionTest extends TestCase
 
     protected function createCrudSession(?UserSearcher $searchFormData = null): CrudSession
     {
-        return new CrudSession(100, ['col1'], 'sort1', Crud::ASC, $searchFormData);
+        return new CrudSession(100, ['col1'], 'sort1', \SortDirection::Ascending, $searchFormData);
     }
 
     protected function createSearcher(?string $username = 'username'): UserSearcher

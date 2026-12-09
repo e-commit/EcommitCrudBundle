@@ -68,7 +68,7 @@ class MyHttpController extends AbstractCrudController
         //FACULTATIF - Ajout dans la requête HTTP la gestion du tri
         $queryBuilder->setOrderBuilder(function (QueryBuilder $queryBuilder, $orders): void {
             foreach ($orders as $sort => $sortDirection) {
-                $sortDirectionParameter = ($sortDirection === Crud::ASC)? '-' : '';
+                $sortDirectionParameter = ($sortDirection === \SortDirection::Ascending)? '-' : '';
                 $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', $sortDirectionParameter.$sort));
             }
         });
@@ -80,7 +80,7 @@ class MyHttpController extends AbstractCrudController
             ->addColumn(id: 'timestamp', alias: 'record_timestamp', label: 'Timestamp', sortable: false)
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([2, 5, 10], 5)
-            ->setDefaultSort('population', Crud::DESC)
+            ->setDefaultSort('population', \SortDirection::Descending)
             ->setRoute('my_http_crud_ajax')
             ->setBuildPaginator(function (Crud $crud, int $page, int $resultsPerPage) {
                 //L'API refuse d'aller au-delà de 10000 résultats. Le numéro de page est choisi par l'utilisateur (URL) et

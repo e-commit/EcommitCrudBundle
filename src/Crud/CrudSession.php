@@ -36,11 +36,10 @@ final class CrudSession
     /**
      * @internal
      *
-     * @param array<string>        $displayedColumns
-     * @param Crud::ASC|Crud::DESC $sortDirection
+     * @param array<string> $displayedColumns
      * @param SearcherInterface<*, *, *>|null $searchFormData
      */
-    public function __construct(private int $maxPerPage, private array $displayedColumns, private string $sort, private string $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
+    public function __construct(private int $maxPerPage, private array $displayedColumns, private string $sort, private \SortDirection $sortDirection, ?SearcherInterface $searchFormData = null, ?string $userIdentifier = null)
     {
         $this->userIdentifier = $userIdentifier;
         $this->searchFormData = $this->copySearchFormData($searchFormData);
@@ -58,6 +57,7 @@ final class CrudSession
     public function __serialize(): array
     {
         return array_merge(get_object_vars($this), [
+            'sortDirection' => SortDirectionConverter::toString($this->sortDirection),
             'searchFormData' => null,
             'serializedSearchFormData' => serialize($this->searchFormData),
         ]);
@@ -70,6 +70,9 @@ final class CrudSession
     {
         foreach ($data as $name => $value) {
             $name = str_replace("\0*\0", '', (string) $name); // @legacy Sessions created by 3.0.0-BETA2 or earlier (format used by PHP without __serialize method)
+            if ('sortDirection' === $name) {
+                $value = (\is_string($value) ? SortDirectionConverter::fromString($value) : null) ?? \SortDirection::Ascending;
+            }
             if ('searchFormData' !== $name && property_exists($this, $name)) {
                 $this->{$name} = $value;
             }
@@ -157,20 +160,15 @@ final class CrudSession
         return $instance;
     }
 
-    /**
-     * @return Crud::ASC|Crud::DESC
-     */
-    public function getSortDirection(): string
+    public function getSortDirection(): \SortDirection
     {
         return $this->sortDirection;
     }
 
     /**
      * @internal
-     *
-     * @param Crud::ASC|Crud::DESC $sortDirection
      */
-    public function setSortDirection(string $sortDirection): self
+    public function setSortDirection(\SortDirection $sortDirection): self
     {
         $instance = clone $this; // Avoid modification by reference (by the user or an invalid form)
         $instance->sortDirection = $sortDirection;

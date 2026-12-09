@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Crud;
 
 use Doctrine\ORM\QueryBuilder;
-use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\CrudBundle\Crud\CrudConfig;
 use Ecommit\CrudBundle\Form\Searcher\SearcherInterface;
 use PHPUnit\Framework\TestCase;
@@ -78,8 +77,8 @@ class CrudConfigTest extends TestCase
 
     public function testSetDefaultSort(): void
     {
-        $config = (new CrudConfig())->setDefaultSort('sort', Crud::DESC);
-        $this->assertSame(['default_sort' => 'sort', 'default_sort_direction' => Crud::DESC], $config->getOptions());
+        $config = (new CrudConfig())->setDefaultSort('sort', \SortDirection::Descending);
+        $this->assertSame(['default_sort' => 'sort', 'default_sort_direction' => \SortDirection::Descending], $config->getOptions());
     }
 
     public function testSetDefaultPersonalizedSort(): void
@@ -154,7 +153,7 @@ class CrudConfigTest extends TestCase
     {
         $config = (new CrudConfig())
             ->setSessionName('session')
-            ->setDefaultSort('sort', Crud::DESC)
+            ->setDefaultSort('sort', \SortDirection::Descending)
             ->resetOptions($value);
         $this->assertSame($expected, $config->getOptions());
     }
@@ -166,8 +165,8 @@ class CrudConfigTest extends TestCase
     {
         return [
             [null, []],
-            ['default_sort', ['session_name' => 'session', 'default_sort_direction' => Crud::DESC]],
-            [[], ['session_name' => 'session', 'default_sort' => 'sort', 'default_sort_direction' => Crud::DESC]],
+            ['default_sort', ['session_name' => 'session', 'default_sort_direction' => \SortDirection::Descending]],
+            [[], ['session_name' => 'session', 'default_sort' => 'sort', 'default_sort_direction' => \SortDirection::Descending]],
             [['default_sort', 'default_sort_direction'], ['session_name' => 'session']],
         ];
     }
