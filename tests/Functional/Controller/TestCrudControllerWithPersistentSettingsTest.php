@@ -311,17 +311,15 @@ class TestCrudControllerWithPersistentSettingsTest extends PantherTestCase
         /** @var EntityManagerInterface $em */
         $em = static::getContainer()->get('doctrine')->getManager();
 
-        /** @var UserCrudSettings|null $userCrudSettings */
-        $userCrudSettings = $em->getRepository(UserCrudSettings::class)->createQueryBuilder('ucs')
-            ->select('ucs')
-            ->innerJoin(TestUser::class, 'u', 'WITH', 'ucs.userId = u.userId')
-            ->andWhere('u.username = :username')
-            ->setParameter('username', $username)
-            ->andWhere('ucs.crudName = :crudName')
-            ->setParameter('crudName', 'crud_persistent_settings')
-            ->getQuery()
-            ->getOneOrNullResult();
+        $user = $em->getRepository(TestUser::class)->findOneBy(['username' => $username]);
+        if (null === $user) {
+            return null;
+        }
 
-        return $userCrudSettings;
+        return $em->getRepository(UserCrudSettings::class)->findOneBy([
+            'userClass' => TestUser::class,
+            'userId' => (string) $user->getUserId(),
+            'crudName' => 'crud_persistent_settings',
+        ]);
     }
 }

@@ -28,15 +28,15 @@ class EntityManyToOne
     #[ORM\ManyToOne(targetEntity: Tag::class)]
     protected ?Tag $tag;
 
-    #[ORM\Column(type: 'datetime')]
-    protected ?\DateTime $createdAt;
+    #[ORM\Column(type: 'datetime_immutable')]
+    protected ?\DateTimeImmutable $createdAt;
 
     public function __construct(int $id, string $name, Tag $tag)
     {
         $this->id = $id;
         $this->name = $name;
         $this->tag = $tag;
-        $this->createdAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -75,12 +75,12 @@ class EntityManyToOne
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTime
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(?\DateTime $createdAt): self
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 

@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Tests\Functional\App;
 
+use Composer\InstalledVersions;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\FixturesBundle\DoctrineFixturesBundle;
+use Doctrine\ORM\Configuration as OrmConfiguration;
 use Ecommit\CrudBundle\EcommitCrudBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -23,7 +25,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpKernel\Bundle\BundleInterface;
+use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
@@ -41,7 +43,8 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $loader->load($this->getProjectDir().'/config/ecommit_crud.yaml');
         $loader->load($this->getProjectDir().'/config/services.yaml');
 
-        if (\PHP_VERSION_ID >= 80400) { // @legacy
+        // @legacy DoctrineBundle < 3.1 (option deprecated since 3.1, as native lazy objects are always enabled)
+        if (\PHP_VERSION_ID >= 80400 && version_compare((string) InstalledVersions::getVersion('doctrine/doctrine-bundle'), '3.1', '<')) {
             $container->loadFromExtension('doctrine', [
                 'orm' => [
                     'enable_native_lazy_objects' => true,
@@ -56,12 +59,17 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $container->removeDefinition('debug.event_dispatcher');
         $container->removeDefinition('debug.controller_resolver');
         $container->removeDefinition('debug.argument_resolver');
+
+        // @legacy Doctrine ORM < 3.8
+        if (method_exists(OrmConfiguration::class, 'setUseSchemaEditorApi')) { // @phpstan-ignore function.alreadyNarrowedType (Always true with ORM >= 3.8)
+            $container->getDefinition('doctrine.orm.default_configuration')->addMethodCall('setUseSchemaEditorApi', [true]);
+        }
     }
 
     /**
-     * @return array<BundleInterface>
+     * @return iterable<Bundle>
      */
-    public function registerBundles(): array
+    public function registerBundles(): iterable
     {
         return [
             new TwigBundle(),
