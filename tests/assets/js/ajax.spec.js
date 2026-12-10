@@ -1329,7 +1329,7 @@ describe('Test Ajax.click', function () {
     await ajax.click('#buttonToTest', {
       url: '/badRequest', // overridden by data-ec-crud-ajax-url
       method: 'GET', // overridden by data-ec-crud-ajax-method
-      onSuccess: function (data, response) { // overridden by data-ec-crud-ajax-on-success
+      onSuccess: function (data, response) { // Kept (callback): run before data-ec-crud-ajax-on-success
         callbackSuccess2()
       },
       onComplete: function (statusText, response) {
@@ -1340,7 +1340,7 @@ describe('Test Ajax.click', function () {
     expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(fetchMock.requests.mostRecent().method).toBe('PUT')
     expect(callbackSuccess1).toHaveBeenCalled()
-    expect(callbackSuccess2).not.toHaveBeenCalled()
+    expect(callbackSuccess2).toHaveBeenCalledBefore(callbackSuccess1)
     expect(callbackComplete).toHaveBeenCalled()
   })
 
@@ -1604,7 +1604,7 @@ describe('Test Ajax.link', function () {
     await ajax.link('#linkToTest', {
       url: '/badRequest', // overridden by data-ec-crud-ajax-url
       method: 'GET', // overridden by data-ec-crud-ajax-method
-      onSuccess: function (data, response) { // overridden by data-ec-crud-ajax-on-success
+      onSuccess: function (data, response) { // Kept (callback): run before data-ec-crud-ajax-on-success
         callbackSuccess2()
       },
       onComplete: function (statusText, response) {
@@ -1615,7 +1615,7 @@ describe('Test Ajax.link', function () {
     expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
     expect(fetchMock.requests.mostRecent().method).toBe('PUT')
     expect(callbackSuccess1).toHaveBeenCalled()
-    expect(callbackSuccess2).not.toHaveBeenCalled()
+    expect(callbackSuccess2).toHaveBeenCalledBefore(callbackSuccess1)
     expect(callbackComplete).toHaveBeenCalled()
   })
 
@@ -2211,7 +2211,7 @@ describe('Test Ajax.form', function () {
     await ajax.sendForm('#formToTest', {
       url: '/badRequest', // overridden by data-ec-crud-ajax-url
       method: 'GET', // overridden by data-ec-crud-ajax-method
-      onSuccess: function (data, response) { // overridden by data-ec-crud-ajax-on-success
+      onSuccess: function (data, response) { // Kept (callback): run before data-ec-crud-ajax-on-success
         callbackSuccess2()
       },
       onComplete: function (statusText, response) {
@@ -2223,7 +2223,7 @@ describe('Test Ajax.form', function () {
     expect(fetchMock.requests.mostRecent().method).toBe('PUT')
     expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackSuccess1).toHaveBeenCalled()
-    expect(callbackSuccess2).not.toHaveBeenCalled()
+    expect(callbackSuccess2).toHaveBeenCalledBefore(callbackSuccess1)
     expect(callbackComplete).toHaveBeenCalled()
   })
 

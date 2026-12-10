@@ -236,27 +236,21 @@ export function sendRequest (options) {
 }
 
 export function click (element, options) {
-  // Options in data-* override options argument
-  options = optionsResolver.resolve(
-    options,
-    getAjaxDataAttributes(element)
-  )
+  // Options in data-* override options argument (except callbacks: see resolveDataAttributes)
+  options = resolveDataAttributes(element, options)
 
   return sendRequest(options)
 }
 
 export function link (link, options) {
   link = optionsResolver.getElement(link)
-  // Options in data-* override options argument
+  // Options in data-* override options argument (except callbacks: see resolveDataAttributes)
   // Option argument override href
   options = optionsResolver.resolve(
     {
       url: link.getAttribute('href')
     },
-    optionsResolver.resolve(
-      options,
-      getAjaxDataAttributes(link)
-    )
+    resolveDataAttributes(link, options)
   )
 
   return sendRequest(options)
@@ -293,7 +287,7 @@ export function sendForm (form, options = {}) {
     })
   }
 
-  // Options in data-* override options argument
+  // Options in data-* override options argument (except callbacks: see resolveDataAttributes)
   // Option argument override action, method and data form
   options = optionsResolver.resolve(
     {
@@ -302,10 +296,7 @@ export function sendForm (form, options = {}) {
       method: form.getAttribute('method') || 'GET',
       body: new FormData(form)
     },
-    optionsResolver.resolve(
-      options,
-      getAjaxDataAttributes(form)
-    )
+    resolveDataAttributes(form, options)
   )
 
   // GET form: like the browser, the fields replace the query of the URL ("fetch" refuses a body with GET or HEAD)
@@ -393,6 +384,21 @@ export function updateDom (element, updateMode, content) {
     }
   })
   element.dispatchEvent(eventAfter)
+}
+
+// Options in data-* override options argument, except callbacks: both are kept (those of the options argument
+// first, at the same priority). So the callbacks of the bundle (e.g. update of the list by crud.js) are not lost
+function resolveDataAttributes (element, options) {
+  const attributes = getAjaxDataAttributes(element)
+  if (options) {
+    ['onValidate', 'onBeforeSend', 'onSuccess', 'onError', 'onComplete'].forEach((name) => {
+      if (optionsResolver.isNotBlank(options[name]) && optionsResolver.isNotBlank(attributes[name])) {
+        attributes[name] = [options[name], attributes[name]]
+      }
+    })
+  }
+
+  return optionsResolver.resolve(options, attributes)
 }
 
 function getAjaxDataAttributes (element) {

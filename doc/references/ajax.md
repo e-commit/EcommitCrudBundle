@@ -127,6 +127,10 @@ Exemple :
 <button data-ec-crud-toggle="ajax-click" data-ec-crud-ajax-url="/goodRequest">Go !</button>
 ```
 
+En JavaScript (`ajax.click(element, options)`), les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de
+la fonction `click`, sauf les callbacks (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux
+sont exécutés, ceux de la fonction en premier (à priorité égale).
+
 ### link
 
 Fonction permettant de faire une requête AJAX lors d'un clic sur lien.
@@ -171,7 +175,9 @@ ajax.link($('#linkToTest'), {
     * La valeur de l'attribut `data-ec-crud-ajax-url` (si présent)
     * Ou la valeur de l'option `url` de la fonction `link` (si présent)
     * Ou la valeur de `href`
-* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `link` (si présent)
+* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `link` (si présent), sauf les callbacks
+  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux sont exécutés, ceux de la fonction en
+  premier (à priorité égale)
 * La fonction retourne la promesse générée par `sendRequest`
 
 ### sendForm
@@ -234,7 +240,9 @@ ajax.sendForm($('#formToTest'), {
     * Ou la valeur de l'option `body` de la fonction `sendForm` (si présent)
     * Ou les données du formulaire. En `GET`, elles sont envoyées dans l'URL et remplacent ses paramètres, comme lors d'un envoi
       classique du formulaire
-* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `sendForm` (si présent)
+* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `sendForm` (si présent), sauf les callbacks
+  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux sont exécutés, ceux de la fonction en
+  premier (à priorité égale)
 * La fonction retourne la promesse générée par `sendRequest`
 
 #### Événements
