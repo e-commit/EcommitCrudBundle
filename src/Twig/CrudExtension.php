@@ -614,14 +614,16 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         }
 
         $repeatedValue = false;
+        // String used for the comparison and the "title" attribute. The original value is displayed (e.g. Twig Markup: not escaped)
+        $stringValue = null;
         if (null !== $options['repeated_values_string']) {
-            $value = trim((string) $value); // @phpstan-ignore cast.string (Transform to string is important. Eg: Twig Markup)
-            if (isset($this->lastTdValues[$crud->getSessionName()][$columnId]) && $this->lastTdValues[$crud->getSessionName()][$columnId] === $value) {
-                if ('' !== $value) {
+            $stringValue = trim((string) $value); // @phpstan-ignore cast.string (Transform to string is important. Eg: Twig Markup)
+            if (isset($this->lastTdValues[$crud->getSessionName()][$columnId]) && $this->lastTdValues[$crud->getSessionName()][$columnId] === $stringValue) {
+                if ('' !== $stringValue) {
                     $repeatedValue = true;
                 }
             } else {
-                $this->lastTdValues[$crud->getSessionName()][$columnId] = $value;
+                $this->lastTdValues[$crud->getSessionName()][$columnId] = $stringValue;
             }
         }
 
@@ -630,6 +632,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             'crud' => $crud,
             'value' => $value,
             'repeated_value' => $repeatedValue,
+            'title_value' => $stringValue,
             'options' => $options,
         ]));
     }

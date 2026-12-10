@@ -719,6 +719,9 @@ class CrudExtensionTest extends KernelTestCase
         // Not repeated value
         $this->assertSame('<td>value2 é&amp;&gt;&quot;</td>', $td('column1', 'value2 é&>"'));
 
+        // Markup: not escaped, like without "repeated_values_string"
+        $this->assertSame('<td><b>value3</b></td>', $td('column1', new Markup('<b>value3</b>', 'UTF-8')));
+
         // Empty values
         $this->assertSame(['<td></td>', '<td></td>'], [$td('column1', ''), $td('column1', '')]);
     }
