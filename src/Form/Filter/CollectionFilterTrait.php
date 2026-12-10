@@ -74,7 +74,7 @@ trait CollectionFilterTrait
             if (!\is_array($value)) {
                 $value = [$value];
             }
-            $value = ScalarValues::filterScalarValues($value);
+            $value = ScalarValues::filterScalarValues(array_map($this->convertCollectionValue(...), $value));
             if (\count($value) > $options['max_elements'] || 0 === \count($value)) {
                 return;
             }
@@ -83,12 +83,28 @@ trait CollectionFilterTrait
             }
             QueryBuilderFilter::addMultiFilter($queryBuilder, QueryBuilderFilter::SELECT_IN, $value, $options['search_alias'], $parameterName);
         } else {
+            $value = $this->convertCollectionValue($value);
             if (!\is_scalar($value)) {
                 return;
             }
             $queryBuilder->andWhere(\sprintf('%s = :%s', $options['search_alias'], $parameterName))
                 ->setParameter($parameterName, $value);
         }
+    }
+
+    /**
+     * Enum (e.g. "choices" => MyEnum::cases(), EnumType): its value is used. A pure enum has no value: it is refused.
+     */
+    private function convertCollectionValue(mixed $value): mixed
+    {
+        if ($value instanceof \BackedEnum) {
+            return $value->value;
+        }
+        if ($value instanceof \UnitEnum) {
+            throw new \InvalidArgumentException(\sprintf('The enum "%s" is not a backed enum: it cannot be used to filter.', $value::class));
+        }
+
+        return $value;
     }
 
     protected function configureCollectionOptions(OptionsResolver $resolver): void

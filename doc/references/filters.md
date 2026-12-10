@@ -60,7 +60,7 @@ Voir aussi les [options générales](#options-générales-pour-tous-les-filtres)
 | multiple | Si `true`, autorise le choix multiple | Non | false |
 | min_elements | Si défini et option multiple à `true`, nombre mini d'éléments à sélectionner | Non | null |
 | max_elements | Nombre maxi d'éléments sélectionnables | Non | 1000 |
-| choices | Valeurs à proposer | Non | [ ] |
+| choices | Valeurs à proposer. Un enum backed (exemple : `MyEnum::cases()`) est accepté : sa valeur est utilisée pour filtrer. Un enum pur est refusé (exception) | Non | [ ] |
 | type | "Type" de formulaire Symfony à utiliser | Non | Symfony\Component\Form\Extension\Core\Type\ChoiceType |
 
 Voir aussi les [options générales](#options-générales-pour-tous-les-filtres) 

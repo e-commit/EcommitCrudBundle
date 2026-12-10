@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Ecommit\CrudBundle\Form\Filter\ChoiceFilter;
+use Ecommit\CrudBundle\Tests\Functional\App\Enum\Status;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\LanguageType;
 
@@ -57,6 +58,47 @@ class ChoiceFilterTest extends AbstractFilterTestCase
             [['2'], true, ['2'], 'e.tag IN (:value_collectionpropertyName)', ['value_collectionpropertyName' => ['2']]],
             [['5'], true, [], 'e.tag IN (:value_collectionpropertyName)', ['value_collectionpropertyName' => ['5']]], // Not exists
         ];
+    }
+
+    /**
+     * @param Status|array<Status> $modelData
+     * @param array<string, mixed> $parametersExpected
+     */
+    #[DataProvider('getTestQueryBuilderWithBackedEnumProvider')]
+    public function testQueryBuilderWithBackedEnum(Status|array $modelData, bool $multiple, string $whereExpected, array $parametersExpected): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.tag', $modelData));
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
+            'choices' => Status::cases(),
+            'multiple' => $multiple,
+        ]);
+        $this->createFormAndGetFormView($crud);
+
+        $this->checkQueryBuilder($crud, $whereExpected, $parametersExpected);
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestQueryBuilderWithBackedEnumProvider(): array
+    {
+        return [
+            [Status::Disabled, false, 'e.tag = :value_collectionpropertyName', ['value_collectionpropertyName' => '2']],
+            [[Status::Disabled], true, 'e.tag IN (:value_collectionpropertyName)', ['value_collectionpropertyName' => ['2']]],
+        ];
+    }
+
+    public function testQueryBuilderWithPureEnum(): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.tag', \SortDirection::Ascending));
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', ChoiceFilter::class, [
+            'choices' => \SortDirection::cases(),
+        ]);
+        $this->createFormAndGetFormView($crud);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The enum "SortDirection" is not a backed enum: it cannot be used to filter.');
+        $crud->build();
     }
 
     public function testInvalidMin(): void
