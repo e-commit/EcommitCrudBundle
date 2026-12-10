@@ -19,8 +19,8 @@ Doctrine query or an HTTP API.
 * **Search form** built from ready-to-use filters (text, number, date, choice, entity, boolean…), or from your own filters
 * **Display settings** chosen by each user (displayed columns, results per page, sort), optionally saved in the database
 * **Ajax**: the list and the search form are updated without reloading the page
-* **JavaScript library**: Ajax requests and links, Ajax forms, modal windows and callbacks, driven by JavaScript or by
-  `data-*` attributes
+* **[JavaScript library](assets/README.md)**: Ajax requests and links, Ajax forms, modal windows and callbacks, driven
+  by JavaScript or by `data-*` attributes
 * **EntityAjaxType**: form type to select Doctrine entities from a list loaded with Ajax
 * **Twig functions** and themes: Bootstrap 5, and Font Awesome 4, 5, 6 or 7 icons
 * Works with **AssetMapper**, **Webpack Encore** or **Symfony Reprise** (Vite or Rsbuild)
