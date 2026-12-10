@@ -298,7 +298,8 @@ export function sendForm (form, options = {}) {
   options = optionsResolver.resolve(
     {
       url: form.getAttribute('action'),
-      method: form.getAttribute('method'),
+      // "GET" if missing, like the browser. "form.method" is not used: a field named "method" would replace it
+      method: form.getAttribute('method') || 'GET',
       body: new FormData(form)
     },
     optionsResolver.resolve(
@@ -306,6 +307,17 @@ export function sendForm (form, options = {}) {
       getAjaxDataAttributes(form)
     )
   )
+
+  // GET form: like the browser, the fields replace the query of the URL ("fetch" refuses a body with GET or HEAD)
+  if (['GET', 'HEAD'].includes(String(options.method).toUpperCase()) && options.body instanceof FormData && optionsResolver.isNotBlank(options.url)) {
+    const url = new URL(options.url, document.baseURI)
+    url.search = ''
+    options.body.forEach((value, name) => {
+      url.searchParams.append(name, typeof value === 'string' ? value : value.name) // File: its name, like the browser
+    })
+    options.url = url.href
+    options.body = null
+  }
 
   const callbacksComplete = []
   callbacksComplete.push({

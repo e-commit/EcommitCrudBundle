@@ -2138,6 +2138,33 @@ describe('Test Ajax.form', function () {
     expect(callbackSuccess).toHaveBeenCalled()
   })
 
+  it('Send request with form without method: GET with the fields in the URL', async function () {
+    // A field named "method" must not change the method
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest?old=1" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2[]" /><input type="text" name="method" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+    document.querySelector('#formToTest input[name="var2[]"]').value = 'My value 2'
+
+    await ajax.sendForm('#formToTest')
+
+    const url = new URL(fetchMock.requests.mostRecent().url)
+    expect(fetchMock.requests.mostRecent().method).toBe('GET')
+    expect(fetchMock.requests.mostRecent().params).toBeUndefined()
+    expect(url.pathname).toBe('/goodRequest')
+    expect(url.searchParams.get('var1')).toBe('My value 1')
+    expect(url.searchParams.get('var2[]')).toBe('My value 2')
+    expect(url.searchParams.has('old')).toBe(false) // Like the browser, the query of the action is replaced
+  })
+
+  it('Send request with GET form', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="get" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+    document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
+
+    await ajax.sendForm('#formToTest')
+
+    expect(fetchMock.requests.mostRecent().method).toBe('GET')
+    expect(new URL(fetchMock.requests.mostRecent().url).searchParams.get('var1')).toBe('My value 1')
+  })
+
   it('Send request with form and data-*', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-on-success="my_callback_on_success"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
