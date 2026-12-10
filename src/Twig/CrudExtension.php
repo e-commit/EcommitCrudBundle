@@ -320,6 +320,17 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      */
     public function paginatorLinks(Environment $environment, PaginatorInterface $paginator, string $routeName, array $routeParameters = [], array $options = []): string
     {
+        return $this->renderPaginatorLinks($environment, $paginator, $routeName, $routeParameters, $options, null);
+    }
+
+    /**
+     * @param PaginatorInterface<*, *, *> $paginator
+     * @param array<string, mixed>  $routeParameters
+     * @param PaginatorLinksOptions $options
+     * @param string|null           $defaultAjaxUpdate Default value of the "update" Ajax option. If not null, Ajax is always used
+     */
+    private function renderPaginatorLinks(Environment $environment, PaginatorInterface $paginator, string $routeName, array $routeParameters, array $options, ?string $defaultAjaxUpdate): string
+    {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
             'ajax_options' => null,
@@ -374,6 +385,16 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             }
         });
         $resolver->setAllowedTypes('ajax_options', ['null', 'array']);
+        if (null !== $defaultAjaxUpdate) {
+            // After the merge with the configurations (see buildOptions): their Ajax options are kept
+            $resolver->addNormalizer('ajax_options', static function (Options $options, ?array $value) use ($defaultAjaxUpdate): array {
+                if (!isset($value['update'])) {
+                    $value['update'] = $defaultAjaxUpdate;
+                }
+
+                return $value;
+            });
+        }
         $resolver->setAllowedTypes('page_parameter', 'string');
         $resolver->setAllowedTypes('nav_attr', 'array');
         $resolver->setAllowedTypes('ul_attr', 'array');
@@ -439,14 +460,11 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         if (!$crud->getPaginator()) {
             throw new \Exception('The paginator is not defined');
         }
-        if (!isset($options['ajax_options']['update'])) {
-            $options['ajax_options']['update'] = '#'.$crud->getListDivId();
-        }
 
         /** @var PaginatorLinksOptions $options */
         $options = $this->buildOptions('crud_paginator_links', $options, $crud);
 
-        return $this->paginatorLinks($environment, $crud->getPaginator(), $crud->getRouteName(), $crud->getRouteParameters(), $options);
+        return $this->renderPaginatorLinks($environment, $crud->getPaginator(), $crud->getRouteName(), $crud->getRouteParameters(), $options, '#'.$crud->getListDivId());
     }
 
     /**

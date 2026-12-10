@@ -464,6 +464,39 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    public function testCrudPaginatorLinksWithAjaxOptionsInConfiguration(): void
+    {
+        $paginator = new ArrayPaginator([
+            'max_per_page' => 5,
+            'data' => range(1, 100),
+            'page' => 1,
+        ]);
+
+        $crud = $this->getMockBuilder(Crud::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getListDivId', 'getPaginator', 'getRouteName', 'getRouteParameters', 'getTwigFunctionConfiguration'])
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudMock */
+        $crudMock = $crud;
+        $crudMock->method('getListDivId')->willReturn('myId');
+        $crudMock->method('getPaginator')->willReturn($paginator);
+        $crudMock->method('getRouteName')->willReturn('user_crud');
+        $crudMock->method('getRouteParameters')->willReturn([]);
+        $crudMock->method('getTwigFunctionConfiguration')->willReturnCallback(static fn (string $function): array => match ($function) {
+            'crud_paginator_links' => ['ajax_options' => ['update_mode' => 'append']],
+            default => [],
+        });
+
+        // The Ajax options of the configuration are kept, with the default "update" option
+        $expected = '<nav><ul class="ec-crud-pagination"><li class="current"><a href="/user?page=1" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId" data-ec-crud-ajax-update-mode="append">1</a></li><li><a href="/user?page=2" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId" data-ec-crud-ajax-update-mode="append">2</a></li><li class="next"><a href="/user?page=2" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId" data-ec-crud-ajax-update-mode="append">›</a></li><li class="last"><a href="/user?page=20" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-update="#myId" data-ec-crud-ajax-update-mode="append">»</a></li></ul></nav>';
+        $result = $this->crudExtension->crudPaginatorLinks($this->environment, $crud, [
+            'max_pages_before' => 1,
+            'max_pages_after' => 1,
+        ]);
+
+        $this->assertSame($expected, $result);
+    }
+
     public function testCrudPaginatorLinksWithoutPaginator(): void
     {
         $crud = $this->getMockBuilder(Crud::class)
