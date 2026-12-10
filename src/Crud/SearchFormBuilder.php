@@ -40,9 +40,18 @@ final class SearchFormBuilder
     private array $options;
 
     /**
-     * @var FormBuilderInterface<SearcherInterface<*, *, *>|null>|FormInterface<SearcherInterface<*, *, *>|null>|FormView
+     * Kept after the creation of the form: used to create a new form (see setData).
+     *
+     * @var FormBuilderInterface<SearcherInterface<*, *, *>|null>
      */
-    private FormBuilderInterface|FormInterface|FormView $form;
+    private FormBuilderInterface $formBuilder;
+
+    /**
+     * Null before the call of the method "createForm".
+     *
+     * @var FormInterface<SearcherInterface<*, *, *>|null>|FormView|null
+     */
+    private FormInterface|FormView|null $form = null;
 
     /**
      * @var array<string, array{name: string, options: CommonFilterResolvedOptions}>
@@ -86,10 +95,10 @@ final class SearchFormBuilder
         }
 
         if (null !== $type) {
-            $this->form = $formFactory->createBuilder($type, null, $formOptions); // @phpstan-ignore argument.type (The data type of this form is unknown here)
+            $this->formBuilder = $formFactory->createBuilder($type, null, $formOptions); // @phpstan-ignore argument.type (The data type of this form is unknown here)
         } else {
             $formName = \sprintf('crud_search_%s', $this->crud->getSessionName());
-            $this->form = $formFactory->createNamedBuilder($formName, SearchFormType::class, null, $formOptions);
+            $this->formBuilder = $formFactory->createNamedBuilder($formName, SearchFormType::class, null, $formOptions);
         }
     }
 
@@ -101,7 +110,7 @@ final class SearchFormBuilder
      */
     public function addFilter(string $property, string $filter, array $options = []): self
     {
-        if (!$this->form instanceof FormBuilderInterface) {
+        if (null !== $this->form) {
             throw new \Exception('The "addFilter" method cannot be called after the form creation');
         }
         if (!$this->container->get('ecommit_crud.filters')->has($filter)) {
@@ -111,7 +120,7 @@ final class SearchFormBuilder
 
         // Groups defined in "form_options" or in the form type: used only if they are a name or a list (a function expects the
         // search form, not the field)
-        $formGroups = $this->form->getOption('validation_groups');
+        $formGroups = $this->formBuilder->getOption('validation_groups');
         if (!\is_string($formGroups) && (!\is_array($formGroups) || \is_callable($formGroups))) {
             $formGroups = null;
         }
@@ -189,7 +198,7 @@ final class SearchFormBuilder
             return $this->form[$property];
         }
 
-        return $this->form->get($property);
+        return ($this->form ?? $this->formBuilder)->get($property);
     }
 
     public function createForm(): self
@@ -209,7 +218,7 @@ final class SearchFormBuilder
         }
 
         $this->getFormBuilder()->setAction($this->crud->getSearchUrl());
-        $this->form = $this->getFormBuilder()->getForm();
+        $this->form = $this->formBuilder->getForm();
 
         return $this;
     }
@@ -226,11 +235,11 @@ final class SearchFormBuilder
      */
     public function getFormBuilder(): FormBuilderInterface
     {
-        if (!$this->form instanceof FormBuilderInterface) {
-            throw new \Exception('The object "FormBuilderInterface" no longer exists since the call of the method "SearchFormBuilder::createForm".');
+        if (null !== $this->form) {
+            throw new \Exception('The object "FormBuilderInterface" cannot be used after the call of the method "SearchFormBuilder::createForm".');
         }
 
-        return $this->form;
+        return $this->formBuilder;
     }
 
     /**
@@ -238,7 +247,7 @@ final class SearchFormBuilder
      */
     public function getForm(): FormInterface
     {
-        if ($this->form instanceof FormBuilderInterface) {
+        if (null === $this->form) {
             throw new \Exception('The object "FormInterface" exists only after the call of the method "SearchFormBuilder::createForm".');
         } elseif (!$this->form instanceof FormInterface) {
             throw new \Exception('The object "FormInterface" no longer exists since the call of the method "SearchFormBuilder::createFormView"');
@@ -272,8 +281,12 @@ final class SearchFormBuilder
         if ($this->form instanceof FormView) {
             throw new \Exception('The method "SearchFormBuilder::setData" cannot be called after "SearchFormBuilder::createFormView".');
         }
+        if ($this->form?->isSubmitted()) {
+            // The data of a submitted form cannot be changed (e.g. Crud::reset after a search): new form, not submitted
+            $this->form = $this->formBuilder->getForm();
+        }
 
-        $this->form->setData($data);
+        ($this->form ?? $this->formBuilder)->setData($data);
 
         return $this;
     }

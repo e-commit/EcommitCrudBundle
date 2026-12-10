@@ -311,7 +311,7 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $searchFormBuilder->createForm();
 
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('The object "FormBuilderInterface" no longer exists since the call of the method "SearchFormBuilder::createForm"');
+        $this->expectExceptionMessage('The object "FormBuilderInterface" cannot be used after the call of the method "SearchFormBuilder::createForm"');
         $searchFormBuilder->getFormBuilder();
     }
 
@@ -377,6 +377,19 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $searchFormBuilder->createForm();
         $searchFormBuilder->setData($data);
 
+        $this->assertSame($data, $searchFormBuilder->getForm()->getData());
+    }
+
+    public function testSetDataWithSubmittedForm(): void
+    {
+        $data = $this->createMock(SearcherInterface::class);
+        $searchFormBuilder = $this->createSearchFormBuilder();
+        $searchFormBuilder->createForm();
+        $searchFormBuilder->setData($this->createMock(SearcherInterface::class));
+        $searchFormBuilder->getForm()->submit([]);
+        $searchFormBuilder->setData($data); // E.g. Crud::reset after a search
+
+        $this->assertFalse($searchFormBuilder->getForm()->isSubmitted());
         $this->assertSame($data, $searchFormBuilder->getForm()->getData());
     }
 
