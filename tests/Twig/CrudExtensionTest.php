@@ -774,6 +774,15 @@ class CrudExtensionTest extends KernelTestCase
         ]);
     }
 
+    public function testTdWithNullAttrOption(): void
+    {
+        // Like the other "*_attr" options: null is refused (the theme merges attributes into this option)
+        $this->expectException(InvalidOptionsException::class);
+        $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [ // @phpstan-ignore argument.type (Bad option)
+            'td_attr' => null,
+        ]);
+    }
+
     protected function createCrud(string $sort = 'column1', \SortDirection $sortDirection = \SortDirection::Ascending): Crud
     {
         $columns = [

@@ -105,7 +105,7 @@ use Twig\TwigFunction;
  * @phpstan-type CrudTdOptions array{
  *     escape?: bool,
  *     repeated_values_string?: string|null,
- *     td_attr?: HtmlAttributes|null,
+ *     td_attr?: HtmlAttributes,
  *     render?: string|null,
  *     theme?: string,
  *     block?: string,
@@ -113,7 +113,7 @@ use Twig\TwigFunction;
  * @phpstan-type CrudTdResolvedOptions array{
  *     escape: bool,
  *     repeated_values_string: string|null,
- *     td_attr: HtmlAttributes|null,
+ *     td_attr: HtmlAttributes,
  *     render: string|null,
  *     theme: string,
  *     block: string,
@@ -593,7 +593,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $this->setRenderAllowedTypes($resolver);
         $resolver->setAllowedTypes('escape', 'bool');
         $resolver->setAllowedTypes('repeated_values_string', ['null', 'string']);
-        $resolver->setAllowedTypes('td_attr', ['null', 'array']);
+        $resolver->setAllowedTypes('td_attr', 'array');
         /** @var CrudTdResolvedOptions $options */
         $options = $resolver->resolve($this->buildOptions('crud_td', $options, $crud));
 
