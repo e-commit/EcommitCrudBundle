@@ -155,6 +155,17 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSame(0, $this->countSettings());
     }
 
+    public function testResetSort(): void
+    {
+        $this->createRealCrud();
+        $this->assertSettings('firstName');
+
+        $this->getCurrentRequest()->query->remove('sort');
+        $this->createRealCrud()->resetSort();
+
+        $this->assertSettings('username');
+    }
+
     public function testSeveralUserClasses(): void
     {
         $admin = new TestAdmin($this->user); // Same identifier

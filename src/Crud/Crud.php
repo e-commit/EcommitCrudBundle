@@ -670,8 +670,8 @@ final class Crud
             throw new \Exception('Crud::resetSort cannot be called after Crud::createView.');
         }
 
-        $this->sessionValues = $this->sessionValues->setSortDirection($this->getDefaultSortDirection());
-        $this->sessionValues = $this->sessionValues->setSort($this->getDefaultSort());
+        $this->changeSortDirection($this->getDefaultSortDirection());
+        $this->changeSort($this->getDefaultSort());
         $this->save();
 
         return $this;
