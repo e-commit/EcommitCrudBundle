@@ -34,6 +34,41 @@ document.addEventListener('ec-crud-ajax', (event) => {
 });
 ```
 
+## En-têtes HTTP
+
+Les requêtes Ajax n'ajoutent aucun en-tête HTTP. En particulier, contrairement à jQuery, l'en-tête
+`X-Requested-With: XMLHttpRequest` n'est pas envoyé : `$request->isXmlHttpRequest()` renvoie `false`.
+
+Pour une requête, utiliser l'option `options` (options de `fetch`) :
+
+```js
+ajax.sendRequest({
+    url: '/test',
+    options: {
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+    },
+});
+```
+
+Pour toutes les requêtes (y compris celles des fenêtres modales Ajax), utiliser l'événement `ec-crud-ajax-before-send` :
+
+```js
+document.addEventListener('ec-crud-ajax-before-send', (event) => {
+    const options = event.detail.options;
+    if (new URL(options.urlResolved).origin !== window.location.origin) {
+        return;
+    }
+    options.options = options.options || {};
+    const headers = new Headers(options.options.headers);
+    headers.set('X-Requested-With', 'XMLHttpRequest');
+    options.options.headers = headers;
+});
+```
+
+* Les en-têtes déjà définis (option `options`, ou attribut `data-ec-crud-ajax-options`) sont conservés.
+* L'en-tête n'est ajouté que vers la même origine : vers une autre origine, il déclencherait une requête CORS préalable
+  (preflight).
+
 ## Fonctions
 
 ### sendRequest
