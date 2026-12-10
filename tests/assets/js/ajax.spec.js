@@ -620,6 +620,17 @@ describe('Test Ajax.sendRequest', function () {
     expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest')
   })
 
+  it('Send request with URL relative to the page', async function () {
+    // Resolved like the browser: from the URL of the page or from <base href>
+    document.head.insertAdjacentHTML('beforeend', '<base href="/folder/page" class="html-test">')
+    await ajax.sendRequest({
+      url: 'goodRequest?var1=value1',
+      cache: true
+    })
+
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/folder/goodRequest?var1=value1')
+  })
+
   it('Send request with absolute URL', async function () {
     const promise = ajax.sendRequest({
       url: window.location.origin + '/goodRequest',

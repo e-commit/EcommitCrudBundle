@@ -422,7 +422,8 @@ function executeFetch (options, fetchOptions) {
 }
 
 function resolveUrl (options) {
-  const url = new URL(options.url, window.location.origin)
+  // Relative URL: resolved like the browser, from the URL of the page or from <base href> (not from the root of the site)
+  const url = new URL(options.url, document.baseURI)
   const searchParams = url.searchParams
 
   generateParameters([], '', '', options.query).forEach(entry => {
