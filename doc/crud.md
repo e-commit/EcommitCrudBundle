@@ -410,4 +410,4 @@ Et enfin modifier le template principal :
 
 
 
-> **_REMARQUE:_**  [En savoir plus sur l'utilisation avancée du CRUD](index.md#fonctionnalités-avancées)
+> **_REMARQUE:_**  [En savoir plus sur l'utilisation avancée du CRUD](../README.md#advanced-features)
