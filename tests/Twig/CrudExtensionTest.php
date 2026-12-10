@@ -636,6 +636,15 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame('<td>value1 é&</td>', $html);
     }
 
+    public function testBooleanAttributes(): void
+    {
+        // Like the Symfony form themes: "true" displays the name of the attribute, "false" omits the attribute
+        $html = $this->crudExtension->td($this->environment, 'column1', $this->createCrud(), 'value1', [
+            'td_attr' => ['hidden' => true, 'data-a' => false, 'class' => 'a'],
+        ]);
+        $this->assertSame('<td hidden="hidden" class="a">value1</td>', $html);
+    }
+
     #[DataProvider('getTestValidAttributeNameProvider')]
     public function testValidAttributeName(string $name): void
     {
