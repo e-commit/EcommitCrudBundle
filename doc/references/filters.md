@@ -77,9 +77,42 @@ See also the [general options](#general-options-for-all-filters)
 | Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
 | comparator | Comparison operator to use to filter the date: value of the `Ecommit\CrudBundle\Form\Filter\Comparator` enum | Yes | |
-| with_time | If `true`, also handles the time | No | false|
+| precision | Precision of the entered date: value of the `Ecommit\CrudBundle\Form\Filter\DatePrecision` enum (`Day`, `Minute`, `Second`) | No | `DatePrecision::Day` |
 
 See also the [general options](#general-options-for-all-filters)
+
+**Precision**: the entered value is a period (a day, a minute or a second). Example with `DatePrecision::Minute` and
+13:10 entered: `Equal` finds from 13:10:00 to 13:10:59, `GreaterEqual` from 13:10:00, `GreaterThan` after 13:10:59,
+`SmallerEqual` until 13:10:59 and `SmallerThan` before 13:10:00. The seconds of a default value are ignored.
+
+| precision | Symfony form type |
+| --------- | ----------------- |
+| `Day` | `DateType` |
+| `Minute` | `DateTimeType`, without seconds |
+| `Second` | `DateTimeType`, with seconds |
+
+The `with_seconds` and `with_minutes` options of `DateTimeType` cannot be used in `type_options` (exception): use the
+`precision` option.
+
+The rendering is chosen with the `widget` option of Symfony, in `type_options`:
+
+| type_options | Rendering |
+| ------------ | --------- |
+| (default) | Drop-down lists |
+| `['widget' => 'single_text']` | Date (or date and time) field of the browser |
+| `['widget' => 'single_text', 'html5' => false, 'format' => '...']` | Free text. The format must match the precision (example: `'dd/MM/yyyy HH:mm'` with `Minute`) |
+
+Example:
+
+```php
+$builder->addFilter('createdAt', DateFilter::class, [
+    'comparator' => Comparator::GreaterEqual,
+    'precision' => DatePrecision::Second,
+    'type_options' => [
+        'widget' => 'single_text',
+    ],
+]);
+```
 
 
 ## EntityFilter

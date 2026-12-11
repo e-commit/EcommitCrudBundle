@@ -16,16 +16,18 @@ namespace Ecommit\CrudBundle\Form\Filter;
 use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @phpstan-type DateFilterOptions array{
  *     comparator: Comparator,
- *     with_time?: bool,
+ *     precision?: DatePrecision,
  * }
  * @phpstan-type DateFilterResolvedOptions array{
  *     comparator: Comparator,
- *     with_time: bool,
+ *     precision: DatePrecision,
  *     ...<string, mixed>
  * }
  *
@@ -42,12 +44,16 @@ class DateFilter extends AbstractFilter
 {
     public function buildForm(SearchFormBuilder $builder, string $property, array $options): void
     {
-        $typeOptions = $this->getTypeOptions($options, [
+        $filterTypeOptions = [
             'input' => 'datetime',
             'widget' => 'choice',
-        ]);
-        $type = ($options['with_time']) ? DateTimeType::class : DateType::class;
-        $builder->addField($property, $type, $typeOptions);
+        ];
+        $type = DateType::class;
+        if (DatePrecision::Day !== $options['precision']) {
+            $type = DateTimeType::class;
+            $filterTypeOptions['with_seconds'] = DatePrecision::Second === $options['precision'];
+        }
+        $builder->addField($property, $type, $this->getTypeOptions($options, $filterTypeOptions));
     }
 
     public function updateQueryBuilder(mixed $queryBuilder, string $property, mixed $value, array $options): void
@@ -56,41 +62,26 @@ class DateFilter extends AbstractFilter
             return;
         }
 
-        if ($value instanceof \DateTime) {
-            $value = \DateTimeImmutable::createFromMutable($value);
-        }
         $parameterName = 'value_date_'.str_replace(' ', '', $property);
-
-        // Start of the day: without time, because SQLite compares strings ("2020-01-10" < "2020-01-10 00:00:00")
-        $startFormat = ($options['with_time']) ? 'Y-m-d H:i:s' : 'Y-m-d';
+        // The entered value is a period (a day, a minute or a second)
+        [$start, $end] = $this->getPeriod($value, $options['precision']);
 
         switch ($options['comparator']) {
             case Comparator::SmallerThan:
             case Comparator::GreaterEqual:
-                $value = $value->format($startFormat);
                 $queryBuilder->andWhere(
                     \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
                 )
-                    ->setParameter($parameterName, $value);
+                    ->setParameter($parameterName, $start);
                 break;
             case Comparator::SmallerEqual:
             case Comparator::GreaterThan:
-                if (!$options['with_time']) {
-                    $value = $value->setTime(23, 59, 59);
-                }
-                $value = $value->format('Y-m-d H:i:s');
                 $queryBuilder->andWhere(
                     \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
                 )
-                    ->setParameter($parameterName, $value);
+                    ->setParameter($parameterName, $end);
                 break;
             default:
-                $valueDateInf = $value->format($startFormat);
-                $valueDateSup = $value;
-                if (!$options['with_time']) {
-                    $valueDateSup = $valueDateSup->setTime(23, 59, 59);
-                }
-                $valueDateSup = $valueDateSup->format('Y-m-d H:i:s');
                 $parameterNameInf = 'value_date_inf_'.str_replace(' ', '', $property);
                 $parameterNameSup = 'value_date_sup_'.str_replace(' ', '', $property);
                 $queryBuilder->andWhere(
@@ -102,10 +93,25 @@ class DateFilter extends AbstractFilter
                         $parameterNameSup
                     )
                 )
-                    ->setParameter($parameterNameInf, $valueDateInf)
-                    ->setParameter($parameterNameSup, $valueDateSup);
+                    ->setParameter($parameterNameInf, $start)
+                    ->setParameter($parameterNameSup, $end);
                 break;
         }
+    }
+
+    /**
+     * Start and end of the period entered (the hidden part of the value is ignored, e.g. the seconds of a default value).
+     *
+     * @return array{string, string}
+     */
+    private function getPeriod(\DateTimeInterface $value, DatePrecision $precision): array
+    {
+        return match ($precision) {
+            // Start of the day: without time, because SQLite compares strings ("2020-01-10" < "2020-01-10 00:00:00")
+            DatePrecision::Day => [$value->format('Y-m-d'), $value->format('Y-m-d 23:59:59')],
+            DatePrecision::Minute => [$value->format('Y-m-d H:i:00'), $value->format('Y-m-d H:i:59')],
+            DatePrecision::Second => [$value->format('Y-m-d H:i:s'), $value->format('Y-m-d H:i:s')],
+        };
     }
 
     public function supportsQueryBuilder(object $queryBuilder): bool
@@ -116,7 +122,7 @@ class DateFilter extends AbstractFilter
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'with_time' => false,
+            'precision' => DatePrecision::Day,
         ]);
 
         $resolver->setRequired([
@@ -124,6 +130,17 @@ class DateFilter extends AbstractFilter
         ]);
 
         $resolver->setAllowedTypes('comparator', Comparator::class);
-        $resolver->setAllowedTypes('with_time', 'bool');
+        $resolver->setAllowedTypes('precision', DatePrecision::class);
+
+        // Only one source for the precision of the field and of the search: the "precision" option
+        $resolver->addNormalizer('type_options', static function (Options $options, array $value): array {
+            foreach (['with_minutes', 'with_seconds'] as $option) {
+                if (\array_key_exists($option, $value)) {
+                    throw new InvalidOptionsException(\sprintf('The option "%s" cannot be used in "type_options" of DateFilter: use the option "precision".', $option));
+                }
+            }
+
+            return $value;
+        });
     }
 }
