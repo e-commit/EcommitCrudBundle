@@ -22,6 +22,9 @@ ajax.sendRequest({
 });
 ```
 
+With this option, a redirect is accepted only to the origin of the requested URL or to the origin of the page. A redirect to
+another origin is refused like a request to another origin: the response is not used.
+
 The option is ignored in the `data-` attributes (`data-ec-crud-ajax-*` and `data-ec-crud-modal-ajax-options`). For the
 elements that use these attributes, the origin can be allowed with the `ec-crud-ajax` event:
 
@@ -134,7 +137,7 @@ ajax.sendRequest({
 | body                       | Data sent in the body of the request. Accepted data types: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Object</li></ul> | No | |
 | query                      | Parameters to add to the URL | No | { } |
 | cache                      | Uses the cache or not | No | false |
-| allowCrossOrigin           | Allows requests to another origin (another domain, port or protocol). Usable only in JavaScript: ignored in the `data-` attributes. See [Security](#security) | No | false |
+| allowCrossOrigin           | Allows requests to another origin (another domain, port or protocol). The redirects are accepted only to the origin of the URL or of the page. Usable only in JavaScript: ignored in the `data-` attributes. See [Security](#security) | No | false |
 | options                    | Options object of the [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch) function | No | { } |
 
 **Difference between `onValidate` and `onBeforeSend`:**

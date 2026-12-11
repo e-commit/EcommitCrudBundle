@@ -712,6 +712,63 @@ describe('Test Ajax.sendRequest', function () {
       options: { mode: 'cors' }
     })
     expect(fetchMock.requests.mostRecent().mode).toBe('cors')
+  });
+
+  [
+    'http://other.demo/redirected',
+    'data:text/html,redirected'
+  ].forEach((redirectedTo) => {
+    it('Redirect to another origin is forbidden with allowCrossOrigin option: ' + redirectedTo, async function () {
+      fetchMock.stubRequest(/redirectRequest/).andReturn({
+        status: 200,
+        responseText: 'REDIRECTED',
+        redirectedTo
+      })
+      document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test">BEFORE</div>')
+      const callbackSuccess = vi.fn()
+      const callbackError = vi.fn()
+      const callbackComplete = vi.fn()
+
+      await expect(ajax.sendRequest({
+        url: 'http://test.demo/redirectRequest',
+        update: '#ajax-result',
+        allowCrossOrigin: true,
+        onSuccess: callbackSuccess,
+        onError: callbackError,
+        onComplete: callbackComplete
+      })).rejects.toEqual(expect.stringContaining('Redirect to another origin forbidden'))
+
+      expect(fetchMock.requests.mostRecent().url).toContain('http://test.demo/redirectRequest')
+      expect(callbackSuccess).not.toHaveBeenCalled()
+      expect(callbackError).toHaveBeenCalledTimes(1)
+      expect(callbackError).toHaveBeenCalledWith(expect.stringContaining('Redirect to another origin forbidden'), null)
+      expect(callbackComplete).toHaveBeenCalledTimes(1)
+      expect(document.querySelector('#ajax-result').innerHTML).toBe('BEFORE')
+    })
+  });
+
+  [
+    ['http://test.demo/redirectRequest', 'http://test.demo/redirected'],
+    ['http://test.demo/redirectRequest', window.location.origin + '/redirected'],
+    ['/redirectRequest', window.location.origin + '/redirected']
+  ].forEach(([url, redirectedTo]) => {
+    it('Redirect to the origin of the URL or of the page is allowed: ' + url + ' -> ' + redirectedTo, async function () {
+      fetchMock.stubRequest(/redirectRequest/).andReturn({
+        status: 200,
+        responseText: 'REDIRECTED',
+        redirectedTo
+      })
+      document.body.insertAdjacentHTML('beforeend', '<div id="ajax-result" class="html-test">BEFORE</div>')
+
+      const response = await ajax.sendRequest({
+        url,
+        update: '#ajax-result',
+        allowCrossOrigin: url.startsWith('http')
+      })
+
+      expect(response.url).toBe(redirectedTo)
+      expect(document.querySelector('#ajax-result').innerHTML).toBe('REDIRECTED')
+    })
   })
 
   it('Send request and update DOM with default mode', async function () {

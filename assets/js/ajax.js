@@ -423,7 +423,18 @@ function executeFetch (options, fetchOptions) {
       fetchOptions.mode = 'same-origin'
     }
 
-    resolve(fetch(options.urlResolved, fetchOptions))
+    resolve(fetch(options.urlResolved, fetchOptions).then((response) => {
+      // Security: with "allowCrossOrigin", fetch() follows the redirects to any origin. The response is only accepted from
+      // the origin of the requested URL or of the page
+      if (response.redirected) {
+        const origin = new URL(response.url).origin
+        if (![new URL(options.urlResolved, document.baseURI).origin, window.location.origin].includes(origin)) {
+          throw new TypeError('Redirect to another origin forbidden (see "allowCrossOrigin" option): ' + origin)
+        }
+      }
+
+      return response
+    }))
   })
 }
 

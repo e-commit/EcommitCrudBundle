@@ -59,8 +59,15 @@ async function fakeFetch (url, options = {}) {
     throw new TypeError('Network request failed')
   }
 
-  return new Response(stub.response.responseText, {
+  const response = new Response(stub.response.responseText, {
     status: stub.response.status,
     statusText: stub.response.statusText
   })
+  if (stub.response.redirectedTo) {
+    // Response after a redirect followed by fetch() ("url" and "redirected" are read-only properties of Response)
+    Object.defineProperty(response, 'url', { value: stub.response.redirectedTo })
+    Object.defineProperty(response, 'redirected', { value: true })
+  }
+
+  return response
 }
