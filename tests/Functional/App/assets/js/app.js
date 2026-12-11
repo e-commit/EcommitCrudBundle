@@ -1,5 +1,5 @@
-import '@ecommit/crud-bundle/js/crud.js'
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
-import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
+import '@e-commit/crud-bundle/js/crud.js'
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js'
+import * as modalEngine from '@e-commit/crud-bundle/js/modal/engine/empty.js'
 
 modalManager.defineEngine(modalEngine)

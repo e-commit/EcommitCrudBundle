@@ -9,12 +9,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as fetchMock from '../fetch-mock.js'
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js'
 import wait from './../wait.js'
 import { off, on } from './../dom.js'
 import * as testEngine from './engine/test.js'
-import * as emptyEngine from '@ecommit/crud-bundle/js/modal/engine/empty.js'
-import * as bootstrap5Engine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js'
+import * as emptyEngine from '@e-commit/crud-bundle/js/modal/engine/empty.js'
+import * as bootstrap5Engine from '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js'
 import { Modal } from 'bootstrap'
 
 it('Get engine when not defined', function () {

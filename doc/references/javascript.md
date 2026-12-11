@@ -1,19 +1,18 @@
 # JavaScript library
 
-The JavaScript library of the bundle (`@ecommit/crud-bundle` npm package) provides the Ajax functions, the modal windows and
+The JavaScript library of the bundle (`@e-commit/crud-bundle` npm package) provides the Ajax functions, the modal windows and
 the callbacks. It can be used with the bundle or on its own, without PHP and Symfony.
 
 ## Installation without the bundle
 
 > **_NOTE:_** With the bundle, do not follow this procedure: see the [installation of the bundle](../install.md).
 
-> **_SECURITY:_** The package is not published on npm yet. Do not run the following command before its publication: it could
-> install the package of a third party.
+> **_NOTE:_** The package is not published on npm yet: the following command does not work before its publication.
 
 Install the package:
 
 ```bash
-npm install @ecommit/crud-bundle
+npm install @e-commit/crud-bundle
 ```
 
 The package has no mandatory dependency. Only the Bootstrap 5 modal engine requires Bootstrap:
@@ -27,12 +26,12 @@ you need:
 
 ```js
 //Ajax requests, links, buttons and forms
-import '@ecommit/crud-bundle/js/ajax.js';
+import '@e-commit/crud-bundle/js/ajax.js';
 
 //Modal windows (optional)
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 //Choice of the modal engine (example with Bootstrap 5)
-import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
+import * as modalEngine from '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js';
 modalManager.defineEngine(modalEngine);
 ```
 

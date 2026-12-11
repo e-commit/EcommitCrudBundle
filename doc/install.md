@@ -63,11 +63,11 @@ In your main JavaScript entry, add the following statements:
 
 ```js
 //Example in assets/app.js
-import '@ecommit/crud-bundle/js/crud.js';
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import '@e-commit/crud-bundle/js/crud.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 //Choice of the modal engine (example with Bootstrap5)
 //Bootstrap5 required (and loaded by your tool: AssetMapper, Webpack Encore or Symfony Reprise)
-import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
+import * as modalEngine from '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js';
 modalManager.defineEngine(modalEngine);
 ```
 
@@ -86,26 +86,30 @@ project each file of the bundle imported by your code:
 ```php
 return [
     //...
-    '@ecommit/crud-bundle/js/crud.js' => [
-        'path' => '@ecommit/crud-bundle/js/crud.js',
+    '@e-commit/crud-bundle/js/crud.js' => [
+        'path' => '@e-commit/crud-bundle/js/crud.js',
     ],
-    '@ecommit/crud-bundle/js/modal/modal-manager.js' => [
-        'path' => '@ecommit/crud-bundle/js/modal/modal-manager.js',
+    '@e-commit/crud-bundle/js/modal/modal-manager.js' => [
+        'path' => '@e-commit/crud-bundle/js/modal/modal-manager.js',
     ],
-    '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js' => [
-        'path' => '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js',
+    '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js' => [
+        'path' => '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js',
     ],
-    //If your code imports other files of the bundle (e.g. @ecommit/crud-bundle/js/ajax.js), add them too
+    //If your code imports other files of the bundle (e.g. @e-commit/crud-bundle/js/ajax.js), add them too
 ];
 ```
+
+> **_NOTE:_** Add these lines manually. `importmap:require` (without the `--path` option) would search the files on npm instead of
+> using those of the bundle.
 
 The Bootstrap5 modal engine imports `bootstrap`: it must also be in `importmap.php`
 (`php bin/console importmap:require bootstrap`).
 
-With **Webpack Encore** or **Symfony Reprise**, install the npm package of the bundle, then rebuild your assets:
+With **Webpack Encore** or **Symfony Reprise**, install the npm package of the bundle, then rebuild your assets. Keep `file:`, so
+that the JavaScript files always have the same version as the bundle:
 
 ```bash
-npm install --save-dev @ecommit/crud-bundle@file:vendor/ecommit/crud-bundle/assets
+npm install --save-dev @e-commit/crud-bundle@file:vendor/ecommit/crud-bundle/assets
 
 #Webpack Encore
 npm run dev

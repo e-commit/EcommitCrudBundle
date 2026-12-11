@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-import runCallback from '@ecommit/crud-bundle/js/callback.js'
+import runCallback from '@e-commit/crud-bundle/js/callback.js'
 
 export function openModal (options) {
   const element = document.querySelector(options.element)

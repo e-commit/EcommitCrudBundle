@@ -1,7 +1,31 @@
 {
-    "name": "@ecommit/crud-bundle",
-    "description": "ECOMMIT CRUD BUNDLE",
+    "name": "@e-commit/crud-bundle",
+    "description": "Ajax requests, links and forms, DOM updates, modal windows and callbacks. JavaScript library of EcommitCrudBundle (Symfony)",
+    "keywords": [
+        "ajax",
+        "fetch",
+        "modal",
+        "callback",
+        "bootstrap",
+        "crud",
+        "symfony"
+    ],
+    "homepage": "https://github.com/e-commit/EcommitCrudBundle#readme",
+    "bugs": "https://github.com/e-commit/EcommitCrudBundle/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/e-commit/EcommitCrudBundle.git",
+        "directory": "assets"
+    },
     "license": "MIT",
     "type": "module",
-    "version": "3.0.0"
+    "version": "3.0.0",
+    "peerDependencies": {
+        "bootstrap": "*"
+    },
+    "peerDependenciesMeta": {
+        "bootstrap": {
+            "optional": true
+        }
+    }
 }

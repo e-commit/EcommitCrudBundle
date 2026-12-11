@@ -108,7 +108,7 @@ or by [another module](javascript.md#modules).
 Function to make an AJAX request.
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
+import * as ajax from '@e-commit/crud-bundle/js/ajax.js';
 
 ajax.sendRequest({
     url: '/test',
@@ -238,7 +238,7 @@ The URL used for the Ajax request is:
 ```
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
+import * as ajax from '@e-commit/crud-bundle/js/ajax.js';
 
 //Argument 1: Link (CSS selector, HTML element or jQuery object)
 //Argument 2: Options of sendRequest
@@ -303,7 +303,7 @@ Example:
 ```
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
+import * as ajax from '@e-commit/crud-bundle/js/ajax.js';
 
 //Argument 1: Form (CSS selector, HTML element or jQuery object)
 //Argument 2: Options of sendRequest
@@ -382,7 +382,7 @@ after the execution of the request, `ec-crud-ajax-form-complete` may be dispatch
 Allows updating the DOM.
 
 ```js
-import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
+import * as ajax from '@e-commit/crud-bundle/js/ajax.js';
 
 //Argument 1: Element to update (CSS selector, HTML element or jQuery object)
 //Argument 2: Update mode

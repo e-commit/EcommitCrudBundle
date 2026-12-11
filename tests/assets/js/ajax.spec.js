@@ -9,8 +9,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as fetchMock from './fetch-mock.js'
-import * as ajax from '@ecommit/crud-bundle/js/ajax.js'
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
+import * as ajax from '@e-commit/crud-bundle/js/ajax.js'
+import * as callbackManager from '@e-commit/crud-bundle/js/callback-manager.js'
 import wait from './wait.js'
 import { fakeJQuery, off, on } from './dom.js'
 

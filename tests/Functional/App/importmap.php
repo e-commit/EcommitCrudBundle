@@ -16,13 +16,13 @@ return [
         'path' => './assets/js/app.js',
         'entrypoint' => true,
     ],
-    '@ecommit/crud-bundle/js/crud.js' => [
-        'path' => '@ecommit/crud-bundle/js/crud.js',
+    '@e-commit/crud-bundle/js/crud.js' => [
+        'path' => '@e-commit/crud-bundle/js/crud.js',
     ],
-    '@ecommit/crud-bundle/js/modal/modal-manager.js' => [
-        'path' => '@ecommit/crud-bundle/js/modal/modal-manager.js',
+    '@e-commit/crud-bundle/js/modal/modal-manager.js' => [
+        'path' => '@e-commit/crud-bundle/js/modal/modal-manager.js',
     ],
-    '@ecommit/crud-bundle/js/modal/engine/empty.js' => [
-        'path' => '@ecommit/crud-bundle/js/modal/engine/empty.js',
+    '@e-commit/crud-bundle/js/modal/engine/empty.js' => [
+        'path' => '@e-commit/crud-bundle/js/modal/engine/empty.js',
     ],
 ];

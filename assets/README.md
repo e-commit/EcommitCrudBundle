@@ -33,11 +33,10 @@ To use the library with the Symfony bundle, follow the
 
 To use it on its own:
 
-> **The package is not published on npm yet.** Do not run the following command before its publication: it could install the
-> package of a third party.
+> **The package is not published on npm yet:** the following command does not work before its publication.
 
 ```bash
-npm install @ecommit/crud-bundle
+npm install @e-commit/crud-bundle
 
 # Only for the Bootstrap 5 modal engine
 npm install bootstrap
@@ -45,11 +44,11 @@ npm install bootstrap
 
 ```js
 // Ajax requests, links, buttons and forms
-import '@ecommit/crud-bundle/js/ajax.js'
+import '@e-commit/crud-bundle/js/ajax.js'
 
 // Modal windows (optional)
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
-import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js'
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js'
+import * as modalEngine from '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js'
 modalManager.defineEngine(modalEngine)
 ```
 

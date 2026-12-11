@@ -56,13 +56,13 @@ final class EcommitCrudExtension extends Extension implements PrependExtensionIn
     public function prepend(ContainerBuilder $container): void
     {
         // AssetMapper: the JavaScript files are available with the same paths as in the npm package
-        // (e.g. "@ecommit/crud-bundle/js/crud.js")
+        // (e.g. "@e-commit/crud-bundle/js/crud.js")
         // Class name as a string: symfony/asset-mapper is an optional dependency
         if (interface_exists('Symfony\Component\AssetMapper\AssetMapperInterface')) {
             $container->prependExtensionConfig('framework', [
                 'asset_mapper' => [
                     'paths' => [
-                        \dirname(__DIR__, 2).'/assets/js' => '@ecommit/crud-bundle/js',
+                        \dirname(__DIR__, 2).'/assets/js' => '@e-commit/crud-bundle/js',
                     ],
                 ],
             ]);

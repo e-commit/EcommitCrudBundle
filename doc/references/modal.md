@@ -10,8 +10,8 @@ the `bootstrap5` Twig theme, the display settings of the CRUDs also use it, exce
 `crud_display_settings` Twig function is `false`:
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
-import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
+import * as modalEngine from '@e-commit/crud-bundle/js/modal/engine/bootstrap5.js';
 
 modalManager.defineEngine(modalEngine);
 ```
@@ -42,7 +42,7 @@ Example with the `<dialog>` HTML element:
 
 ```js
 //Example in assets/dialog-engine.js
-import runCallback from '@ecommit/crud-bundle/js/callback.js';
+import runCallback from '@e-commit/crud-bundle/js/callback.js';
 
 const getElement = (element) => (typeof element === 'string') ? document.querySelector(element) : element;
 
@@ -60,7 +60,7 @@ export function closeModal(element) {
 
 ```js
 //In your main JavaScript entry
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 import * as modalEngine from './dialog-engine.js';
 
 modalManager.defineEngine(modalEngine);
@@ -86,7 +86,7 @@ Example with Bootstrap:
 ### Manual opening
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.openModal({
     //Options
@@ -131,7 +131,7 @@ Example:
 ### Manual opening
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.openRemoteModal({
     //Options
@@ -199,7 +199,7 @@ The events of [sendRequest](ajax.md#sendrequest) are also dispatched.
 ## Closing a modal window
 
 ```js
-import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalManager from '@e-commit/crud-bundle/js/modal/modal-manager.js';
 
 modalManager.closeModal('#main_modal');
 ```

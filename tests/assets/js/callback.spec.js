@@ -8,8 +8,8 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import runCallback from '@ecommit/crud-bundle/js/callback.js'
-import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js'
+import runCallback from '@e-commit/crud-bundle/js/callback.js'
+import * as callbackManager from '@e-commit/crud-bundle/js/callback-manager.js'
 
 describe('Test callback', function () {
   it('Test callback with function', function () {

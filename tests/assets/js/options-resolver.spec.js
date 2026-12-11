@@ -8,7 +8,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import * as optionsRevolser from '@ecommit/crud-bundle/js/options-resolver.js'
+import * as optionsRevolser from '@e-commit/crud-bundle/js/options-resolver.js'
 import { fakeJQuery } from './dom.js'
 
 describe('Test options-resolver.resolve', function () {
