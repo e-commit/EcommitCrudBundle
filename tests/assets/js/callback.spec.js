@@ -135,6 +135,21 @@ describe('Test callback', function () {
     callbackManager.clear()
   })
 
+  it('Test single callback with object', function () {
+    const callback = vi.fn()
+
+    runCallback({
+      priority: 10,
+      callback: function (arg) {
+        callback(arg)
+      }
+    }, 2)
+    runCallback({ priority: 10 }, 3) // Without callback: ignored
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(callback).toHaveBeenCalledWith(2)
+  })
+
   it('Test callback with many arguments', function () {
     const callback = vi.fn()
 

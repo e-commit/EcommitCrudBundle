@@ -14,12 +14,10 @@ export default function (callbacks, ...args) {
     return
   }
 
-  if (typeof callbacks === 'string' || callbacks instanceof String || callbacks instanceof Function) {
-    callbacks = [callbacks]
-  }
-
+  // Single callback (function, name or object {callback, priority}): array of one callback. A value of another type is
+  // ignored by addCallbacksToStack
   if (Array !== callbacks.constructor) {
-    return
+    callbacks = [callbacks]
   }
 
   const newCallbacks = []
