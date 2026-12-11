@@ -74,7 +74,7 @@ class MyHttpController extends AbstractCrudController
         });
 
         $crudConfig = $this->createCrudConfig('my_http_crud');
-        $crudConfig->addColumn(id: 'name', alias: 'fields.nom_comm', label: 'Nom', sortable: false)
+        $crudConfig->addColumn(id: 'name', alias: 'fields.nom_comm', label: 'Name', sortable: false)
             ->addColumn(id: 'postal_code', alias: 'fields.postal_code', label: 'Postal code', sortable: false)
             ->addColumn(id: 'population', alias: 'fields.population', label: 'Population', sortAlias: 'population')
             ->addColumn(id: 'timestamp', alias: 'record_timestamp', label: 'Timestamp', sortable: false)

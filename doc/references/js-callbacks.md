@@ -61,7 +61,7 @@ var callbacks = [
 
 The `runCallback` function must be called with the following arguments:
 * Callback or list of callbacks
-* Argument passed when calling each callback
+* Argument(s) passed when calling each callback
 
 
 The first argument of the `runCallback` function is a callback or a list of callbacks. A callback (single or within the array) can be:

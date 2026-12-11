@@ -153,7 +153,7 @@ Explanations of getCrudOptions():
 > SQL injection.
 
 * We give the Doctrine query (as a QueryBuilder object) with the `setQueryBuilder()` method. The CRUD engine will automatically modify this query, according to the actions requested by the user
-* We define the parameters of the number of pages with the `setMaxPerPage()` method. This method takes 2 parameters:
+* We define the possible numbers of results per page with the `setMaxPerPage()` method. This method takes 2 parameters:
     * An array containing the different possible numbers of results per page. **Required**
     * The default number of results per page. **Required**
 * We define the default sort with the `setDefaultSort` method. This method takes 2 parameters:
@@ -163,7 +163,7 @@ Explanations of getCrudOptions():
 * With the `setPersistentSettings` function, we enable saving the display settings of the users in the database. Disabled by default.
   Ignored if the logged-in user is not a Doctrine entity (example: in-memory user) or if their identifier is composite.
   [Deleting the settings of a user](cookbook/persistent_settings.md)
-* We return our created object for the creation of the CRUD
+* We return the array of options of the CRUD, built by the `getOptions()` method
 
 ## Adding templates
 
@@ -274,7 +274,7 @@ class CarSearcher extends AbstractSearcher
     public function buildForm(SearchFormBuilder $builder, array $options): void
     {
         //The addFilter method has 3 arguments:
-        //  - The name of the filter = Name of the property in this class (create in this class a public property or one with getters / setters
+        //  - The name of the filter = Name of the property in this class (create in this class a public property or one with getters / setters)
         //  - The type of the filter to use
         //  - An array of options (optional)
 
@@ -324,7 +324,7 @@ class CarSearcher extends AbstractSearcher
 
         $builder->addFilter('category', Filter\EntityFilter::class, [
             'class' => Category::class,
-            'multiple' => 'true',
+            'multiple' => true,
         ]);
     }
 }

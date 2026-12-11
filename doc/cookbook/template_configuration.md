@@ -1,7 +1,7 @@
 # Default configuration of the CRUD templates
 
 It is possible to define the default options of the following Twig functions:
-* paginator_links
+* paginator_links (cannot be defined for a CRUD: use crud_paginator_links instead)
 * crud_paginator_links
 * crud_th
 * crud_td
@@ -16,7 +16,7 @@ These default options can be defined:
 
 
 The order of priority taken into account for the options is the following:
-* Options defined when calling the Twig method
+* Options defined when calling the Twig function
 * Options defined in the options of the CRUD
 * Options defined in the application
 * Default options of EcommitCrudBundle

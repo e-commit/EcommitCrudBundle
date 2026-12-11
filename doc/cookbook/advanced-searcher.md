@@ -31,7 +31,7 @@ class CarSearcher extends AbstractSearcher
             'comparator' => Filter\Comparator::Equal,
         ]);
 
-        //Manual addition of a field in the search filter
+        //Manual addition of a field to the search form
         $builder->addField('name', TextType::class, [
             'required' => false,
             'constraints' => [new Assert\Length(max: 255)],
@@ -149,7 +149,7 @@ See [Creating a search filter](create_filter.md)
 
 ## Defining the search form options
 
-The `configureOptions` class of `SearcherInterface` can be used to define options of the search form:
+The `configureOptions` method of `SearcherInterface` can be used to define options of the search form:
 
 ```php
 //src/Form/Searcher/CarSearcher
@@ -178,7 +178,7 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-These options must be passed to the 3rd argument (`$options`) of the `createSearchForm` method of `Crud`:
+These options must be passed to the 3rd argument (`$options`) of the `createSearchForm` method of `CrudConfig`:
 
 ```diff
 <?php

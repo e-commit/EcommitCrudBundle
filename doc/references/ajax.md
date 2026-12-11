@@ -96,8 +96,8 @@ ajax.sendRequest({
 | onSuccess                  | [Callback(s)](js-callbacks.md#defining-callbacks) run on success (HTTP response code 200-299). `Function(data, response)`. <ul><li>`data`: Data of the response. See the `responseDataType` option for the expected format</li><li>`response`: Object of type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response)</li></ul> | No | |
 | onError                    | [Callback(s)](js-callbacks.md#defining-callbacks) run on error (HTTP response code ≠ 200-299 or error before the response). `Function(statusText, response)` <ul><li>`statusText`: [statusText](https://developer.mozilla.org/en-US/docs/Web/API/Response/statusText) of the response (if there is a response). Otherwise error message as a string</li><li>`response`: Object of type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) if there is a response, null otherwise</li></ul> | No | |
 | onComplete                 | [Callback(s)](js-callbacks.md#defining-callbacks) run after the `onSuccess` or `onError` callbacks. `Function(statusText, response)`. See the `onSuccess` and `onError` options for details on `statusText` and `response` | No | |
-| successfulResponseRequired | In case of HTTP response code ≠ 200-299: <ul><li>If this option is true, the promise is then rejected</li><li>Otherwise it is resolved</ul> | No | false |
-| responseDataType           | Expected format of the response data in the `OnSuccess` callback. Available values: <ul><li>`text`: String format</li><li>`json`: JavaScript object converted from a JSON response</li><li>Other value: NULL (response data to be retrieved manually from the Response object)</li></ul> | No | text |
+| successfulResponseRequired | In case of HTTP response code ≠ 200-299: <ul><li>If this option is true, the promise is then rejected</li><li>Otherwise it is resolved</li></ul> | No | false |
+| responseDataType           | Expected format of the response data in the `onSuccess` callback. Available values: <ul><li>`text`: String format</li><li>`json`: JavaScript object converted from a JSON response</li><li>Other value: NULL (response data to be retrieved manually from the Response object)</li></ul> | No | text |
 | method                     | HTTP method | No | POST |
 | body                       | Data sent in the body of the request. Accepted data types: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Object</li></ul> | No | |
 | query                      | Parameters to add to the URL | No | { } |
@@ -153,8 +153,8 @@ The DOM element must have the `data-ec-crud-toggle="ajax-click"` HTML attribute.
 
 All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
 * Prefix each option with `data-ec-crud-ajax-`
-* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
-Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
+  Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
 Example:
 
@@ -166,13 +166,21 @@ In JavaScript (`ajax.click(element, options)`), the `data-ec-crud-ajax-*` attrib
 the `click` function, except the callbacks (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both
 are executed, those of the function first (at equal priority).
 
+**Events:**
+
+The events of `sendRequest` are also dispatched.
+
+| Event                          | Object | Description |
+|--------------------------------|--------|-------------|
+| ec-crud-ajax-click-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatched on the DOM element (bubbles up to `document`) when it is clicked, before the call to `click`. Not dispatched if `ajax.click` is called in JavaScript. Can cancel the request with `event.preventDefault()` |
+
 ### link
 
 Function to make an AJAX request when clicking on a link.
 
 All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
 * Prefix each option with `data-ec-crud-ajax-`
-* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
 #### Automatic mode
@@ -215,13 +223,21 @@ ajax.link($('#linkToTest'), {
   first (at equal priority)
 * The function returns the promise generated by `sendRequest`
 
+#### Events
+
+The events of `sendRequest` are also dispatched.
+
+| Event                         | Object | Description |
+|-------------------------------|--------|-------------|
+| ec-crud-ajax-link-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Automatic mode only. Dispatched on the link (bubbles up to `document`) when it is clicked, before the call to `link`. Can cancel the request with `event.preventDefault()` |
+
 ### sendForm
 
 Function to make an AJAX request from the submission of a form.
 
 All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
 * Prefix each option with `data-ec-crud-ajax-`
-* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
 #### Automatic mode
@@ -359,4 +375,4 @@ be executed. However, this does not protect against XSS vulnerabilities. [Learn 
 | Event                          | Object | Description | Available properties |
 |--------------------------------|--------|-------------|----------------------|
 | ec-crud-ajax-update-dom-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatched on the element to update (bubbles up to `document`), before the update. Can cancel the update with `event.preventDefault()`, or modify `event.detail.updateMode` and `event.detail.content` | <ul><li>event.detail.element (HTML element to update)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |
-| ec-crud-ajax-update-dom-after  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Dispatched on the updated element (bubbles up to `document`), after the update | <ul><li>event.detail.element (updated HTML element)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |
+| ec-crud-ajax-update-dom-after  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Dispatched on the updated element (bubbles up to `document`), after the update. With the `before` and `after` modes, the new content is next to this element, not inside it | <ul><li>event.detail.element (updated HTML element)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |

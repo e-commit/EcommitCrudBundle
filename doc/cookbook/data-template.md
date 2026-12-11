@@ -26,5 +26,5 @@ class MyCrudController extends AbstractCrudController
         
         return $data;
     }
-    
 }
+```

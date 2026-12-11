@@ -313,9 +313,9 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *                                               * nav_attr: "nav" attributes
      *                                               * ul_attr: "ul" attributes
      *                                               * li_attr: "li" attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
-     *                                               * a_attr: "a" CSS attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
+     *                                               * a_attr: "a" attributes for each page type (sub arrays: first_page, previous_page, current_page, next_page, last_page, other_page)
      *                                               * render: Template used for generation without the default process. If null, default process is used
-     *                                               * theme: Theme used. If null, default theme is used
+     *                                               * theme: Theme used. Default: theme of the bundle configuration
      *                                               * block: Twig block used. Default: paginator_links
      */
     public function paginatorLinks(Environment $environment, PaginatorInterface $paginator, string $routeName, array $routeParameters = [], array $options = []): string
@@ -453,7 +453,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *
      * @see CrudExtension::paginatorLinks()
      *
-     * @param PaginatorLinksOptions $options
+     * @param PaginatorLinksOptions $options Options: see "paginatorLinks" method, except:
+     *                                       * ajax_options: Ajax options. Ajax is always used: by default, the list of the CRUD is updated
      */
     public function crudPaginatorLinks(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -472,12 +473,12 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *
      * @param string        $columnId Column to display
      * @param CrudThOptions $options  Options:
-     *                                * ajax_options: Ajax Options. If null, Ajax is not used. Default: null
+     *                                * ajax_options: Ajax options. Ajax is always used: by default, the list of the CRUD is updated
      *                                * label: Th label. If null, CRUD configuration is used
      *                                * th_attr: "th" attributes
      *                                * a_attr: "a" attributes
      *                                * render: Template used for generation without the default process. If null, default process is used
-     *                                * theme: Theme used. If null, default theme is used
+     *                                * theme: Theme used. Default: theme of the bundle configuration
      *                                * block: Twig block used. Default: th
      */
     public function th(Environment $environment, string $columnId, Crud $crud, array $options = []): string
@@ -576,7 +577,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *                                * repeated_values_string: If not null, use this value if the original value is repeated. Default: null
      *                                * td_attr: "td" attributes
      *                                * render: Template used for generation without the default process. If null, default process is used
-     *                                * theme: Theme used. If null, default theme is used
+     *                                * theme: Theme used. Default: theme of the bundle configuration
      *                                * block: Twig block used. Default: td
      */
     public function td(Environment $environment, string $columnId, Crud $crud, mixed $value, array $options = []): string
@@ -643,7 +644,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      * @param CrudDisplaySettingsOptions $options Options:
      *                                            * modal: Use modal or not. Default: true
      *                                            * render: Template used for generation without the default process. If null, default process is used
-     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * theme: Theme used. Default: theme of the bundle configuration
      *                                            * block: Twig block used. Default: display_settings
      */
     public function displaySettings(Environment $environment, Crud $crud, array $options = []): string
@@ -687,7 +688,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *                                            * ajax_options: Ajax options. Default: []
      *                                            * form_attr: "form" attributes
      *                                            * render: Template used for generation without the default process. If null, default process is used
-     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * theme: Theme used. Default: theme of the bundle configuration
      *                                            * block: Twig block used. Default: search_form_start
      */
     public function searchFormStart(Environment $environment, Crud $crud, array $options = []): string
@@ -746,7 +747,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      * @param CrudSearchFormSubmitOptions $options Options:
      *                                             * button_attr: "button" attributes
      *                                             * render: Template used for generation without the default process. If null, default process is used
-     *                                             * theme: Theme used. If null, default theme is used
+     *                                             * theme: Theme used. Default: theme of the bundle configuration
      *                                             * block: Twig block used. Default: search_form_submit
      */
     public function searchFormSubmit(Environment $environment, Crud $crud, array $options = []): string
@@ -783,7 +784,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *                                            * ajax_options: Ajax options. Default: []
      *                                            * button_attr: "button" attributes
      *                                            * render: Template used for generation without the default process. If null, default process is used
-     *                                            * theme: Theme used. If null, default theme is used
+     *                                            * theme: Theme used. Default: theme of the bundle configuration
      *                                            * block: Twig block used. Default: search_form_reset
      */
     public function searchFormReset(Environment $environment, Crud $crud, array $options = []): string
@@ -858,17 +859,17 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *
      * @param AjaxOptions $ajaxOptions Options:
      *                                 * url: Ajax url
-     *                                 * update: Update the DOM with the response - jquery selector (eg: #mydiv)
+     *                                 * update: Update the DOM with the response - CSS selector (eg: #mydiv)
      *                                 * update_mode: Update the DOM with the response - mode (update / before / after / prepend / append). Default: update
      *                                 * on_before_send: Callback
      *                                 * on_success: Callback
      *                                 * on_error: Callback
      *                                 * on_complete: Callback
-     *                                 * method: Resquest method: Default: POST
+     *                                 * method: Request method. Default: POST
      *                                 * query: Query string parameters (GET)
      *                                 * body: Request body
      *                                 * cache: Use cache. Default: false
-     *                                 * options: Array of options
+     *                                 * options: Options of the JavaScript "fetch" function
      */
     public function ajaxAttributes(Environment $environment, array $ajaxOptions): string
     {
@@ -952,6 +953,12 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         return $attributes;
     }
 
+    /**
+     * Displays an icon.
+     *
+     * @param string      $iconName  Name of the icon (Twig block of the icon theme): asc, desc, display_settings, search or reset
+     * @param string|null $iconTheme Icon theme used. If null, the icon theme of the bundle configuration is used
+     */
     public function crudIcon(Environment $environment, string $iconName, ?string $iconTheme = null): string
     {
         if (null === $iconTheme) {

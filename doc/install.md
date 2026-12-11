@@ -2,19 +2,21 @@
 
 Requirements:
 * Working Symfony project
-* User entity with Doctrine
+* Doctrine ORM. The user does not have to be a Doctrine entity, except to save their
+  [display settings](crud.md#creating-the-controller) in the database
 * [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html), [Webpack Encore](https://symfony.com/doc/current/frontend/encore/index.html)
   or [Symfony Reprise](https://github.com/symfony/reprise) (Vite or Rsbuild)
 * With Webpack Encore, for compatibility with as many web browsers as possible, it is recommended:
   * To configure Webpack Encore to enable Babel and core-js
   * To use a [polyfill for Fetch](https://github.com/github/fetch)
-* A theme manager loaded by your tool (AssetMapper, Webpack Encore or Symfony Reprise), among:
+* A theme, with its CSS framework loaded by your tool (AssetMapper, Webpack Encore or Symfony Reprise), among:
     * Bootstrap 5
     * Your custom theme (create a Twig theme that extends `@EcommitCrud/Theme/base.html.twig`)
-* An icon manager loaded by your tool (AssetMapper, Webpack Encore or Symfony Reprise), among:
+* An icon theme, with its icon library loaded by your tool (AssetMapper, Webpack Encore or Symfony Reprise), among:
     * Fontawesome 4
     * Fontawesome 5 Solid
     * Fontawesome 6 Solid
+    * Fontawesome 7 Solid
     * Your custom theme (create a Twig theme that extends `@EcommitCrud/IconTheme/base.html.twig`)
 
 Install the bundle with Composer: at the root of your Symfony project, run the following command:
@@ -49,7 +51,8 @@ ecommit_crud:
     #@EcommitCrud/IconTheme/base.html.twig
     #@EcommitCrud/IconTheme/fontawesome4.html.twig (fontawesome4 required)
     #@EcommitCrud/IconTheme/fontawesome5_solid.html.twig (fontawesome5 Solid required)
-    #@EcommitCrud/IconTheme/fontawesome6_solid.html.twig (fontawesome5 Solid required)
+    #@EcommitCrud/IconTheme/fontawesome6_solid.html.twig (fontawesome6 Solid required)
+    #@EcommitCrud/IconTheme/fontawesome7_solid.html.twig (fontawesome7 Solid required)
     #Or create your own theme (must extend one of the previous themes)
     icon_theme: '@EcommitCrud/IconTheme/fontawesome6_solid.html.twig'
 ```
@@ -99,7 +102,7 @@ npm run dev
 npx vite build
 ```
 
-Update your Doctrine entities:
+Update the schema of your database (the bundle needs the `user_crud_settings` table):
 
 ```bash
 php bin/console doctrine:schema:update --force

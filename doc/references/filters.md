@@ -31,7 +31,7 @@
 
 ## BooleanFilter
 
-**Description**: Checkbox to filter a boolean.
+**Description**: Yes / No list to filter a boolean
 
 **Class**: `Ecommit\CrudBundle\Form\Filter\BooleanFilter`
 
