@@ -28,8 +28,6 @@ It powers the CRUD lists of the bundle. Its Ajax functions, modal windows and ca
 
 ## Documentation
 
-The documentation is currently written in French 🇫🇷.
-
 * [Ajax functions](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md)
 * [Modal window manager](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/modal.md)
 * [JavaScript callbacks](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/js-callbacks.md)
@@ -37,7 +35,7 @@ The documentation is currently written in French 🇫🇷.
 ## Security
 
 Never allow `data-*` attributes (at least `data-ec-crud-*`) in HTML that comes from a user: read the
-[security notes](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md#sécurité).
+[security notes](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md#security).
 
 If you think that you have found a security issue, do **NOT** use the bug tracker. Instead, please email
 contact@e-commit.fr with information about the issue.

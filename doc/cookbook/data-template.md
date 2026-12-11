@@ -1,12 +1,12 @@
-# Ajout de données aux templates
+# Adding data to the templates
 
-Par défaut, un contrôleur héritant de `AbstractCrudController` ou utilisant `CrudControllerTrait` retourne aux templates l'objet Crud (nom de variable Twig: `crud`).
+By default, a controller that extends `AbstractCrudController` or uses `CrudControllerTrait` returns the Crud object to the templates (Twig variable name: `crud`).
 
-Pour passer des variables supplémentaires aux templates Twig, peuvent être surchargées les méthodes :
-* `beforeBuild` : Ajouter des données avant la génération de la requête Doctrine et du paginator
-* `afterBuild` : Ajouter des données après la génération de la requête Doctrine et du paginator
+To pass additional variables to the Twig templates, the following methods can be overridden:
+* `beforeBuild`: Add data before the generation of the Doctrine query and of the paginator
+* `afterBuild`: Add data after the generation of the Doctrine query and of the paginator
 
-Exemple :
+Example:
 
 ```php
 <?php

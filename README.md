@@ -31,8 +31,6 @@ See the [installation guide](doc/install.md).
 
 ## Documentation
 
-The documentation is currently written in French 🇫🇷.
-
 ### Getting started
 
 * [Installation](doc/install.md)
@@ -53,11 +51,11 @@ The documentation is currently written in French 🇫🇷.
 * [Advanced customization of the Searcher class](doc/cookbook/advanced-searcher.md)
 * [Creating a search filter](doc/cookbook/create_filter.md)
 * [Adding data to the templates](doc/cookbook/data-template.md)
-* [Displaying the results only after a search](doc/cookbook/display_results.md)
+* [Displaying the results only if a search is submitted](doc/cookbook/display_results.md)
 * [Customizing the div IDs](doc/cookbook/div_ids.md)
 * [Creating the paginator manually](doc/cookbook/paginator.md)
 * [Using a CRUD with an HTTP API](doc/cookbook/http.md)
-* [Custom default sort](doc/cookbook/sort.md)
+* [Personalized default sort](doc/cookbook/sort.md)
 * [Default configuration of the CRUD templates](doc/cookbook/template_configuration.md)
 * [Virtual columns](doc/cookbook/virtual_columns.md)
 * [Deleting the display settings of a user](doc/cookbook/persistent_settings.md)

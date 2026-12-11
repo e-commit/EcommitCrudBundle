@@ -1,39 +1,39 @@
 # EntityAjaxType
 
-**Classe / Service** : `Ecommit\CrudBundle\Form\Type\EntityAjaxType`
+**Class / Service**: `Ecommit\CrudBundle\Form\Type\EntityAjaxType`
 
-Type de formulaire qui permet de sélectionner une entité Doctrine dans une liste déroulante dont les résultats sont
-fournis en Ajax (idéal pour les longues listes déroulantes).
+Form type that allows selecting a Doctrine entity in a drop-down list whose results are
+provided with Ajax (ideal for long drop-down lists).
 
-Peut être par exemple utilisé avec [Select2](https://select2.org/)
+Can be used, for example, with [Select2](https://select2.org/)
 
 
 ## Options
 
-| Option | Description | Requis  | Valeur par défaut |
+| Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
-| class | Classe de l'entité Doctrine | Oui | |
-| route_name | Route Symfony pour la requête Ajax | Oui | |
-| multiple | Choix multiple nou non | Non | Non |
-| em | Entity Manager Doctrine à utiliser | Non | Entity Manager par défaut en fonction de l'option `class` |
-| query_builder | Query Builder (ou fonction anonyme qui reçoit le repository et retourne un Query Builder) qui détermine les entités **acceptées à la soumission**. Voir [Sécurité](#sécurité--restreindre-les-entités-acceptées) | Non | Toutes les entités de `class` |
-| choice_label | Rendu des labels | Non | |
-| route_parameters | Paramètres de la route Symfony pour la requête Ajax | Non | [ ] |
-| max_elements | Nombre d'éléments maxi pouvant être sélectionnés | Non | 10000 |
+| class | Class of the Doctrine entity | Yes | |
+| route_name | Symfony route for the Ajax request | Yes | |
+| multiple | Multiple choice or not | No | No |
+| em | Doctrine entity manager to use | No | Default entity manager according to the `class` option |
+| query_builder | Query Builder (or anonymous function that receives the repository and returns a Query Builder) that determines the entities **accepted on submission**. See [Security](#security-restricting-the-accepted-entities) | No | All the entities of `class` |
+| choice_label | Rendering of the labels | No | |
+| route_parameters | Parameters of the Symfony route for the Ajax request | No | [ ] |
+| max_elements | Maximum number of elements that can be selected | No | 10000 |
 
 
-## Sécurité : restreindre les entités acceptées
+## Security: restricting the accepted entities
 
-Les entités sont définies à deux endroits indépendants :
+The entities are defined in two independent places:
 
-* La route Ajax (`route_name`) détermine les entités **proposées** à l'utilisateur
-* L'option `query_builder` détermine les entités **acceptées** à la soumission du formulaire
+* The Ajax route (`route_name`) determines the entities **offered** to the user
+* The `query_builder` option determines the entities **accepted** on submission of the form
 
-> **_SÉCURITÉ:_** Si la route Ajax restreint les entités (par exemple à celles de l'utilisateur connecté), l'option
-> `query_builder` doit appliquer **les mêmes restrictions**. Sinon, un utilisateur peut soumettre manuellement l'identifiant
-> d'une entité qui ne lui est pas proposée : elle sera acceptée et son label pourra être affiché.
+> **_SECURITY:_** If the Ajax route restricts the entities (for example to those of the logged-in user), the
+> `query_builder` option must apply **the same restrictions**. Otherwise, a user can manually submit the identifier
+> of an entity that is not offered to them: it will be accepted and its label may be displayed.
 
-Pour ne pas oublier une restriction, il est conseillé de la définir une seule fois, dans le repository :
+To avoid forgetting a restriction, it is recommended to define it only once, in the repository:
 
 ```php
 <?php
@@ -55,7 +55,7 @@ class ClientRepository extends ServiceEntityRepository
 }
 ```
 
-Dans le formulaire :
+In the form:
 
 ```php
 $builder->add('client', EntityAjaxType::class, [
@@ -66,11 +66,11 @@ $builder->add('client', EntityAjaxType::class, [
 ]);
 ```
 
-Dans l'action de la route Ajax :
+In the action of the Ajax route:
 
 ```php
 $clients = $clientRepository->createAllowedQueryBuilder($user)
-    //Le terme recherché est à filtrer uniquement ici
+    //The search term must be filtered only here
     ->andWhere('c.name LIKE :term')
     ->setParameter('term', '%'.$term.'%')
     ->setMaxResults(20)

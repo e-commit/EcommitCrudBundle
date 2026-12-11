@@ -1,6 +1,6 @@
-# Utilisation d'un CRUD avec une API HTTP
+# Using a CRUD with an HTTP API
 
-Exemple avec [l'API Opendatasoft Correspondance Code INSEE - Code Postal](https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/) :
+Example with [the Opendatasoft API Correspondance Code INSEE - Code Postal](https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/):
 
 ```php
 <?php
@@ -21,43 +21,43 @@ class MyHttpController extends AbstractCrudController
     protected function getCrudOptions(): array
     {
         /*
-         * Demo de l'API : https://public.opendatasoft.com/api/records/1.0/search?dataset=correspondance-code-insee-code-postal&q=annecy
+         * Demo of the API: https://public.opendatasoft.com/api/records/1.0/search?dataset=correspondance-code-insee-code-postal&q=annecy
          *
-         * Voir https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/
+         * See https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/
          *
-         * L'API REST nous retourne un JSON
-         * Propriétés qui nous intéressent :
-         *      nhits (nombre de résultats trouvés)
-         *      records (résultats trouvés)
-         *          Pour chaque résultat trouvé :
-         *              fields.nom_comm (nom de la ville)
-         *              fields.postal_code (code postal)
+         * The REST API returns a JSON to us
+         * Properties we are interested in:
+         *      nhits (number of results found)
+         *      records (results found)
+         *          For each result found:
+         *              fields.nom_comm (name of the city)
+         *              fields.postal_code (postal code)
          *              population (population)
-         *              record_timestamp (timestamp de l'enregistrement)
+         *              record_timestamp (timestamp of the record)
          */
 
-        //Création du QueryBuilder
-        //Définition de l'URL REST, appelée en GET
-        //Si le client HTTP (3ème argument) n'est pas passé, un client par défaut est utilisé (voir plus bas)
+        //Creation of the QueryBuilder
+        //Definition of the REST URL, called with GET
+        //If the HTTP client (3rd argument) is not passed, a default client is used (see below)
         $queryBuilder = new QueryBuilder('https://public.opendatasoft.com/api/records/1.0/search', 'GET', $this->container->get(HttpClientInterface::class));
 
         /*
-         * Définition du paramètre "dataset" ajouté en GET à la requête.
+         * Definition of the "dataset" parameter added with GET to the request.
          *
-         * A différents moments (dans cette méthode et dans la classe du formulaire de recherche), on peut modifier l'objet $queryBuilder :
+         * At different times (in this method and in the class of the search form), the $queryBuilder object can be modified:
          *
-         * Pour ajouter des éléments à la requête HTTP, on peut appeler la méthode "addParameter" en lui passant en paramètre
-         * une instance de l'une des classes suivantes :
-         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderQueryParameter : Paramètre passé en GET (query)
-         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderBodyParameter : Paramètre passé dans le body
-         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderBody : Paramètre unique (sans nom) passé dans le body
-         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderHeaderParameter : Paramètre passé dans l'entête
+         * To add elements to the HTTP request, the "addParameter" method can be called, passing it as parameter
+         * an instance of one of the following classes:
+         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderQueryParameter: Parameter passed with GET (query)
+         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderBodyParameter: Parameter passed in the body
+         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderBody: Single parameter (without name) passed in the body
+         *      Ecommit\CrudBundle\Crud\Http\QueryBuilderHeaderParameter: Parameter passed in the header
          *
-         * La méthode "setBodyIsJson" peut être appelée pour définir une requête au format JSON.
+         * The "setBodyIsJson" method can be called to define a request in JSON format.
          */
         $queryBuilder->addParameter(new QueryBuilderQueryParameter('dataset', 'correspondance-code-insee-code-postal'));
 
-        //FACULTATIF - Ajout dans la requête HTTP la gestion de la pagination
+        //OPTIONAL - Addition of the handling of the pagination to the HTTP request
         $queryBuilder->setPaginationBuilder(function (QueryBuilder $queryBuilder, $page, $resultsPerPage): void {
             $start = ($page - 1) * $resultsPerPage;
 
@@ -65,7 +65,7 @@ class MyHttpController extends AbstractCrudController
             $queryBuilder->addParameter(new QueryBuilderQueryParameter('start', $start));
         });
 
-        //FACULTATIF - Ajout dans la requête HTTP la gestion du tri
+        //OPTIONAL - Addition of the handling of the sort to the HTTP request
         $queryBuilder->setOrderBuilder(function (QueryBuilder $queryBuilder, $orders): void {
             foreach ($orders as $sort => $sortDirection) {
                 $sortDirectionParameter = ($sortDirection === \SortDirection::Ascending)? '-' : '';
@@ -83,14 +83,14 @@ class MyHttpController extends AbstractCrudController
             ->setDefaultSort('population', \SortDirection::Descending)
             ->setRoute('my_http_crud_ajax')
             ->setBuildPaginator(function (Crud $crud, int $page, int $resultsPerPage) {
-                //L'API refuse d'aller au-delà de 10000 résultats. Le numéro de page est choisi par l'utilisateur (URL) et
-                //enregistré en session : sans cette limite, la liste resterait en erreur
+                //The API refuses to go beyond 10000 results. The page number is chosen by the user (URL) and
+                //stored in the session: without this limit, the list would remain in error
                 $page = min($page, intdiv(10000, $resultsPerPage));
 
-                //Appel HTTP + décode du JSON de la réponse
+                //HTTP call + decoding of the JSON of the response
                 $response = json_decode($crud->getQueryBuilder()->getResponse($page, $resultsPerPage)->getContent());
 
-                //Création du paginator
+                //Creation of the paginator
                 $paginator = new ArrayPaginator([
                     'page' => $page,
                     'max_per_page' => $resultsPerPage,
@@ -154,7 +154,7 @@ class CitySearcher extends AbstractSearcher
 
     public function buildForm(SearchFormBuilder $builder, array $options): void
     {
-        //Ajout d'un champ de recherche
+        //Addition of a search field
 
         $builder->addField('text', TextType::class, [
             'label' => 'Query',
@@ -164,7 +164,7 @@ class CitySearcher extends AbstractSearcher
 
     public function updateQueryBuilder(mixed $queryBuilder, array $options): void
     {
-        //Traitement de la recherche
+        //Processing of the search
 
         if (null !== $this->text && is_scalar($this->text)) {
             $queryBuilder->addParameter(new QueryBuilderQueryParameter('q', $this->text));
@@ -173,18 +173,18 @@ class CitySearcher extends AbstractSearcher
 }
 ```
 
-## Client HTTP par défaut
+## Default HTTP client
 
-Si aucun client HTTP n'est passé au constructeur de `QueryBuilder`, un client par défaut est utilisé avec les options suivantes :
+If no HTTP client is passed to the constructor of `QueryBuilder`, a default client is used with the following options:
 
-* `timeout` : 30 secondes
-* `max_redirects` : 0 (les redirections ne sont pas suivies)
+* `timeout`: 30 seconds
+* `max_redirects`: 0 (redirects are not followed)
 
-Pour modifier ces options, passer votre propre client HTTP au constructeur, ou passer les options lors de l'appel :
+To modify these options, pass your own HTTP client to the constructor, or pass the options when calling:
 
 ```php
 $queryBuilder->getResponse($page, $resultsPerPage, ['timeout' => 60, 'max_redirects' => 3]);
 ```
 
-> **_SÉCURITÉ:_** Utiliser une URL en `https://`, et ne jamais construire son domaine à partir de données provenant de
-> l'utilisateur.
+> **_SECURITY:_** Use an `https://` URL, and never build its domain from data coming from the
+> user.

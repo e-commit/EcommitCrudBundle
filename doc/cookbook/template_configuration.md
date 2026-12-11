@@ -1,6 +1,6 @@
-# Configuration par défaut des templates des CRUD
+# Default configuration of the CRUD templates
 
-Il est possible de définir les options par défaut des fonctions Twig suivantes :
+It is possible to define the default options of the following Twig functions:
 * paginator_links
 * crud_paginator_links
 * crud_th
@@ -10,35 +10,35 @@ Il est possible de définir les options par défaut des fonctions Twig suivantes
 * crud_search_form_submit
 * crud_search_form_reset
 
-Ces options par défaut peuvent être définies :
-* Pour l'application
-* Pour un CRUD
+These default options can be defined:
+* For the application
+* For a CRUD
 
 
-L'ordre de priorité prise en compte pour les options est le suivant :
-* Options définies lors de l'appel de la méthode Twig
-* Options définies dans les options du CRUD
-* Options définies dans l'application
-* Options par défaut de EcommitCrudBundle
+The order of priority taken into account for the options is the following:
+* Options defined when calling the Twig method
+* Options defined in the options of the CRUD
+* Options defined in the application
+* Default options of EcommitCrudBundle
 
-## Options définies dans l'application
+## Options defined in the application
 
 ```yaml
 #config/packages/ecommit_crud.yaml
 ecommit_crud:
     twig_functions_configuration:
-        #Nom de la fonction Twig
+        #Name of the Twig function
         crud_td:
-            #Options par défaut
+            #Default options
             td_attr:
                 class: 'my-class'
 ```
 
-> **Sécurité** : L'option `escape` de `crud_td` ne peut pas être définie dans l'application (une exception est levée) : elle
-> désactiverait l'échappement de toutes les cellules de tous les CRUD (faille XSS). Pour afficher du HTML de confiance, la
-> définir uniquement lors de l'appel de la fonction Twig : `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
+> **Security**: The `escape` option of `crud_td` cannot be defined in the application (an exception is thrown): it
+> would disable the escaping of all the cells of all the CRUDs (XSS vulnerability). To display trusted HTML,
+> define it only when calling the Twig function: `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
 
-## Options définies dans le CRUD
+## Options defined in the CRUD
 
 ```diff
 <?php
@@ -53,14 +53,14 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
 +           ->setTwigFunctionsConfiguration([
-+               //Nom de la fonction Twig
++               //Name of the Twig function
 +               'crud_td' => [
-+                   //Options par défaut
++                   //Default options
 +                   'td_attr' => ['class' => 'my-class'],
 +               ],
 +           ])

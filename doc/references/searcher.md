@@ -1,14 +1,14 @@
-# Options du formulaire de recherche
+# Search form options
 
-## Options disponibles
+## Available options
 
-| Option | Description | Requis  | Valeur par défaut |
+| Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
-| autovalidate | Si `true`, active la validation automatique (en fonction des filtres utilisés) | Non | true |
-| validation_groups | Groupe de validation | Non | null |
-| form_options | Options du formulaire Symfony généré | Non | [ ] |
+| autovalidate | If `true`, enables automatic validation (depending on the filters used) | No | true |
+| validation_groups | Validation group | No | null |
+| form_options | Options of the generated Symfony form | No | [ ] |
 
 
-## Définition des options
+## Defining the options
 
-Dans le contrôleur, passer les options dans le 3ème argument (tableau) de la méthode `createSearchForm`.
+In the controller, pass the options in the 3rd argument (array) of the `createSearchForm` method.

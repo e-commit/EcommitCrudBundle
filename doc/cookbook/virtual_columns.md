@@ -1,14 +1,14 @@
-# Colonnes virtuelles
+# Virtual columns
 
-Des colonnes virtuelles peuvent être ajoutées au CRUD. Une colonne virtuelle ne s'affiche pas dans la liste des
-résultats mais les utilisateurs peuvent faire des recherches dessus.
+Virtual columns can be added to the CRUD. A virtual column is not displayed in the results list
+but the users can search on it.
 
-Pour ajouter une colonne virtuelle, la méthode `addVirtualColumn` doit être utilisée.
+To add a virtual column, the `addVirtualColumn` method must be used.
 
-Cette méthode prend les arguments suivants :
-* **id** : Id de la colonne (Nous donnons un ID à la colonne). Cet ID est totalement indépendant des noms de colonnes DQL/SQL. **Dans ce document, à chaque fois que nous parlerons de l'ID d'une colonne, c'est ce paramètre qui sera concerné. Requis**
-* **alias** : Alias Doctrine (du query builder) utilisé pour la requête Doctrine **Requis**
-* **searchAlias** : Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'argument `alias`
+This method takes the following arguments:
+* **id**: Id of the column (we give an ID to the column). This ID is completely independent of the DQL/SQL column names. **In this document, each time we talk about the ID of a column, this parameter is meant. Required**
+* **alias**: Doctrine alias (of the query builder) used for the Doctrine query **Required**
+* **searchAlias**: Doctrine alias used for the DQL/SQL search. If not defined, uses the Doctrine alias defined by the `alias` argument
 
 ```diff
 <?php
@@ -23,7 +23,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
 +           ->addVirtualColumn(id: 'my_virtual_column', alias: 'c1.name')

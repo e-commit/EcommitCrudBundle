@@ -1,8 +1,8 @@
-# Personnalisation avancée de la classe Searcher
+# Advanced customization of the Searcher class
 
-## Personnalisation des filtres de recherche
+## Customizing the search filters
 
-### Solution 1: Utilisation de addField et updateQueryBuilder
+### Solution 1: Using addField and updateQueryBuilder
 
 ```php
 <?php
@@ -26,12 +26,12 @@ class CarSearcher extends AbstractSearcher
 
     public function buildForm(SearchFormBuilder $builder, array $options): void
     {
-        //Filtre habituel
+        //Usual filter
         $builder->addFilter('id', Filter\IntegerFilter::class, [
             'comparator' => Filter\Comparator::Equal,
         ]);
 
-        //Ajout manuel d'un champ dans filtre de recherche
+        //Manual addition of a field in the search filter
         $builder->addField('name', TextType::class, [
             'required' => false,
             'constraints' => [new Assert\Length(max: 255)],
@@ -40,7 +40,7 @@ class CarSearcher extends AbstractSearcher
     
     public function updateQueryBuilder(mixed $queryBuilder, array $options): void
     {
-        //Traitement du filtre de recherche "name"
+        //Processing of the "name" search filter
         if (null !== $this->name) {
             $queryBuilder->andWhere('c1.name = :name')
                 ->setParameter('name', $this->name);
@@ -49,7 +49,7 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-### Solution 2: Utilisation d'une classe FormType
+### Solution 2: Using a FormType class
 
 ```php
 <?php
@@ -69,7 +69,7 @@ class CarSearcher extends AbstractSearcher
 
     public function updateQueryBuilder(mixed $queryBuilder, array $options): void
     {
-        //Traitement du filtre de recherche "name"
+        //Processing of the "name" search filter
         if (null !== $this->name) {
             $queryBuilder->andWhere('c1.name = :name')
                 ->setParameter('name', $this->name);
@@ -78,7 +78,7 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-> **_REMARQUE:_**  Pensez à la validation de vos champs.
+> **_NOTE:_**  Remember to validate your fields.
 
 
 ```php
@@ -124,7 +124,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
@@ -142,14 +142,14 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-### Solution 3: Création d'un filtre de recherche
+### Solution 3: Creating a search filter
 
-Voir [Création d'un filtre de recherche](create_filter.md)
+See [Creating a search filter](create_filter.md)
 
 
-## Définir les options du formulaire de recherche
+## Defining the search form options
 
-La classe `configureOptions` de `SearcherInterface` peut être utilisée pour définir des options au formulaire de recherche :
+The `configureOptions` class of `SearcherInterface` can be used to define options of the search form:
 
 ```php
 //src/Form/Searcher/CarSearcher
@@ -178,7 +178,7 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-Ces options doivent être passées au 3ème argument (`$options`) de la méthode `createSearchForm` de `Crud` :
+These options must be passed to the 3rd argument (`$options`) of the `createSearchForm` method of `Crud`:
 
 ```diff
 <?php
@@ -193,7 +193,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
@@ -208,7 +208,7 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-Ces options peuvent être enfin récupérées dans les arguments `$options` des méthodes `buildForm` et `updateQueryBuilder` de `SearcherInterface`.
+These options can finally be retrieved in the `$options` arguments of the `buildForm` and `updateQueryBuilder` methods of `SearcherInterface`.
 
-> **_PHPSTAN :_** Dans `@extends`, déclarer seulement vos options : d'abord celles passées à `createSearchForm`, puis celles reçues dans
-> `$options`. Les options communes du bundle sont ajoutées automatiquement.
+> **_PHPSTAN:_** In `@extends`, declare only your options: first those passed to `createSearchForm`, then those received in
+> `$options`. The common options of the bundle are added automatically.

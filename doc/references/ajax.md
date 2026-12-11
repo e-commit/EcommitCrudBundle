@@ -1,19 +1,19 @@
-# Fonctions Ajax
+# Ajax functions
 
-## Sécurité
+## Security
 
-> **_SÉCURITÉ:_** Ne jamais autoriser les attributs `data-*` (au minimum `data-ec-crud-*`) dans du HTML provenant d'un
-> utilisateur (commentaire, éditeur WYSIWYG...), même assaini. Ces attributs permettent d'exécuter une requête avec la
-> session de l'utilisateur qui clique, puis d'injecter la réponse dans la page (faille XSS).
+> **_SECURITY:_** Never allow `data-*` attributes (at least `data-ec-crud-*`) in HTML coming from a
+> user (comment, WYSIWYG editor...), even sanitized. These attributes allow executing a request with the
+> session of the user who clicks, then injecting the response into the page (XSS vulnerability).
 
-Par défaut, les requêtes vers une autre origine (autre domaine, port ou protocole, URL `data:`), y compris après une
-redirection, sont refusées : les callbacks `onError` et `onComplete` sont exécutés et la promesse est rejetée.
+By default, requests to another origin (another domain, port or protocol, `data:` URL), including after a
+redirect, are refused: the `onError` and `onComplete` callbacks are executed and the promise is rejected.
 
-Cette protection ne remplace pas la règle ci-dessus : une réponse de la même origine peut aussi être dangereuse (exemple :
-fichier envoyé par un utilisateur).
+This protection does not replace the rule above: a response from the same origin can also be dangerous (example:
+file sent by a user).
 
-Pour autoriser une autre origine, utiliser l'option `allowCrossOrigin` en JavaScript, uniquement si cette origine est de
-confiance :
+To allow another origin, use the `allowCrossOrigin` option in JavaScript, only if this origin is
+trusted:
 
 ```js
 ajax.sendRequest({
@@ -22,8 +22,8 @@ ajax.sendRequest({
 });
 ```
 
-L'option est ignorée dans les attributs `data-` (`data-ec-crud-ajax-*` et `data-ec-crud-modal-ajax-options`). Pour les
-éléments qui utilisent ces attributs, l'origine peut être autorisée avec l'événement `ec-crud-ajax` :
+The option is ignored in the `data-` attributes (`data-ec-crud-ajax-*` and `data-ec-crud-modal-ajax-options`). For the
+elements that use these attributes, the origin can be allowed with the `ec-crud-ajax` event:
 
 ```js
 document.addEventListener('ec-crud-ajax', (event) => {
@@ -34,12 +34,12 @@ document.addEventListener('ec-crud-ajax', (event) => {
 });
 ```
 
-## En-têtes HTTP
+## HTTP headers
 
-Les requêtes Ajax n'ajoutent aucun en-tête HTTP. En particulier, contrairement à jQuery, l'en-tête
-`X-Requested-With: XMLHttpRequest` n'est pas envoyé : `$request->isXmlHttpRequest()` renvoie `false`.
+Ajax requests do not add any HTTP header. In particular, unlike jQuery, the
+`X-Requested-With: XMLHttpRequest` header is not sent: `$request->isXmlHttpRequest()` returns `false`.
 
-Pour une requête, utiliser l'option `options` (options de `fetch`) :
+For one request, use the `options` option (options of `fetch`):
 
 ```js
 ajax.sendRequest({
@@ -50,7 +50,7 @@ ajax.sendRequest({
 });
 ```
 
-Pour toutes les requêtes (y compris celles des fenêtres modales Ajax), utiliser l'événement `ec-crud-ajax-before-send` :
+For all requests (including those of the Ajax modal windows), use the `ec-crud-ajax-before-send` event:
 
 ```js
 document.addEventListener('ec-crud-ajax-before-send', (event) => {
@@ -65,15 +65,15 @@ document.addEventListener('ec-crud-ajax-before-send', (event) => {
 });
 ```
 
-* Les en-têtes déjà définis (option `options`, ou attribut `data-ec-crud-ajax-options`) sont conservés.
-* L'en-tête n'est ajouté que vers la même origine : vers une autre origine, il déclencherait une requête CORS préalable
+* The headers already defined (`options` option, or `data-ec-crud-ajax-options` attribute) are kept.
+* The header is only added for the same origin: for another origin, it would trigger a preliminary CORS request
   (preflight).
 
-## Fonctions
+## Functions
 
 ### sendRequest
 
-Fonction permettant de faire une requête AJAX.
+Function to make an AJAX request.
 
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
@@ -84,112 +84,112 @@ ajax.sendRequest({
 });
 ```
 
-**Options :**
+**Options:**
 
-| Option                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Requis | Valeur par défaut |
-|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|-------------------|
-| url                        | Url de l'action Ajax. Une URL relative est résolue comme par le navigateur : depuis l'URL de la page, ou depuis `<base href>`                                                                                                                                                                                                                                                                                                                                                                       | Oui    |                   |
-| update                     | Si défini, mise à jour du DOM avec le résultat. (voir doc de la fonction `updateDom` plus bas)                                                                                                                                                                                                                                                                                                                                                                                                      | Non    |                   |
-| updateMode                 | Méthode à utiliser pour la mise à jour du DOM (voir doc de la fonction `updateDom` plus bas)                                                                                                                                                                                                                                                                                                                                                                                                        | Non    | update            |
-| onValidate                 | [Callback(s)](js-callbacks.md#définition-des-callbacks) lancé(s) avant toute préparation de la requête: avant la résolution de l'URL, avant le dispatch de l'événement `ec-crud-ajax-before-send` et avant le callback `onBeforeSend`. `Function(options)`. Dans le callback peut passer `options.stop = true` pour annuler la requête. Voir *Différence entre `onValidate` et `onBeforeSend`* plus bas                                                                                             | Non    |                   |
-| onBeforeSend               | [Callback(s)](js-callbacks.md#définition-des-callbacks) lancé(s) avant l'envoi de la requête, après le dispatch de l'événement `ec-crud-ajax-before-send`. `Function(options)`. Dans le callback peut passer `options.stop = true` pour annuler la requête. Voir *Différence entre `onValidate` et `onBeforeSend`* plus bas                                                                                                                                                                         | Non    |                   |
-| onSuccess                  | [Callback(s)](js-callbacks.md#définition-des-callbacks) lancé(s) en cas de succès (code de réponse HTTP 200-299). `Function(data, response)`. <ul><li>`data`: Donnée de la réponse. Voir option `responseDataType` pour le format attendu</li><li>`response`: Objet de type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response)</li></ul>                                                                                                                                         | Non    |                   |
-| onError                    | [Callback(s)](js-callbacks.md#définition-des-callbacks) lancé(s) en cas d'erreur (code de réponse HTTP ≠ 200-299 ou erreur avant la réponse). `Function(statusText, response)` <ul><li>`statusText`: [statusText](https://developer.mozilla.org/en-US/docs/Web/API/Response/statusText) de la réponse (si réponse). Sinon mesage d'erreur au format string</li><li>`response`: Objet de type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) si réponse, nulm sinon</li></ul> | Non    |                   |
-| onComplete                 | [Callback(s)](js-callbacks.md#définition-des-callbacks) lancé(s) après les callbacks `onSuccess` ou `onError`. `Function(statusText, response)`. Voir options `onSuccess` et `onError` pour détails sur `statusText` et `response`                                                                                                                                                                                                                                                                  | Non    |                   |
-| successfulResponseRequired | En cas de code de réponse HTTP ≠ 200-299: <ul><li>Si cette option est vraie, la promesse est alors rejetée</li><li>Sinon elle est résolue</ul>                                                                                                                                                                                                                                                                                                                                                      | Non    | false             |
-| responseDataType           | Format de donnée de réponse attendu dans le callback `OnSuccess`. Valeurs disponibles: <ul><li>`text`: Format string</li><li>`json`: Objet JavaScript converti depuis une réponse JSON</li><li>Autre valeur: NULL (donnée de réponse à récupérer manuellement dans l'objet Response)</li></ul>                                                                                                                                                                                                      | Non    | text              |
-| method                     | Méthode HTTP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Non    | POST              |
-| body                       | Données envoyées dans le corps de la requête. Types de données acceptés: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Objet</li></ul>                                                                                                                                                                                                                                                                                                       | Non    |                   |
-| query                      | Paramètres à rajouter dans l'URL                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Non    | { }               |
-| cache                      | Utilise ou non le cache                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Non    | false             |
-| allowCrossOrigin           | Autorise les requêtes vers une autre origine (autre domaine, port ou protocole). Utilisable uniquement en JavaScript : ignorée dans les attributs `data-`. Voir [Sécurité](#sécurité) | Non | false |
-| options                    | Tableau d'options de la fonction [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch)                                                                                                                                                                                                                                                                                                                                                                                                    | Non    | { }               |
+| Option                     | Description | Required | Default value |
+|----------------------------|-------------|----------|---------------|
+| url                        | Url of the Ajax action. A relative URL is resolved like the browser does: from the URL of the page, or from `<base href>` | Yes | |
+| update                     | If defined, update of the DOM with the result. (see the doc of the `updateDom` function below) | No | |
+| updateMode                 | Mode to use for the DOM update (see the doc of the `updateDom` function below) | No | update |
+| onValidate                 | [Callback(s)](js-callbacks.md#defining-callbacks) run before any preparation of the request: before the resolution of the URL, before the dispatch of the `ec-crud-ajax-before-send` event and before the `onBeforeSend` callback. `Function(options)`. In the callback, `options.stop = true` can be set to cancel the request. See *Difference between `onValidate` and `onBeforeSend`* below | No | |
+| onBeforeSend               | [Callback(s)](js-callbacks.md#defining-callbacks) run before the request is sent, after the dispatch of the `ec-crud-ajax-before-send` event. `Function(options)`. In the callback, `options.stop = true` can be set to cancel the request. See *Difference between `onValidate` and `onBeforeSend`* below | No | |
+| onSuccess                  | [Callback(s)](js-callbacks.md#defining-callbacks) run on success (HTTP response code 200-299). `Function(data, response)`. <ul><li>`data`: Data of the response. See the `responseDataType` option for the expected format</li><li>`response`: Object of type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response)</li></ul> | No | |
+| onError                    | [Callback(s)](js-callbacks.md#defining-callbacks) run on error (HTTP response code ≠ 200-299 or error before the response). `Function(statusText, response)` <ul><li>`statusText`: [statusText](https://developer.mozilla.org/en-US/docs/Web/API/Response/statusText) of the response (if there is a response). Otherwise error message as a string</li><li>`response`: Object of type [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) if there is a response, null otherwise</li></ul> | No | |
+| onComplete                 | [Callback(s)](js-callbacks.md#defining-callbacks) run after the `onSuccess` or `onError` callbacks. `Function(statusText, response)`. See the `onSuccess` and `onError` options for details on `statusText` and `response` | No | |
+| successfulResponseRequired | In case of HTTP response code ≠ 200-299: <ul><li>If this option is true, the promise is then rejected</li><li>Otherwise it is resolved</ul> | No | false |
+| responseDataType           | Expected format of the response data in the `OnSuccess` callback. Available values: <ul><li>`text`: String format</li><li>`json`: JavaScript object converted from a JSON response</li><li>Other value: NULL (response data to be retrieved manually from the Response object)</li></ul> | No | text |
+| method                     | HTTP method | No | POST |
+| body                       | Data sent in the body of the request. Accepted data types: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Object</li></ul> | No | |
+| query                      | Parameters to add to the URL | No | { } |
+| cache                      | Uses the cache or not | No | false |
+| allowCrossOrigin           | Allows requests to another origin (another domain, port or protocol). Usable only in JavaScript: ignored in the `data-` attributes. See [Security](#security) | No | false |
+| options                    | Options object of the [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch) function | No | { } |
 
-**Différence entre `onValidate` et `onBeforeSend` :**
+**Difference between `onValidate` and `onBeforeSend`:**
 
-Les deux callbacks reçoivent les options résolues et permettent d'annuler la requête avec `options.stop = true`,
-mais ils ne sont pas lancés au même moment :
+Both callbacks receive the resolved options and allow canceling the request with `options.stop = true`,
+but they are not run at the same time:
 
-* `onValidate` est lancé avant toute préparation de la requête : avant la résolution de l'URL, avant la construction des
-  options de [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch), avant le dispatch de l'événement
-  `ec-crud-ajax-before-send` et avant le callback `onBeforeSend`. À utiliser pour décider **si** la requête doit avoir
-  lieu (demande de confirmation à l'utilisateur, validation métier...), ou pour modifier les options `url` et `query`.
-  Comme l'événement `ec-crud-ajax-before-send` n'est pas encore dispatché, une annulation à ce stade n'exécute aucun de
-  ses listeners.
-* `onBeforeSend` est lancé quand la requête est prête, juste avant son envoi et après le dispatch de l'événement
-  `ec-crud-ajax-before-send`. À utiliser pour préparer l'envoi de la requête. À ce stade, l'URL est déjà résolue (voir
-  `options.urlResolved`) : modifier l'option `url` n'a donc plus d'effet.
+* `onValidate` is run before any preparation of the request: before the resolution of the URL, before building the
+  options of [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch), before the dispatch of the
+  `ec-crud-ajax-before-send` event and before the `onBeforeSend` callback. To be used to decide **whether** the request must take
+  place (confirmation asked to the user, business validation...), or to modify the `url` and `query` options.
+  As the `ec-crud-ajax-before-send` event is not dispatched yet, a cancellation at this stage does not execute any of
+  its listeners.
+* `onBeforeSend` is run when the request is ready, just before it is sent and after the dispatch of the
+  `ec-crud-ajax-before-send` event. To be used to prepare the sending of the request. At this stage, the URL is already resolved (see
+  `options.urlResolved`): modifying the `url` option therefore no longer has any effect.
 
-**Promesses :**
+**Promises:**
 
-La fonction `sendRequest` retourne une promesse.
-* En cas de code de réponse HTTP 200-299, la promesse résout l'objet [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) représentant la réponse à la requête.
-* En cas de code de réponse HTTP autre 200-299:
-  * Si l'option `successfulResponseRequired` est à `false`, alors la promesse résout l'objet [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) représentant la réponse à la requête.
-  * Sinon la promesse est rejetée.
-* En cas d'annulation de la requête (par les callbacks `onValidate` / `onBeforeSend` ou les événements `ec-crud-ajax` / `ec-crud-ajax-before-send`), la promesse résout une valeur nulle.
-* En cas d'erreur lors de l'exécution de la requête, la promesse est rejetée.
-* En cas d'erreur lors la lecture de la réponse, la promesse est rejetée.
-* En cas d'erreur de configuration, la promesse est rejetée.
+The `sendRequest` function returns a promise.
+* In case of HTTP response code 200-299, the promise resolves to the [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) object representing the response to the request.
+* In case of HTTP response code other than 200-299:
+  * If the `successfulResponseRequired` option is `false`, then the promise resolves to the [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) object representing the response to the request.
+  * Otherwise the promise is rejected.
+* In case of cancellation of the request (by the `onValidate` / `onBeforeSend` callbacks or the `ec-crud-ajax` / `ec-crud-ajax-before-send` events), the promise resolves to a null value.
+* In case of error during the execution of the request, the promise is rejected.
+* In case of error while reading the response, the promise is rejected.
+* In case of configuration error, the promise is rejected.
 
 
-**Événements :**
+**Events:**
 
-| Événement                | Objet                                                                                    | Description                                                                                                                    | Propriétés disponibles                                                    |
-|--------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| ec-crud-ajax             | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Appelé avant l'exécution de la requête, avant la résolution des options. Peut annuler la requête avec `event.preventDefault()` | <ul><li>event.detail.options</li></ul>                                   |
-| ec-crud-ajax-before-send | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Appelé avant l'exécution de la requête, après la résolution des options. Peut annuler la requête avec `event.preventDefault()` | <ul><li>event.detail.options</li></ul>                                   |
-| ec-crud-ajax-on-success  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Même fonctionnement que callback `onSuccess`                                                                                   | <ul><li>event.detail.data</li><li>event.detail.response</li></ul>       |
-| ec-crud-ajax-on-error    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Même fonctionnement que callback `onError`                                                                                     | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
-| ec-crud-ajax-on-complete | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Même fonctionnement que callback `onComplete`                                                                                  | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| Event                    | Object | Description | Available properties |
+|--------------------------|--------|-------------|----------------------|
+| ec-crud-ajax             | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, before the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
+| ec-crud-ajax-before-send | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, after the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
+| ec-crud-ajax-on-success  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onSuccess` callback | <ul><li>event.detail.data</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-on-error    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onError` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-on-complete | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onComplete` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
 
 
 
 ### click
 
-Fonction permettant de faire une requête AJAX lors d'un clic sur élément du DOM.
+Function to make an AJAX request when clicking on a DOM element.
 
-L'élément du DOM doit avoir l'attribut HTML `data-ec-crud-toggle="ajax-click"`.
+The DOM element must have the `data-ec-crud-toggle="ajax-click"` HTML attribute.
 
-Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
-* Préfixer chaque option par `data-ec-crud-ajax-`
-* Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
-Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
+All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
+* Prefix each option with `data-ec-crud-ajax-`
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
+Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
-Exemple :
+Example:
 
 ```html
 <button data-ec-crud-toggle="ajax-click" data-ec-crud-ajax-url="/goodRequest">Go !</button>
 ```
 
-En JavaScript (`ajax.click(element, options)`), les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de
-la fonction `click`, sauf les callbacks (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux
-sont exécutés, ceux de la fonction en premier (à priorité égale).
+In JavaScript (`ajax.click(element, options)`), the `data-ec-crud-ajax-*` attributes (if present) override the options of
+the `click` function, except the callbacks (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both
+are executed, those of the function first (at equal priority).
 
 ### link
 
-Fonction permettant de faire une requête AJAX lors d'un clic sur lien.
+Function to make an AJAX request when clicking on a link.
 
-Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
-* Préfixer chaque option par `data-ec-crud-ajax-`
-* Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
-  Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
+All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
+* Prefix each option with `data-ec-crud-ajax-`
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
+  Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
-#### Mode automatique
+#### Automatic mode
 
-Le lien doit avoir l'attribut HTML `data-ec-crud-toggle="ajax-link"`.
+The link must have the `data-ec-crud-toggle="ajax-link"` HTML attribute.
 
-Exemple :
+Example:
 
 ```html
 <a href="/goodRequest" data-ec-crud-toggle="ajax-link">Go !</a>
 ```
 
-L'URL utilisée pour la requête Ajax est:
-* La valeur de l'attribut `data-ec-crud-ajax-url` (si présent)
-* Ou la valeur de `href`
+The URL used for the Ajax request is:
+* The value of the `data-ec-crud-ajax-url` attribute (if present)
+* Or the value of `href`
 
-#### Mode manuel
+#### Manual mode
 
 ```html
 <a href="/goodRequest" id="linkToTest">Go !</a>
@@ -198,54 +198,54 @@ L'URL utilisée pour la requête Ajax est:
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument n°1: Lien
-//Argument n°2: Options de sendRequest
+//Argument 1: Link
+//Argument 2: Options of sendRequest
 ajax.link($('#linkToTest'), {
-    //Options de sendRequest
+    //Options of sendRequest
     method: 'GET',
 });
 ```
 
-* L'URL utilisée pour la requête Ajax est:
-    * La valeur de l'attribut `data-ec-crud-ajax-url` (si présent)
-    * Ou la valeur de l'option `url` de la fonction `link` (si présent)
-    * Ou la valeur de `href`
-* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `link` (si présent), sauf les callbacks
-  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux sont exécutés, ceux de la fonction en
-  premier (à priorité égale)
-* La fonction retourne la promesse générée par `sendRequest`
+* The URL used for the Ajax request is:
+    * The value of the `data-ec-crud-ajax-url` attribute (if present)
+    * Or the value of the `url` option of the `link` function (if present)
+    * Or the value of `href`
+* The `data-ec-crud-ajax-*` attributes (if present) override the options of the `link` function (if present), except the callbacks
+  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both are executed, those of the function
+  first (at equal priority)
+* The function returns the promise generated by `sendRequest`
 
 ### sendForm
 
-Fonction permettant de faire une requête AJAX depuis l'envoi d'un formulaire.
+Function to make an AJAX request from the submission of a form.
 
-Toutes les options de la fonction `sendRequest` (sauf `allowCrossOrigin`) peuvent être utilisées en les passant par les attributs `data-`. Pour cela:
-* Préfixer chaque option par `data-ec-crud-ajax-`
-* Les options d'origine (en JavaScript) de `sendRequest` sont en camelCase. Pour leur écriture par des attributs HTML, remplacer chaque nouveau mot en majuscule par un tiret.
-  Exemple: L'équivalent de l'option `updateMode` est `data-ec-crud-ajax-update-mode` en attribut HTML.
+All the options of the `sendRequest` function (except `allowCrossOrigin`) can be used by passing them through the `data-` attributes. To do so:
+* Prefix each option with `data-ec-crud-ajax-`
+* The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, replace each new capitalized word with a hyphen.
+  Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
 
-#### Mode automatique
+#### Automatic mode
 
-Le formulaire doit avoir l'attribut HTML `data-ec-crud-toggle="ajax-form"`.
+The form must have the `data-ec-crud-toggle="ajax-form"` HTML attribute.
 
-Exemple :
+Example:
 
 ```html
 <form action="/goodRequest" method="POST" data-ec-crud-toggle="ajax-form">
 ```
 
-* L'URL utilisée pour la requête Ajax est:
-    * La valeur de l'attribut `data-ec-crud-ajax-url` (si présent)
-    * Ou la valeur de `action`
-* La méthode utilisée pour la requête Ajax est:
-    * La valeur de l'attribut `data-ec-crud-ajax-method` (si présent)
-    * Ou la valeur de `method` (`GET` si absent, comme le navigateur)
-* Les données envoyées lors de la requête Ajax sont:
-    * La valeur de l'attribut `data-ec-crud-ajax-body` (si présent)
-    * Ou les données du formulaire. En `GET`, elles sont envoyées dans l'URL et remplacent ses paramètres, comme lors d'un envoi
-      classique du formulaire
+* The URL used for the Ajax request is:
+    * The value of the `data-ec-crud-ajax-url` attribute (if present)
+    * Or the value of `action`
+* The method used for the Ajax request is:
+    * The value of the `data-ec-crud-ajax-method` attribute (if present)
+    * Or the value of `method` (`GET` if missing, like the browser)
+* The data sent with the Ajax request is:
+    * The value of the `data-ec-crud-ajax-body` attribute (if present)
+    * Or the data of the form. With `GET`, it is sent in the URL and replaces its parameters, as with a standard
+      submission of the form
 
-#### Mode manuel
+#### Manual mode
 
 ```html
 <form action="/goodRequest" method="POST" id="formToTest">
@@ -254,109 +254,109 @@ Exemple :
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument n°1: Formulaire
-//Argument n°2: Options de sendRequest
+//Argument 1: Form
+//Argument 2: Options of sendRequest
 ajax.sendForm($('#formToTest'), {
-    //Options de sendRequest
+    //Options of sendRequest
     cache: true,
 });
 ```
 
-* L'URL utilisée pour la requête Ajax est:
-    * La valeur de l'attribut `data-ec-crud-ajax-url` (si présent)
-    * Ou la valeur de l'option `url` de la fonction `sendForm` (si présent)
-    * Ou la valeur de `action`
-* La méthode utilisée pour la requête Ajax est:
-    * La valeur de l'attribut `data-ec-crud-ajax-method` (si présent)
-    * Ou la valeur de l'option `method` de la fonction `sendForm` (si présent)
-    * Ou la valeur de `method` (`GET` si absent, comme le navigateur)
-* Les données envoyées lors de la requête Ajax sont:
-    * La valeur de l'attribut `data-ec-crud-ajax-body` (si présent)
-    * Ou la valeur de l'option `body` de la fonction `sendForm` (si présent)
-    * Ou les données du formulaire. En `GET`, elles sont envoyées dans l'URL et remplacent ses paramètres, comme lors d'un envoi
-      classique du formulaire
-* Les attributs `data-ec-crud-ajax-*` (si présents) écrasent les options de la fonction `sendForm` (si présent), sauf les callbacks
-  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`) : les deux sont exécutés, ceux de la fonction en
-  premier (à priorité égale)
-* La fonction retourne la promesse générée par `sendRequest`
+* The URL used for the Ajax request is:
+    * The value of the `data-ec-crud-ajax-url` attribute (if present)
+    * Or the value of the `url` option of the `sendForm` function (if present)
+    * Or the value of `action`
+* The method used for the Ajax request is:
+    * The value of the `data-ec-crud-ajax-method` attribute (if present)
+    * Or the value of the `method` option of the `sendForm` function (if present)
+    * Or the value of `method` (`GET` if missing, like the browser)
+* The data sent with the Ajax request is:
+    * The value of the `data-ec-crud-ajax-body` attribute (if present)
+    * Or the value of the `body` option of the `sendForm` function (if present)
+    * Or the data of the form. With `GET`, it is sent in the URL and replaces its parameters, as with a standard
+      submission of the form
+* The `data-ec-crud-ajax-*` attributes (if present) override the options of the `sendForm` function (if present), except the callbacks
+  (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both are executed, those of the function
+  first (at equal priority)
+* The function returns the promise generated by `sendRequest`
 
-#### Événements
+#### Events
 
-Les événements de `sendRequest` sont également dispatchés.
+The events of `sendRequest` are also dispatched.
 
-| Événement                     | Objet                                                                                    | Description                                                                                                                                                     | Propriétés disponibles                                                                                                         |
-|-------------------------------|------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| ec-crud-ajax-form-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Mode automatique uniquement. Dispatché sur le formulaire lors de sa soumission, avant l'appel de `sendForm`. Peut annuler l'envoi avec `event.preventDefault()` |                                                                                                                                |
-| ec-crud-ajax-form-before      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatché sur `document` au début de `sendForm`. Peut annuler la requête avec `event.preventDefault()`                                                          | <ul><li>event.detail.form (élément HTML du formulaire, `null` si introuvable)</li><li>event.detail.options</li></ul>           |
-| ec-crud-ajax-form-complete    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête a été exécutée et s'est terminée (succès ou erreur). Même fonctionnement que callback `onComplete`                    | <ul><li>event.detail.form (élément HTML du formulaire)</li><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
-| ec-crud-ajax-form-cancel      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur `document` quand la requête est annulée. Dispatché avant la résolution (valeur nulle) de la promesse retournée par `sendForm`                     | <ul><li>event.detail.form (élément HTML du formulaire, `null` si introuvable)</li></ul>                                        |
+| Event                         | Object | Description | Available properties |
+|-------------------------------|--------|-------------|----------------------|
+| ec-crud-ajax-form-auto-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Automatic mode only. Dispatched on the form when it is submitted, before the call to `sendForm`. Can cancel the sending with `event.preventDefault()` | |
+| ec-crud-ajax-form-before      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatched on `document` at the beginning of `sendForm`. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.form (HTML element of the form, `null` if not found)</li><li>event.detail.options</li></ul> |
+| ec-crud-ajax-form-complete    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Dispatched on `document` when the request has been executed and has finished (success or error). Works like the `onComplete` callback | <ul><li>event.detail.form (HTML element of the form)</li><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-form-cancel      | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Dispatched on `document` when the request is canceled. Dispatched before the resolution (null value) of the promise returned by `sendForm` | <ul><li>event.detail.form (HTML element of the form, `null` if not found)</li></ul> |
 
-Sauf erreur de programmation (voir *Limites* ci-dessous), chaque événement `ec-crud-ajax-form-before` dispatché par
-`sendForm` est suivi d'**exactement un** des événements suivants :
-* `ec-crud-ajax-form-complete` si la requête a été exécutée (appel à `fetch`), qu'elle aboutisse ou échoue (code HTTP
-  d'erreur, erreur réseau, erreur de lecture de la réponse, requête refusée par `fetch` ou vers une autre origine)
-* `ec-crud-ajax-form-cancel` si la requête a été annulée (voir les causes ci-dessous)
+Except in case of programming error (see *Limits* below), each `ec-crud-ajax-form-before` event dispatched by
+`sendForm` is followed by **exactly one** of the following events:
+* `ec-crud-ajax-form-complete` if the request has been executed (call to `fetch`), whether it succeeds or fails (HTTP
+  error code, network error, error while reading the response, request refused by `fetch` or to another origin)
+* `ec-crud-ajax-form-cancel` if the request has been canceled (see the causes below)
 
-Une application peut ainsi préparer quelque chose sur `ec-crud-ajax-form-before` (exemple : poser un cookie CSRF de
-double-soumission) et le défaire de façon fiable sur `ec-crud-ajax-form-complete` **et** `ec-crud-ajax-form-cancel`.
+An application can thus prepare something on `ec-crud-ajax-form-before` (example: set a double-submit CSRF
+cookie) and reliably undo it on `ec-crud-ajax-form-complete` **and** `ec-crud-ajax-form-cancel`.
 
-Causes d'annulation déclenchant `ec-crud-ajax-form-cancel` :
-* `event.preventDefault()` sur l'événement `ec-crud-ajax-form-before`
-* `event.preventDefault()` sur l'événement `ec-crud-ajax`
-* `options.stop = true` dans le callback `onValidate` (exemple : `confirm()` refusé)
-* `event.preventDefault()` sur l'événement `ec-crud-ajax-before-send`
-* `options.stop = true` dans le callback `onBeforeSend`
+Cancellation causes triggering `ec-crud-ajax-form-cancel`:
+* `event.preventDefault()` on the `ec-crud-ajax-form-before` event
+* `event.preventDefault()` on the `ec-crud-ajax` event
+* `options.stop = true` in the `onValidate` callback (example: `confirm()` refused)
+* `event.preventDefault()` on the `ec-crud-ajax-before-send` event
+* `options.stop = true` in the `onBeforeSend` callback
 
-Limites (erreurs de programmation) : en cas d'erreur **avant** l'exécution de la requête, ni
-`ec-crud-ajax-form-complete` ni `ec-crud-ajax-form-cancel` ne sont dispatchés :
-* La promesse retournée par `sendForm` est rejetée :
-    * URL vide (`TypeError: Value required: url`). Exemples : `<form>` sans attribut `action` ou avec `action=""`,
-      attribut `data-ec-crud-ajax-url=""`, option `url: null`
-    * Option `body` d'un type invalide (`TypeError: Bad type for option "body"`), passée à `sendForm` ou par l'attribut
-      `data-ec-crud-ajax-body` (exemple : `data-ec-crud-ajax-body="123"`, converti en nombre)
-* Une exception est levée de façon synchrone par `sendForm` (aucune promesse n'est retournée) :
-    * Callback `onValidate` ou `onBeforeSend` qui lève une exception
-    * URL invalide pour `new URL()` (exemple : `action="http://["`). Le callback `onValidate` a alors déjà été exécuté
-    * Formulaire introuvable, ou élément qui n'est pas un `<form>`
+Limits (programming errors): in case of error **before** the execution of the request, neither
+`ec-crud-ajax-form-complete` nor `ec-crud-ajax-form-cancel` is dispatched:
+* The promise returned by `sendForm` is rejected:
+    * Empty URL (`TypeError: Value required: url`). Examples: `<form>` without `action` attribute or with `action=""`,
+      `data-ec-crud-ajax-url=""` attribute, `url: null` option
+    * `body` option of an invalid type (`TypeError: Bad type for option "body"`), passed to `sendForm` or through the
+      `data-ec-crud-ajax-body` attribute (example: `data-ec-crud-ajax-body="123"`, converted to a number)
+* An exception is thrown synchronously by `sendForm` (no promise is returned):
+    * `onValidate` or `onBeforeSend` callback that throws an exception
+    * Invalid URL for `new URL()` (example: `action="http://["`). The `onValidate` callback has then already been executed
+    * Form not found, or element that is not a `<form>`
 
-Les exceptions levées par les écouteurs d'événements ne sont pas propagées et ne modifient pas ce comportement.
+The exceptions thrown by the event listeners are not propagated and do not change this behavior.
 
-La règle suppose également que les callbacks `onError` et `onComplete` ne lèvent pas d'exception. Si c'est le cas
-après l'exécution de la requête, `ec-crud-ajax-form-complete` peut être dispatché deux fois (exception dans
-`onComplete`) ou jamais (exception dans `onError`), et la promesse retournée par `sendForm` n'est jamais résolue.
+The rule also assumes that the `onError` and `onComplete` callbacks do not throw an exception. If they do
+after the execution of the request, `ec-crud-ajax-form-complete` may be dispatched twice (exception in
+`onComplete`) or never (exception in `onError`), and the promise returned by `sendForm` is never resolved.
 
 
 ### updateDom
 
-Permet la mise à jour du DOM.
+Allows updating the DOM.
 
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument n°1: Element à mettre à jour (sélecteur CSS, élément HTML ou objet jQuery)
-//Argument n°2: Méthode de mise à jour
-//Argument n°3: Contenu
+//Argument 1: Element to update (CSS selector, HTML element or jQuery object)
+//Argument 2: Update mode
+//Argument 3: Content
 ajax.updateDom($('#myDiv'), 'update', 'Hello world');
 ```
 
-Méthodes disponibles pour la mise à jour :
+Available update modes:
 
-| Méthode | Description                                                             |
+| Mode    | Description                                                             |
 |---------|-------------------------------------------------------------------------|
-| update  | Modifie le contenu de l'élément par le nouveau contenu                  |
-| before  | Ajoute le nouveau contenu avant l'élément                               |
-| after   | Ajoute le nouveau contenu après l'élément                               |
-| prepend | Modifie le contenu de l'élément en ajoutant le nouveau contenu au début |
-| append  | Modifie le contenu de l'élément en ajoutant le nouveau contenu à la fin |
+| update  | Replaces the content of the element with the new content                |
+| before  | Adds the new content before the element                                 |
+| after   | Adds the new content after the element                                  |
+| prepend | Modifies the content of the element by adding the new content at the beginning |
+| append  | Modifies the content of the element by adding the new content at the end |
 
-La mise à jour du DOM utilise la fonction [innerHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML)
-(méthode `update`) ou [insertAdjacentHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML)
-(autres méthodes : le contenu existant est conservé). Si le nouveau contenu contient des balises `<script>`, celles-ci ne seront
-pas exécutées. Cependant, cela ne protège pas contre les failles XSS. [En savoir plus](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations)
+The DOM update uses the [innerHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML) function
+(`update` mode) or [insertAdjacentHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML)
+(other modes: the existing content is kept). If the new content contains `<script>` tags, they will not
+be executed. However, this does not protect against XSS vulnerabilities. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations)
 
-**Événements :**
+**Events:**
 
-| Événement                      | Objet                                                                                    | Description                                                                                                                                                                                                            | Propriétés disponibles                                                                                                             |
-|--------------------------------|------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| ec-crud-ajax-update-dom-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatché sur l'élément à mettre à jour (remonte jusqu'à `document`), avant la mise à jour. Peut annuler la mise à jour avec `event.preventDefault()`, ou modifier `event.detail.updateMode` et `event.detail.content` | <ul><li>event.detail.element (élément HTML à mettre à jour)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |
-| ec-crud-ajax-update-dom-after  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)              | Dispatché sur l'élément mis à jour (remonte jusqu'à `document`), après la mise à jour                                                                                                                                  | <ul><li>event.detail.element (élément HTML mis à jour)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul>      |
+| Event                          | Object | Description | Available properties |
+|--------------------------------|--------|-------------|----------------------|
+| ec-crud-ajax-update-dom-before | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Dispatched on the element to update (bubbles up to `document`), before the update. Can cancel the update with `event.preventDefault()`, or modify `event.detail.updateMode` and `event.detail.content` | <ul><li>event.detail.element (HTML element to update)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |
+| ec-crud-ajax-update-dom-after  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Dispatched on the updated element (bubbles up to `document`), after the update | <ul><li>event.detail.element (updated HTML element)</li><li>event.detail.updateMode</li><li>event.detail.content</li></ul> |

@@ -1,8 +1,8 @@
-# Callbacks JavaScript
+# JavaScript callbacks
 
-## Définition des callbacks
+## Defining callbacks
 
-**Méthode 1 :**
+**Method 1:**
 
 ```js
 var callback = function (arg) {
@@ -11,7 +11,7 @@ var callback = function (arg) {
 };
 ```
 
-**Méthode 2 :**
+**Method 2:**
 
 ```js
 import * as callbackManager from '@ecommit/crud-bundle/js/callback-manager.js';
@@ -22,7 +22,7 @@ callbackManager.registerCallback('my_callback_name', function (arg) {
 ```
 
 
-**Gestion de plusieurs callbacks :**
+**Handling several callbacks:**
 
 ```js
 var callbacks = [
@@ -33,11 +33,11 @@ var callbacks = [
     },
     
     //Callback 2
-    'my_callback_name' //Callback enregistré par nom (voir méthode 2 plus haut)
+    'my_callback_name' //Callback registered by name (see method 2 above)
 ];
 
-//Gestion des priorités (priorité par défaut = 0). La priorité la plus haute est exécutée en premier.
-//À priorité égale, les callbacks sont exécutés dans l'ordre de déclaration.
+//Handling of the priorities (default priority = 0). The highest priority is executed first.
+//At equal priority, the callbacks are executed in the order of declaration.
 var callbacks = [
     //Callback 1
     {
@@ -50,42 +50,42 @@ var callbacks = [
     
     //Callback 2
     {
-        callback: 'my_callback_name', //Callback enregistré par nom (voir méthode 2 plus haut)
+        callback: 'my_callback_name', //Callback registered by name (see method 2 above)
         priority: 20
     }
 ];
 ```
 
 
-## Appel des callbacks
+## Calling callbacks
 
-La fonction `runCallback` doit être appelée avec comme arguments :
-* Callback ou liste de callbacks
-* Argument passé à l'appel de chaque callback
+The `runCallback` function must be called with the following arguments:
+* Callback or list of callbacks
+* Argument passed when calling each callback
 
 
-Le premier argument de la fonction `runCallback` est un callback ou liste de callbacks. Un callback (unique ou parmi le tableau) peut être :
-* 1 callback JavaScript (voir méthode 1 plus haut)
-* 1 nom de callback enregistré par par la méthode `registerCallback` (voir méthode 2 plus haut)
-* 1 objet avec les propriétés `callback` et `priority` (voir plus haut)
+The first argument of the `runCallback` function is a callback or a list of callbacks. A callback (single or within the array) can be:
+* 1 JavaScript callback (see method 1 above)
+* 1 name of a callback registered with the `registerCallback` method (see method 2 above)
+* 1 object with the `callback` and `priority` properties (see above)
 
 
 ```js
 import runCallback from '@ecommit/crud-bundle/js/callback.js';
 
-//Exemple avec un unique callback
-//Voir paragraphe précédent
+//Example with a single callback
+//See the previous paragraph
 //var callback = 
 runCallback(callback, '5');
 
-//Exemple avec un tableau de callbacks
+//Example with an array of callbacks
 var callbacks = [
-    //... Voir paragraphe précédent
+    //... See the previous paragraph
 ];
 runCallback(callbacks, '5');
 ```
 
-Exemple avec un callback à plusieurs aguments :
+Example with a callback with several arguments:
 
 ```js
 import runCallback from '@ecommit/crud-bundle/js/callback.js';

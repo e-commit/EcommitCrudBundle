@@ -1,19 +1,19 @@
-# Fonctions Twig
+# Twig functions
 
-Ce bundle offre différentes fonctions Twig :
+This bundle offers different Twig functions:
 
-| Fonction | Description |
+| Function | Description |
 | -------- | ----------- |
-| paginator_links | Affiche les liens d'un paginator |
-| crud_paginator_links | Affiche les liens d'un paginator d'un CRUD |
-| crud_th | Affiche un tag TH d'un CRUD |
-| crud_td | Affiche un tag TD d'un CRUD |
-| crud_display_settings | Affiche le bouton de propriétés d'affichage d'un CRUD |
-| crud_search_form_start | Affiche le tag d'ouverture du formulaire de recherche d'un CRUD |
-| crud_search_form_submit | Affiche le boutton d'envoi du formulaire de recherche d'un CRUD |
-| crud_search_form_reset | Affiche le boutton RESET du formulaire de recherche d'un CRUD |
-| form_start_ajax | Affiche le tag d'ouverture d'un formulaire Ajax |
-| ajax_attributes | Affiche les attributs Ajax |
+| paginator_links | Displays the links of a paginator |
+| crud_paginator_links | Displays the links of a paginator of a CRUD |
+| crud_th | Displays a TH tag of a CRUD |
+| crud_td | Displays a TD tag of a CRUD |
+| crud_display_settings | Displays the display settings button of a CRUD |
+| crud_search_form_start | Displays the opening tag of the search form of a CRUD |
+| crud_search_form_submit | Displays the submit button of the search form of a CRUD |
+| crud_search_form_reset | Displays the RESET button of the search form of a CRUD |
+| form_start_ajax | Displays the opening tag of an Ajax form |
+| ajax_attributes | Displays the Ajax attributes |
 
 
-La documentation de chacune de ces fonctions est disponible directement dans [le code source](../../src/Twig/CrudExtension.php) (dans l'entête de chaque fonction).
+The documentation of each of these functions is available directly in [the source code](../../src/Twig/CrudExtension.php) (in the header of each function).

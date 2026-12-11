@@ -1,13 +1,13 @@
-# Personnaliser les IDs des Divs
+# Customizing the div IDs
 
-Par défaut, les IDs des DIVs de liste et recherche sont :
+By default, the IDs of the list and search DIVs are:
 
 | DIV | ID |
 | --- | --- |
-| DIV liste des résultats | crud_list |
-| DIV formulaire de recherche | crud_search |
+| Results list DIV | crud_list |
+| Search form DIV | crud_search |
 
-Ces IDs peuvent être changés par les méthodes `setListDivId` et `setSearchDivId`:
+These IDs can be changed with the `setListDivId` and `setSearchDivId` methods:
 
 ```diff
 <?php
@@ -22,7 +22,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')

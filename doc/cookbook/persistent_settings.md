@@ -1,12 +1,12 @@
-# Suppression des propriétés d'affichage d'un utilisateur
+# Deleting the display settings of a user
 
-Si l'option `setPersistentSettings` est activée, les propriétés d'affichage (colonnes, tri, nombre de résultats par page) de chaque
-utilisateur sont enregistrées dans la table `user_crud_settings`. Cette table n'a pas de clé étrangère vers vos utilisateurs.
+If the `setPersistentSettings` option is enabled, the display settings (columns, sort, number of results per page) of each
+user are saved in the `user_crud_settings` table. This table has no foreign key to your users.
 
-Lors de la suppression d'un utilisateur par Doctrine (`$entityManager->remove($user)`, `cascade: ['remove']`, `orphanRemoval`), ses
-propriétés sont automatiquement supprimées.
+When a user is deleted by Doctrine (`$entityManager->remove($user)`, `cascade: ['remove']`, `orphanRemoval`), their
+settings are automatically deleted.
 
-Dans les autres cas (requête `DELETE` en DQL ou SQL, `onDelete: 'CASCADE'`), appeler `deleteForUser` avant de supprimer l'utilisateur :
+In the other cases (`DELETE` query in DQL or SQL, `onDelete: 'CASCADE'`), call `deleteForUser` before deleting the user:
 
 ```php
 <?php
@@ -25,7 +25,7 @@ class UserRemover
     public function remove(User $user): void
     {
         $this->userSettingsManager->deleteForUser($user);
-        //Suppression de l'utilisateur en DQL ou SQL
+        //Deletion of the user in DQL or SQL
     }
 }
 ```

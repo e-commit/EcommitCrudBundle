@@ -1,9 +1,9 @@
-# Création manuelle du paginator
+# Creating the paginator manually
 
-Par défaut, un paginator `Ecommit\DoctrineUtils\Paginator\AbstractDoctrinePaginator` est automatiquement créé. Le comportement par défaut peut être modifié par
-la méthode `setBuildPaginator`.
+By default, a `Ecommit\DoctrineUtils\Paginator\AbstractDoctrinePaginator` paginator is automatically created. The default behavior can be modified with
+the `setBuildPaginator` method.
 
-**Exemple 1 - Options de génération :**
+**Example 1 - Generation options:**
 
 ```diff
 <?php
@@ -18,12 +18,12 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
 +           ->setBuildPaginator([
-+               //Options de Ecommit\DoctrineUtils\Paginator\DoctrinePaginatorBuilder::createDoctrinePaginator
++               //Options of Ecommit\DoctrineUtils\Paginator\DoctrinePaginatorBuilder::createDoctrinePaginator
 +               'by_identifier' => 'c1.id',
 +               'count' => [
 +                   'behavior' => 'count_by_alias',
@@ -39,7 +39,7 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-**Exemple 2 - Création manuelle du paginator :**
+**Example 2 - Manual creation of the paginator:**
 
 ```diff
 <?php
@@ -57,7 +57,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')

@@ -1,16 +1,16 @@
-# Création d'un filtre de recherche
+# Creating a search filter
 
-> **_ALTERNATIVES :_**
+> **_ALTERNATIVES:_**
 >   
-> * [Utilisation d'un filtre existant](../references/filters.md)
-> * [Personnalisation avancée de la classe Searcher](../cookbook/advanced-searcher.md)
+> * [Using an existing filter](../references/filters.md)
+> * [Advanced customization of the Searcher class](../cookbook/advanced-searcher.md)
 
 
-Un filtre doit être une classe qui hérite de `AbstractFilter` ou implémente `FilterInterface` :
-* La méthode `buildForm` ajoute le filtre dans le fromulaire de recherche (utiliser `$builder->addField()`).
-* La méthode `updateQueryBuilder` modifie le QueryBuilder en fonction de la valeur saisie dans le filtre.
-* La méthode `configureOptions` définie les éventuelles options.
-* La méthode `supportsQueryBuilder` indique les QueryBuilder acceptés par le filtre. Exemple :
+A filter must be a class that extends `AbstractFilter` or implements `FilterInterface`:
+* The `buildForm` method adds the filter to the search form (use `$builder->addField()`).
+* The `updateQueryBuilder` method modifies the QueryBuilder according to the value entered in the filter.
+* The `configureOptions` method defines the possible options.
+* The `supportsQueryBuilder` method indicates the QueryBuilders accepted by the filter. Example:
 
 ```php
 public function supportsQueryBuilder(object $queryBuilder): bool
@@ -19,20 +19,20 @@ public function supportsQueryBuilder(object $queryBuilder): bool
 }
 ```
 
-> **_REMARQUE :_** Il est conseillé de regarder le code source des filtres existants.
+> **_NOTE:_** It is recommended to look at the source code of the existing filters.
 
-Exemple d'annotations pour PHPStan (déclarer seulement vos options, celles du bundle et du filtre parent sont ajoutées automatiquement) :
+Example of annotations for PHPStan (declare only your options, those of the bundle and of the parent filter are added automatically):
 
 ```php
 /**
- * Filtre sans option
+ * Filter without option
  *
  * @extends AbstractFilter<\Doctrine\ORM\QueryBuilder>
  */
 class MyFilter extends AbstractFilter
 
 /**
- * Filtre avec une option
+ * Filter with an option
  *
  * @extends AbstractFilter<
  *     \Doctrine\ORM\QueryBuilder,
@@ -43,7 +43,7 @@ class MyFilter extends AbstractFilter
 class MyFilterWithOption extends AbstractFilter
 
 /**
- * Filtre du bundle, avec une option en plus
+ * Filter of the bundle, with one more option
  *
  * @extends ChoiceFilter<
  *     array{my_option?: bool},
@@ -54,7 +54,7 @@ class MyChoiceFilter extends ChoiceFilter
 ```
 
 
-La classe doit être déclarée comme service ayant le [tag](https://symfony.com/doc/current/service_container/tags.html) `ecommit_crud.filter`.
+The class must be declared as a service with the `ecommit_crud.filter` [tag](https://symfony.com/doc/current/service_container/tags.html).
 
-> **_REMARQUE :_** Avec l'option [autoconfigure](https://symfony.com/doc/current/service_container.html#services-autoconfigure)
-> de Symfony, le tag est automatiquement ajouté aux services.
+> **_NOTE:_** With the [autoconfigure](https://symfony.com/doc/current/service_container.html#services-autoconfigure)
+> option of Symfony, the tag is automatically added to the services.

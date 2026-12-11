@@ -1,12 +1,12 @@
-# Affichage des résultats uniquement si recherche envoyée
+# Displaying the results only if a search is submitted
 
-Par défaut, le CRUD affiche les résultats même si le formulaire de recherche n'a pas été utilisé.
+By default, the CRUD displays the results even if the search form has not been used.
 
-Il est possible d'afficher les résultats uniquement si et seulement si :
-* le formulaire de recherche a été envoyé 
-* les données du formulaire de recherche sont valides
+It is possible to display the results if and only if:
+* the search form has been submitted 
+* the data of the search form is valid
 
-Pour cela, il suffit de passer la valeur `true` à la méthode `setDisplayResultsOnlyIfSearch` :
+To do so, simply pass the value `true` to the `setDisplayResultsOnlyIfSearch` method:
 
 ```diff
 <?php
@@ -21,7 +21,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')

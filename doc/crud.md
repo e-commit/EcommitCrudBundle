@@ -1,8 +1,8 @@
-# Création d'un CRUD
+# Creating a CRUD
 
 ## Introduction
 
-Supposons que notre projet possède ces 2 entités Doctrine :
+Suppose that our project has these 2 Doctrine entities:
 
 ```php
 <?php
@@ -70,11 +70,11 @@ class Category
 }
 ```
 
-## Création du contrôleur
+## Creating the controller
 
-Nous devons créer une classe contrôleur héritant la classe abstraite `Ecommit\CrudBundle\Controller\AbstractCrudController`. 
+We must create a controller class that extends the abstract class `Ecommit\CrudBundle\Controller\AbstractCrudController`. 
 
-Notre classe doit surcharger les méthodes abstraites :
+Our class must override the abstract methods:
 * getCrudOptions
 * getTemplateName
 
@@ -101,7 +101,7 @@ class MyCrudController extends AbstractCrudController
             ->select('c1, c2')
             ->innerJoin('c1.category', 'c2');
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             ->addColumn(id: 'name', alias: 'c1.name', label: 'Name')
             ->addColumn(id: 'category', alias: 'c2.name', label: 'Category', searchAlias: 'c2.id')
@@ -111,7 +111,7 @@ class MyCrudController extends AbstractCrudController
             ->setMaxPerPage([2, 5, 10], 5)
             ->setDefaultSort('id', \SortDirection::Ascending)
             ->setRoute('my_crud_ajax')
-            ->setPersistentSettings(true); //Enregistre les paramètres d'affichage en base de données. Par défaut: false
+            ->setPersistentSettings(true); //Saves the display settings in the database. Default: false
 
         return $crudConfig->getOptions();
     }
@@ -135,37 +135,37 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-Explications de getCrudOptions():
+Explanations of getCrudOptions():
 
-* Avec `$this->createCrudConfig('my_crud')`, nous créons une configuration de CRUD (instance de `Ecommit\CrudBundle\Crud\CrudConfig`) dont le nom est `my_crud`.
-* Nous déclarons chaque colonne du CRUD par la méthode `addColumn()`, avec les arguments suivants (il est conseillé d'utiliser les arguments nommés de PHP) :
-    * **id** : Id de la colonne (Nous donnons un ID à la colonne). Cet ID est totalement indépendant des noms de colonnes DQL/SQL. **Dans ce document, à chaque fois que nous parlerons de l'ID d'une colonne, c'est ce paramètre qui sera concerné. Requis**
-    * **alias** : Alias Doctrine (du query builder) utilisé pour la requête Doctrine **Requis**
-    * **label** : Label donné à la colonne (le label sera traduit si traduction est active sur le projet)
-    * **sortable**: Booléen qui définit si on active (ou non) le tri sur cette colonne **Défaut: True**
-    * **displayedByDefault**: Booléen qui définit si on affiche (ou non) cette colonne par défaut **Défaut: True**
-    * **searchAlias**: Alias Doctrine utilisé lors de la recherche DQL/SQL. Si pas défini, utilise l'alias Doctrine défini par l'argument `alias`
-    * **sortAlias**: Alias Doctrine (chaine de caractères ou tableau de chaines de caractères) utilisé(s) lors du tri sur cette colonne. Si pas défini, utilise l'alias Doctrine défini par l'argument `alias`
+* With `$this->createCrudConfig('my_crud')`, we create a CRUD configuration (instance of `Ecommit\CrudBundle\Crud\CrudConfig`) whose name is `my_crud`.
+* We declare each column of the CRUD with the `addColumn()` method, with the following arguments (using PHP named arguments is recommended):
+    * **id**: Id of the column (we give an ID to the column). This ID is completely independent of the DQL/SQL column names. **In this document, each time we talk about the ID of a column, this parameter is meant. Required**
+    * **alias**: Doctrine alias (of the query builder) used for the Doctrine query **Required**
+    * **label**: Label given to the column (the label will be translated if translation is enabled in the project)
+    * **sortable**: Boolean that defines whether sorting is enabled (or not) on this column **Default: True**
+    * **displayedByDefault**: Boolean that defines whether this column is displayed (or not) by default **Default: True**
+    * **searchAlias**: Doctrine alias used for the DQL/SQL search. If not defined, uses the Doctrine alias defined by the `alias` argument
+    * **sortAlias**: Doctrine alias(es) (string or array of strings) used when sorting on this column. If not defined, uses the Doctrine alias defined by the `alias` argument
 
-> **_SÉCURITÉ:_** Les arguments `alias`, `searchAlias` et `sortAlias` sont injectés tels quels (sans échappement)
-> dans la requête DQL/SQL générée. Ils doivent donc être des valeurs écrites en dur dans le code et ne jamais être
-> construits à partir de données provenant de l'utilisateur (requête HTTP, base de données, etc.), sous peine
-> d'injection SQL.
+> **_SECURITY:_** The `alias`, `searchAlias` and `sortAlias` arguments are injected as is (without escaping)
+> into the generated DQL/SQL query. They must therefore be values hard-coded in the code and never be
+> built from data coming from the user (HTTP request, database, etc.), at the risk of
+> SQL injection.
 
-* Nous donnons la requête Doctrine (sous forme d'objet QueryBuilder) avec la méthode `setQueryBuilder()`. Le moteur du CRUD modifiera automatiquement cette requête, en fonction des actions demandées par l'utilisateur
-* Nous définissions les paramètres du nombre de pages avec la méthode `setMaxPerPage()`. Cette méthode prend 2 paramètres :
-    * Un tableau contenant les différents nombres possibles du nombre de résultats par page. **Requis**
-    * Le nombre de résultats par page, par défaut. **Requis**
-* Nous définissions le tri par défaut par la méthode `setDefaultSort`. Cette méthode prend 2 paramètres :
-    * L'id de la colonne utilisée pour le tri par défaut **Requis**
-    * Le sens du tri par défaut (`\SortDirection::Ascending` ou `\SortDirection::Descending`). **Requis**
-* On définit par la fonction `setRoute` la route Ajax utilisée pour mettre à jour notre liste
-* On active par la fonction `setPersistentSettings` l'enregistrement des propriétés d'affichage des utilisateurs en base de données. Par défaut, désactivé.
-  Ignoré si l'utilisateur connecté n'est pas une entité Doctrine (exemple : utilisateur en mémoire) ou si son identifiant est composite.
-  [Suppression des propriétés d'un utilisateur](cookbook/persistent_settings.md)
-* On retourne notre objet créé pour la création du CRUD
+* We give the Doctrine query (as a QueryBuilder object) with the `setQueryBuilder()` method. The CRUD engine will automatically modify this query, according to the actions requested by the user
+* We define the parameters of the number of pages with the `setMaxPerPage()` method. This method takes 2 parameters:
+    * An array containing the different possible numbers of results per page. **Required**
+    * The default number of results per page. **Required**
+* We define the default sort with the `setDefaultSort` method. This method takes 2 parameters:
+    * The id of the column used for the default sort **Required**
+    * The default sort direction (`\SortDirection::Ascending` or `\SortDirection::Descending`). **Required**
+* With the `setRoute` function, we define the Ajax route used to update our list
+* With the `setPersistentSettings` function, we enable saving the display settings of the users in the database. Disabled by default.
+  Ignored if the logged-in user is not a Doctrine entity (example: in-memory user) or if their identifier is composite.
+  [Deleting the settings of a user](cookbook/persistent_settings.md)
+* We return our created object for the creation of the CRUD
 
-## Ajout templates
+## Adding templates
 
 ```twig
 {# templates/my_crud/index.html.twig #}
@@ -219,7 +219,7 @@ Explications de getCrudOptions():
 {{ crud_display_settings(crud) }}
 ```
 
-Vous pouvez ajouter par exemple les traductions suivantes (+intl-icu) à votre projet :
+For example, you can add the following translations (+intl-icu) to your project:
 
 ```yaml
 # translations/messages+intl-icu.fr.yaml
@@ -233,13 +233,13 @@ pagination_indices: Résultats {first}-{last}
 pagination_pages: Page {page}/{lastPage}
 ```
 
-## Ajout formulaire de recherche (FACULTATIF)
+## Adding a search form (OPTIONAL)
 
-La classe Searcher représente les champs du formulaire de recherche.
+The Searcher class represents the fields of the search form.
 
-Si vous ne désirez pas activer le formulaire de recherche sur le CRUD, passez ce paragraphe.
+If you do not want to enable the search form on the CRUD, skip this paragraph.
 
-Notre classe doit hériter de `Ecommit\CrudBundle\Form\Searcher\AbstractSearcher` (ou implémenter `Ecommit\CrudBundle\Form\Searcher\SearcherInterface`) :
+Our class must extend `Ecommit\CrudBundle\Form\Searcher\AbstractSearcher` (or implement `Ecommit\CrudBundle\Form\Searcher\SearcherInterface`):
 
 ```php
 <?php
@@ -273,20 +273,20 @@ class CarSearcher extends AbstractSearcher
 
     public function buildForm(SearchFormBuilder $builder, array $options): void
     {
-        //La méthode addFilter a 3 arguments:
-        //  - Le nom du filtre = Nom de la propriété dans cette classe (créer dans cette classe une données membre public ou avec des getters / setters
-        //  - Le type du filtre à utiliser
-        //  - Un tableau d'options (facultatif)
+        //The addFilter method has 3 arguments:
+        //  - The name of the filter = Name of the property in this class (create in this class a public property or one with getters / setters
+        //  - The type of the filter to use
+        //  - An array of options (optional)
 
-        //Le lien entre un filtre et une donnée membre de cette classe se fait par le 1er argument de la méthode addFilter.
-        //Par défaut, le lien entre un filtre et une colonne du CRUD se fait par le 1er argument de la méthode addFilter.
-        //Si le nom du filtre n'est pas identique à l'ID d'une colonne du CRUD, on peut spécifier pour chaque filtre l'ID de
-        //la colonne du CRUD associée (voir exemples ci-dessous pour les filtres "nameEmpty", "purchaseBeginningDate" et "purchaseEndDate")
+        //The link between a filter and a property of this class is made by the 1st argument of the addFilter method.
+        //By default, the link between a filter and a column of the CRUD is made by the 1st argument of the addFilter method.
+        //If the name of the filter is not identical to the ID of a column of the CRUD, the ID of the associated CRUD column
+        //can be specified for each filter (see the examples below for the "nameEmpty", "purchaseBeginningDate" and "purchaseEndDate" filters)
 
         $builder->addFilter('id', Filter\IntegerFilter::class, [
             'comparator' => Filter\Comparator::Equal,
             'type_options' => [
-                //Limites d'une colonne "integer" (une valeur hors limites provoque une erreur SQL avec PostgreSQL)
+                //Limits of an "integer" column (an out-of-range value causes an SQL error with PostgreSQL)
                 'constraints' => [new Assert\Range(min: -2147483648, max: 2147483647)],
             ],
         ]);
@@ -296,8 +296,8 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('nameEmpty', Filter\NullFilter::class, [
-            //On ne souhaite pas relier le filtre "nameEmpty" à la colonne "nameEmpty" du CRUD (qui n'existe pas).
-            //On précise donc manuellement l'ID de la colonne
+            //We do not want to link the "nameEmpty" filter to the "nameEmpty" column of the CRUD (which does not exist).
+            //So we specify the ID of the column manually
             'column_id' => 'name',
             'type_options' => [
                 'label' => 'Name empty',
@@ -330,18 +330,18 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-> **_REMARQUE:_**  L'annotation `@extends` est utile seulement pour PHPStan et votre IDE. Elle indique le type de `$queryBuilder` dans la
-> méthode `updateQueryBuilder`.
+> **_NOTE:_**  The `@extends` annotation is only useful for PHPStan and your IDE. It indicates the type of `$queryBuilder` in the
+> `updateQueryBuilder` method.
 
-> **_REMARQUE:_**  La liste des différents filtres disponibles (ainsi que leurs configurations) est disponible [ici](references/filters.md)
+> **_NOTE:_**  The list of the different available filters (and their configurations) is available [here](references/filters.md)
 
-> **_REMARQUE:_**  Il est aussi possible de faire des recherches plus complexes sans utiliser les filtres pré-définis. [En savoir plus](cookbook/advanced-searcher.md)
+> **_NOTE:_**  It is also possible to make more complex searches without using the predefined filters. [Learn more](cookbook/advanced-searcher.md)
 
-> **_REMARQUE:_**  La classe Searcher est un objet de données (elle est stockée en session), et non un service : elle est
-> automatiquement exclue du conteneur de services et doit être instanciée avec `new`. Pour utiliser un service dans la
-> classe Searcher, passez-le par [les options du formulaire de recherche](cookbook/advanced-searcher.md#définir-les-options-du-formulaire-de-recherche).
+> **_NOTE:_**  The Searcher class is a data object (it is stored in the session), not a service: it is
+> automatically excluded from the service container and must be instantiated with `new`. To use a service in the
+> Searcher class, pass it through [the search form options](cookbook/advanced-searcher.md#defining-the-search-form-options).
 
-Une fois la classe Searcher créée, nous devons modifier notre contrôleur :
+Once the Searcher class is created, we must modify our controller:
 
 ```diff
 <?php
@@ -357,7 +357,7 @@ class MyCrudController extends AbstractCrudController
     {
         //...
         
-        $crudConfig = $this->createCrudConfig('my_crud'); //Passé en argument: Nom du CRUD
+        $crudConfig = $this->createCrudConfig('my_crud'); //Passed as argument: Name of the CRUD
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
@@ -369,7 +369,7 @@ class MyCrudController extends AbstractCrudController
 }
 ```
 
-Nous devons ensuite créer un nouveau template Twig :
+We must then create a new Twig template:
 
 ```twig
 {# templates/my_crud/search.html.twig #}
@@ -389,7 +389,7 @@ Nous devons ensuite créer un nouveau template Twig :
 </form>
 ```
 
-Et enfin modifier le template principal :
+And finally modify the main template:
 
 ```twig
 {# templates/my_crud/index.html.twig #}
@@ -406,8 +406,8 @@ Et enfin modifier le template principal :
 {% endblock %}
 ```
 
-> **_REMARQUE:_**  [En savoir plus sur la configuration du formulaire de recherche](references/searcher.md)
+> **_NOTE:_**  [Learn more about the configuration of the search form](references/searcher.md)
 
 
 
-> **_REMARQUE:_**  [En savoir plus sur l'utilisation avancée du CRUD](../README.md#advanced-features)
+> **_NOTE:_**  [Learn more about the advanced use of the CRUD](../README.md#advanced-features)
