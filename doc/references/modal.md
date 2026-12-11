@@ -3,6 +3,69 @@
 > **_SECURITY:_** Never allow `data-*` attributes (at least `data-ec-crud-*`) in HTML coming from a
 > user. [Learn more](ajax.md#security)
 
+## Modal engine
+
+The modal windows are displayed by an engine. Define it once, in your main JavaScript entry, before opening a modal window. With
+the `bootstrap5` Twig theme, the display settings of the CRUDs also use it, except if the `modal` option of the
+`crud_display_settings` Twig function is `false`:
+
+```js
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
+
+modalManager.defineEngine(modalEngine);
+```
+
+Available engines:
+
+| Engine | Description |
+| ------ | ----------- |
+| `js/modal/engine/bootstrap5.js` | Modal windows of Bootstrap 5. The `bootstrap` package must be installed |
+| `js/modal/engine/empty.js` | Displays nothing (example: automated tests). The `onOpen` callbacks are run immediately, the `onClose` callbacks are never run |
+
+Without engine, opening or closing a modal window causes an error (`Engine not defined` in the console). The `getEngine`
+function returns the defined engine.
+
+### Creating an engine
+
+An engine is a module (or an object) with the following functions:
+
+| Function | Description |
+| -------- | ----------- |
+| `openModal(options)` | Opens the modal window `options.element`, runs the `options.onOpen` callbacks after the opening and the `options.onClose` callbacks on closing |
+| `closeModal(element)` | Closes the modal window |
+
+The element is passed as is: it can be a CSS selector or an HTML element. The callbacks must be run with
+[runCallback](js-callbacks.md#calling-callbacks).
+
+Example with the `<dialog>` HTML element:
+
+```js
+//Example in assets/dialog-engine.js
+import runCallback from '@ecommit/crud-bundle/js/callback.js';
+
+const getElement = (element) => (typeof element === 'string') ? document.querySelector(element) : element;
+
+export function openModal(options) {
+    const dialog = getElement(options.element);
+    dialog.addEventListener('close', () => runCallback(options.onClose, dialog), {once: true});
+    dialog.showModal();
+    runCallback(options.onOpen, dialog);
+}
+
+export function closeModal(element) {
+    getElement(element).close();
+}
+```
+
+```js
+//In your main JavaScript entry
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
+import * as modalEngine from './dialog-engine.js';
+
+modalManager.defineEngine(modalEngine);
+```
+
 ## Defining the modal
 
 Before using a modal window, you must manually add its HTML source code.
@@ -35,7 +98,7 @@ Available options:
 
 | Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
-| element | Modal (DOM element) | Yes |  |
+| element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
 | onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal | No | |
 
@@ -49,6 +112,7 @@ All the options of the `openModal` function can be used by passing them through 
 * Prefix each option with `data-ec-crud-modal-`
 * The original options (in JavaScript) of `openModal` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `onOpen` option is `data-ec-crud-modal-on-open` as an HTML attribute.
+* The values are converted. See [Values of the HTML attributes](ajax.md#values-of-the-html-attributes)
 
 Example:
 
@@ -82,8 +146,8 @@ Available options:
 | Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
 | url | Url of the Ajax action | Yes |  |
-| element | Modal (DOM element) | Yes |  |
-| elementContent | DOM element to update | Yes | |
+| element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
+| elementContent | Element to update (CSS selector, HTML element or jQuery object) | Yes | |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
 | onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal | No | |
 | method | HTTP method | No | POST |
@@ -99,6 +163,7 @@ All the options of the `openRemoteModal` function can be used by passing them th
 * Prefix each option with `data-ec-crud-modal-`
 * The original options (in JavaScript) of `openRemoteModal` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `onOpen` option is `data-ec-crud-modal-on-open` as an HTML attribute.
+* The values are converted. See [Values of the HTML attributes](ajax.md#values-of-the-html-attributes)
 
 Example with a button:
 
@@ -110,6 +175,12 @@ Example with a link:
 
 ```html
 <a href="/goodRequest" data-ec-crud-toggle="remote-modal" data-ec-crud-modal-element="#main_modal" data-ec-crud-modal-element-content="#main_modal .modal-content">Go !</a>
+```
+
+Example with Ajax options (the names of the options are in camelCase in the JSON):
+
+```html
+<a href="/goodRequest" data-ec-crud-toggle="remote-modal" data-ec-crud-modal-element="#main_modal" data-ec-crud-modal-element-content="#main_modal .modal-content" data-ec-crud-modal-ajax-options='{"query": {"page": 2}, "onSuccess": "my_callback"}'>Go !</a>
 ```
 
 With a link, the URL used for the Ajax request is:

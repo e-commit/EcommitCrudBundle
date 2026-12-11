@@ -57,6 +57,21 @@ var callbacks = [
 ```
 
 
+## Managing the registered callbacks
+
+Functions of `js/callback-manager.js`:
+
+| Function | Description |
+| -------- | ----------- |
+| `registerCallback(name, callback)` | Registers a callback. Replaces the callback already registered with this name, if any |
+| `isCallbackRegistered(name)` | Returns `true` if a callback is registered with this name |
+| `getRegisteredCallback(name)` | Returns the callback. If it does not exist, returns `null` and displays an error in the console |
+| `clear()` | Removes all the registered callbacks |
+
+The callbacks are registered for the whole page. A callback can be registered after the elements that use it, but before it is
+run: otherwise, it is ignored and an error is displayed in the console.
+
+
 ## Calling callbacks
 
 The `runCallback` function must be called with the following arguments:

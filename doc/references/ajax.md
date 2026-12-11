@@ -69,7 +69,39 @@ document.addEventListener('ec-crud-ajax-before-send', (event) => {
 * The header is only added for the same origin: for another origin, it would trigger a preliminary CORS request
   (preflight).
 
+## Values of the HTML attributes
+
+The options passed through the `data-ec-crud-ajax-*` and `data-ec-crud-modal-*` attributes are converted:
+
+| Value of the attribute | Value of the option |
+|------------------------|---------------------|
+| Empty | `null`. It replaces the default value: to keep it, do not add the attribute |
+| Digits only (`10`) | Integer |
+| `true` or `false` | Boolean |
+| JSON array or object (`["a", "b"]`, `{"page": 2}`) | Array or object |
+| Other value | String |
+
+A callback must be [registered by name](js-callbacks.md#defining-callbacks). The attribute contains its name, or a JSON
+array in case of several callbacks. JavaScript code in the attribute is not executed.
+
+Example:
+
+```html
+<button data-ec-crud-toggle="ajax-click"
+        data-ec-crud-ajax-url="/goodRequest"
+        data-ec-crud-ajax-query='{"page": 2}'
+        data-ec-crud-ajax-options='{"headers": {"X-Requested-With": "XMLHttpRequest"}}'
+        data-ec-crud-ajax-on-before-send="my_callback"
+        data-ec-crud-ajax-on-success='["my_callback_1", "my_callback_2"]'
+        data-ec-crud-ajax-on-complete='[{"callback": "my_callback_3", "priority": 10}, {"callback": "my_callback_4", "priority": 20}]'>
+    Go !
+</button>
+```
+
 ## Functions
+
+The elements with a `data-ec-crud-toggle` attribute (automatic mode) are active as soon as `js/ajax.js` is imported, directly
+or by [another module](javascript.md#modules).
 
 ### sendRequest
 
@@ -155,6 +187,7 @@ All the options of the `sendRequest` function (except `allowCrossOrigin`) can be
 * Prefix each option with `data-ec-crud-ajax-`
 * The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
+* The values are converted. See [Values of the HTML attributes](#values-of-the-html-attributes)
 
 Example:
 
@@ -182,6 +215,7 @@ All the options of the `sendRequest` function (except `allowCrossOrigin`) can be
 * Prefix each option with `data-ec-crud-ajax-`
 * The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
+* The values are converted. See [Values of the HTML attributes](#values-of-the-html-attributes)
 
 #### Automatic mode
 
@@ -206,9 +240,9 @@ The URL used for the Ajax request is:
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument 1: Link
+//Argument 1: Link (CSS selector, HTML element or jQuery object)
 //Argument 2: Options of sendRequest
-ajax.link($('#linkToTest'), {
+ajax.link('#linkToTest', {
     //Options of sendRequest
     method: 'GET',
 });
@@ -239,6 +273,7 @@ All the options of the `sendRequest` function (except `allowCrossOrigin`) can be
 * Prefix each option with `data-ec-crud-ajax-`
 * The original options (in JavaScript) of `sendRequest` are in camelCase. To write them as HTML attributes, convert them to kebab-case: replace each uppercase letter with a hyphen followed by the lowercase letter.
   Example: The equivalent of the `updateMode` option is `data-ec-crud-ajax-update-mode` as an HTML attribute.
+* The values are converted. See [Values of the HTML attributes](#values-of-the-html-attributes)
 
 #### Automatic mode
 
@@ -270,9 +305,9 @@ Example:
 ```js
 import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 
-//Argument 1: Form
+//Argument 1: Form (CSS selector, HTML element or jQuery object)
 //Argument 2: Options of sendRequest
-ajax.sendForm($('#formToTest'), {
+ajax.sendForm('#formToTest', {
     //Options of sendRequest
     cache: true,
 });
@@ -352,7 +387,7 @@ import * as ajax from '@ecommit/crud-bundle/js/ajax.js';
 //Argument 1: Element to update (CSS selector, HTML element or jQuery object)
 //Argument 2: Update mode
 //Argument 3: Content
-ajax.updateDom($('#myDiv'), 'update', 'Hello world');
+ajax.updateDom('#myDiv', 'update', 'Hello world');
 ```
 
 Available update modes:

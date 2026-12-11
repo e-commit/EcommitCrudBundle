@@ -1,5 +1,7 @@
 # Installation
 
+> **_NOTE:_** To use only the JavaScript library, without the bundle, see [JavaScript library](references/javascript.md).
+
 Requirements:
 * Working Symfony project
 * Doctrine ORM. The user does not have to be a Doctrine entity, except to save their
@@ -68,6 +70,15 @@ import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js';
 import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js';
 modalManager.defineEngine(modalEngine);
 ```
+
+Bootstrap is optional. To do without it, replace both:
+* The theme (`theme` option above): use `@EcommitCrud/Theme/base.html.twig` (without CSS framework or modal window), or your
+  custom theme
+* The modal engine: [create your own engine](references/modal.md#creating-an-engine), or do not define any engine if you do not
+  use modal windows
+
+See also the [list of the JavaScript modules](references/javascript.md#modules) and the
+[modal engines](references/modal.md#modal-engine).
 
 With **AssetMapper**, the bundle declares its JavaScript files itself. Add to the `importmap.php` file of your
 project each file of the bundle imported by your code:

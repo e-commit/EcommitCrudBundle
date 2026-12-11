@@ -26,8 +26,46 @@ It powers the CRUD lists of the bundle. Its Ajax functions, modal windows and ca
 * **Callbacks** with priorities, passed as functions or registered by name
 * **Same origin by default**: requests to another origin are refused, unless explicitly allowed
 
+## Installation
+
+To use the library with the Symfony bundle, follow the
+[installation guide of the bundle](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/install.md).
+
+To use it on its own:
+
+> **The package is not published on npm yet.** Do not run the following command before its publication: it could install the
+> package of a third party.
+
+```bash
+npm install @ecommit/crud-bundle
+
+# Only for the Bootstrap 5 modal engine
+npm install bootstrap
+```
+
+```js
+// Ajax requests, links, buttons and forms
+import '@ecommit/crud-bundle/js/ajax.js'
+
+// Modal windows (optional)
+import * as modalManager from '@ecommit/crud-bundle/js/modal/modal-manager.js'
+import * as modalEngine from '@ecommit/crud-bundle/js/modal/engine/bootstrap5.js'
+modalManager.defineEngine(modalEngine)
+```
+
+Bootstrap is optional: you can also
+[create your own modal engine](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/modal.md#creating-an-engine).
+
+```html
+<a href="/my-page" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-method="GET" data-ec-crud-ajax-update="#my_div">Go !</a>
+<div id="my_div"></div>
+```
+
+See the [list of the modules and the supported browsers](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/javascript.md#modules).
+
 ## Documentation
 
+* [JavaScript library](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/javascript.md)
 * [Ajax functions](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md)
 * [Modal window manager](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/modal.md)
 * [JavaScript callbacks](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/js-callbacks.md)

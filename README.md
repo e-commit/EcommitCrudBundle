@@ -42,6 +42,7 @@ See the [installation guide](doc/install.md).
 * [Search form filters](doc/references/filters.md)
 * [EntityAjaxType](doc/references/entity_ajax_type.md)
 * [Twig functions](doc/references/twig.md)
+* [JavaScript library](doc/references/javascript.md)
 * [Ajax functions](doc/references/ajax.md)
 * [Modal window manager](doc/references/modal.md)
 * [JavaScript callbacks](doc/references/js-callbacks.md)
