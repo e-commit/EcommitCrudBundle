@@ -166,6 +166,25 @@ class CrudPersistentSettingsTest extends AbstractCrudTestCase
         $this->assertSettings('username');
     }
 
+    public function testMaxPerPageNoLongerAvailableIsUpdatedInDatabase(): void
+    {
+        // Value saved before a change of the choices (10, 50, 100) of the CRUD
+        $this->em->getConnection()->insert('user_crud_settings', [
+            'user_class' => TestUser::class,
+            'user_id' => $this->user->getUserId(),
+            'crud_name' => self::CRUD_NAME,
+            'max_per_page' => 25,
+            'displayed_columns' => '["firstName"]',
+            'sort' => 'firstName',
+            'sort_direction' => 'DESC',
+        ]);
+
+        $crud = $this->createRealCrud();
+
+        $this->assertSame(50, $crud->getSessionValues()->getMaxPerPage()); // Default value
+        $this->assertSettings('firstName'); // Default value also saved in database
+    }
+
     public function testSeveralUserClasses(): void
     {
         $admin = new TestAdmin($this->user); // Same identifier

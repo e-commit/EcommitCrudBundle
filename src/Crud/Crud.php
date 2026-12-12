@@ -781,7 +781,8 @@ final class Crud
         } else {
             $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage());
         }
-        $this->testIfDatabaseMustBeUpdated($oldValue, $value);
+        // Compared with the applied value (not the requested value)
+        $this->testIfDatabaseMustBeUpdated($oldValue, $this->sessionValues->getMaxPerPage());
     }
 
     /**
