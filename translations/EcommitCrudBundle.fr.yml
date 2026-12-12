@@ -1,5 +1,6 @@
 display_settings:
     check_all: Tout sélectionner
+    close: Fermer
     displayed_columns: Colonnes à afficher
     reset_display_settings: Réinitialiser paramètres par défaut
     results_per_page: Nombre de résultats par page

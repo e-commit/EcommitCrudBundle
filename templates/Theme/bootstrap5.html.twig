@@ -45,7 +45,8 @@
 {%- endblock %}
 
 {% block display_settings_container_modal -%}
-    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({class: (display_settings_container_attributes.class|default('') ~ ' modal fade')|trim, 'data-ec-crud-modal': '1', 'role': 'dialog'}) -%}
+    {# tabindex: the modal receives the focus (the Escape key closes it). aria-labelledby: title read by screen readers -#}
+    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({class: (display_settings_container_attributes.class|default('') ~ ' modal fade')|trim, 'data-ec-crud-modal': '1', 'role': 'dialog', 'tabindex': '-1', 'aria-labelledby': 'ec-crud-display-settings-'~crud.sessionName~'-title'}) -%}
     <div{% with { attr: display_settings_container_attributes } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ block('display_settings_content_modal', template_name) }}
     </div>
@@ -56,11 +57,12 @@
     {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) -%}
     {% set display_settings_check_all_text = display_settings_check_all_text|default('display_settings.check_all'|trans({}, 'EcommitCrudBundle')) -%}
     {% set display_settings_uncheck_all_text = display_settings_uncheck_all_text|default('display_settings.uncheck_all'|trans({}, 'EcommitCrudBundle')) -%}
+    {% set display_settings_close_text = display_settings_close_text|default('display_settings.close'|trans({}, 'EcommitCrudBundle')) -%}
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4>{{ display_settings_text }}</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h4 id="ec-crud-display-settings-{{ crud.sessionName }}-title">{{ display_settings_text }}</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ display_settings_close_text }}"></button>
             </div>
             {{ form_start(form) }}
             <div class="modal-body">
