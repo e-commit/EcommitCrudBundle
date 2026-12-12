@@ -74,7 +74,8 @@ function onSubmitFormAuto (event) {
     return
   }
 
-  sendForm(event.target).catch((error) => console.error(error))
+  // Clicked button sent with the fields (like the browser), e.g. to know which button was clicked
+  sendForm(event.target, {}, event.submitter).catch((error) => console.error(error))
 }
 
 export function sendRequest (options) {
@@ -259,7 +260,7 @@ export function link (link, options) {
   return sendRequest(options)
 }
 
-export function sendForm (form, options = {}) {
+export function sendForm (form, options = {}, submitter = null) {
   // Except in case of programming error (see documentation), each "ec-crud-ajax-form-before" event is
   // followed by exactly one "ec-crud-ajax-form-complete" event (request executed) or one
   // "ec-crud-ajax-form-cancel" event (request cancelled)
@@ -297,7 +298,7 @@ export function sendForm (form, options = {}) {
       url: form.getAttribute('action'),
       // "GET" if missing, like the browser. "form.method" is not used: a field named "method" would replace it
       method: form.getAttribute('method') || 'GET',
-      body: new FormData(form)
+      body: new FormData(form, optionsResolver.getElement(submitter)) // With the name and value of the submitter, if any
     },
     resolveDataAttributes(form, options)
   )

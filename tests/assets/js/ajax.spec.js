@@ -2201,6 +2201,16 @@ describe('Test Ajax.form', function () {
     expect(callbackSuccess).not.toHaveBeenCalled()
   })
 
+  it('Send request with form and submitter', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" value="My value 1" /><button type="submit" name="action" value="save" id="buttonSave"></button></form>')
+
+    await ajax.sendForm('#formToTest', {}, '#buttonSave')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['action', 'save']])
+
+    await ajax.sendForm('#formToTest') // Without submitter: the buttons are not sent
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1']])
+  })
+
   it('Send request with form with Element', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'
@@ -2390,6 +2400,15 @@ describe('Test Ajax.form', function () {
     expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['var2', 'My value 2']])
     expect(callbackFormBefore).toHaveBeenCalled()
     expect(callbackFormComplete).toHaveBeenCalled()
+  })
+
+  it('Send auto-request with form and several submit buttons: the clicked button is sent', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" value="My value 1" /><button type="submit" name="action" value="save"></button><button type="submit" name="action" value="delete" id="buttonDelete"></button></form>')
+
+    document.querySelector('#buttonDelete').click()
+    await wait(() => fetchMock.requests.mostRecent() !== undefined)
+
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1'], ['action', 'delete']])
   })
 
   it('Send auto-request with form canceled', async function () {

@@ -299,8 +299,9 @@ Example:
     * Or the value of `method` (`GET` if missing, like the browser)
 * The data sent with the Ajax request is:
     * The value of the `data-ec-crud-ajax-body` attribute (if present)
-    * Or the data of the form. With `GET`, it is sent in the URL and replaces its parameters, as with a standard
-      submission of the form
+    * Or the data of the form, with the name and value of the clicked submit button (if it has a name), like the
+      browser: the server knows which button was clicked (example: `isClicked()` of a Symfony `SubmitType`). With `GET`,
+      it is sent in the URL and replaces its parameters, as with a standard submission of the form
 
 #### Manual mode
 
@@ -313,6 +314,8 @@ import * as ajax from '@e-commit/crud-bundle/js/ajax.js';
 
 //Argument 1: Form (CSS selector, HTML element or jQuery object)
 //Argument 2: Options of sendRequest
+//Argument 3 (optional): Submit button of the form whose name and value are sent with the data of the form
+//(CSS selector, HTML element or jQuery object)
 ajax.sendForm('#formToTest', {
     //Options of sendRequest
     cache: true,
@@ -330,7 +333,7 @@ ajax.sendForm('#formToTest', {
 * The data sent with the Ajax request is:
     * The value of the `data-ec-crud-ajax-body` attribute (if present)
     * Or the value of the `body` option of the `sendForm` function (if present)
-    * Or the data of the form. With `GET`, it is sent in the URL and replaces its parameters, as with a standard
+    * Or the data of the form, with the name and value of the submit button passed as 3rd argument (if present). With `GET`, it is sent in the URL and replaces its parameters, as with a standard
       submission of the form
 * The `data-ec-crud-ajax-*` attributes (if present) override the options of the `sendForm` function (if present), except the callbacks
   (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both are executed, those of the function
@@ -375,6 +378,7 @@ Limits (programming errors): in case of error **before** the execution of the re
     * `onValidate` or `onBeforeSend` callback that throws an exception
     * Invalid URL for `new URL()` (example: `action="http://["`). The `onValidate` callback has then already been executed
     * Form not found, or element that is not a `<form>`
+    * 3rd argument that is not a submit button of the form
 
 The exceptions thrown by the event listeners are not propagated and do not change this behavior.
 
