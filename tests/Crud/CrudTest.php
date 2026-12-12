@@ -203,6 +203,14 @@ class CrudTest extends AbstractCrudTestCase
                 static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.username', 'My column', sortAlias: ['u.username', 5]), // @phpstan-ignore argument.type (Bad value)
                 'The option "sort_alias" with value array is expected to be of type "string" or "string[]"',
             ],
+            'id of the search area that starts with a digit' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setSearchDivId('1search'),
+                'The "search_div_id" option must start with a letter',
+            ],
+            'id of the list area with a dot' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setListDivId('list.users'),
+                'The "list_div_id" option must start with a letter and contain only letters, digits, "_" and "-".',
+            ],
             'unknown Twig function' => [
                 static fn (CrudConfig $crudConfig) => $crudConfig->setTwigFunctionsConfiguration(['crud_tdd' => []]), // @phpstan-ignore argument.type (Bad value)
                 'The Twig function(s) "crud_tdd" cannot be configured in the options of the CRUD.',

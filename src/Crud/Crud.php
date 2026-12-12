@@ -255,6 +255,17 @@ final class Crud
 
         $resolver->setAllowedTypes('search_div_id', 'string');
         $resolver->setAllowedTypes('list_div_id', 'string');
+        // Used in CSS selectors ("#id", in PHP and JavaScript): e.g. "1list" or "list.users" would not be valid or would find
+        // another element
+        foreach (['search_div_id', 'list_div_id'] as $option) {
+            $resolver->setNormalizer($option, static function (Options $options, string $value) use ($option): string {
+                if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value)) {
+                    throw new InvalidOptionsException(\sprintf('The "%s" option must start with a letter and contain only letters, digits, "_" and "-".', $option));
+                }
+
+                return $value;
+            });
+        }
 
         $resolver->setAllowedTypes('twig_functions_configuration', 'array');
         // Security: this would disable the escaping of all cells of the CRUD (XSS), as in the configuration of the application

@@ -36,3 +36,6 @@ class MyCrudController extends AbstractCrudController
     //...
 }
 ```
+
+The IDs must start with a letter and contain only letters, digits, `_` and `-` (otherwise, an exception is thrown): they are
+used in CSS selectors (`#my_div1`), where an ID such as `1list` or `list.users` would not work.
