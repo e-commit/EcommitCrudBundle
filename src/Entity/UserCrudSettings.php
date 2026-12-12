@@ -16,36 +16,40 @@ namespace Ecommit\CrudBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Ecommit\CrudBundle\Crud\SortDirectionConverter;
 
+/**
+ * @internal Storage of the persistent display settings. Use the "setPersistentSettings" option of the CRUD and
+ *           UserSettingsManager::deleteForUser
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'user_crud_settings')]
 class UserCrudSettings
 {
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 255, name: 'user_class')]
-    protected string $userClass;
+    private string $userClass;
 
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 255, name: 'user_id')]
-    protected string $userId;
+    private string $userId;
 
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 255, name: 'crud_name')]
-    protected string $crudName;
+    private string $crudName;
 
     #[ORM\Column(type: 'integer', name: 'max_per_page')]
-    protected int $maxPerPage;
+    private int $maxPerPage;
 
     /**
      * @var array<string>
      */
     #[ORM\Column(type: 'json', name: 'displayed_columns')]
-    protected array $displayedColumns = [];
+    private array $displayedColumns = [];
 
     #[ORM\Column(type: 'string', length: 100)]
-    protected string $sort;
+    private string $sort;
 
     #[ORM\Column(type: 'string', length: 4)]
-    protected string $sortDirection;
+    private string $sortDirection;
 
     /**
      * @param array<string> $displayedColumns
@@ -71,38 +75,14 @@ class UserCrudSettings
         return $this->userId;
     }
 
-    public function setCrudName(string $crudName): self
-    {
-        $this->crudName = $crudName;
-
-        return $this;
-    }
-
     public function getCrudName(): string
     {
         return $this->crudName;
     }
 
-    public function setMaxPerPage(int $maxPerPage): self
-    {
-        $this->maxPerPage = $maxPerPage;
-
-        return $this;
-    }
-
     public function getMaxPerPage(): int
     {
         return $this->maxPerPage;
-    }
-
-    /**
-     * @param array<string> $displayedColumns
-     */
-    public function setDisplayedColumns(array $displayedColumns): self
-    {
-        $this->displayedColumns = $displayedColumns;
-
-        return $this;
     }
 
     /**
@@ -113,23 +93,9 @@ class UserCrudSettings
         return $this->displayedColumns;
     }
 
-    public function setSort(string $sort): self
-    {
-        $this->sort = $sort;
-
-        return $this;
-    }
-
     public function getSort(): string
     {
         return $this->sort;
-    }
-
-    public function setSortDirection(\SortDirection $sortDirection): self
-    {
-        $this->sortDirection = SortDirectionConverter::toString($sortDirection);
-
-        return $this;
     }
 
     public function getSortDirection(): \SortDirection
