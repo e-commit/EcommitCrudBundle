@@ -733,6 +733,11 @@ class CrudExtensionTest extends KernelTestCase
 
         // Empty values
         $this->assertSame(['<td></td>', '<td></td>'], [$td('column1', ''), $td('column1', '')]);
+
+        // Bootstrap 5 theme: tooltip (Bootstrap 5 syntax)
+        $bootstrap5 = ['theme' => '@EcommitCrud/Theme/bootstrap5.html.twig'];
+        $this->assertSame('<td>value4</td>', $td('column3', 'value4', $bootstrap5));
+        $this->assertSame('<td data-bs-toggle="tooltip" title="value4">Bis</td>', $td('column3', 'value4', $bootstrap5));
     }
 
     public function testRepeatedValuesStringIsResetBetweenRequests(): void
