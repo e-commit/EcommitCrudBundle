@@ -55,6 +55,14 @@ final class EcommitCrudExtension extends Extension implements PrependExtensionIn
 
     public function prepend(ContainerBuilder $container): void
     {
+        // Form theme of EntityAjaxType: added before the form themes of the application, which can therefore override it
+        // (the last form theme has priority)
+        if ($container->hasExtension('twig')) {
+            $container->prependExtensionConfig('twig', [
+                'form_themes' => ['@EcommitCrud/Form/entity_ajax.html.twig'],
+            ]);
+        }
+
         // AssetMapper: the JavaScript files are available with the same paths as in the npm package
         // (e.g. "@e-commit/crud-bundle/js/crud.js")
         // Class name as a string: symfony/asset-mapper is an optional dependency

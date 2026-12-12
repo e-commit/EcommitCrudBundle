@@ -18,7 +18,10 @@ use Ecommit\CrudBundle\Tests\Functional\App\Form\Filter\MyFilter;
 use Ecommit\CrudBundle\Tests\Functional\App\Form\Searcher\UserSearcher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\TwigBundle\DependencyInjection\Configuration as TwigConfiguration;
+use Symfony\Bundle\TwigBundle\DependencyInjection\TwigExtension;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -48,6 +51,19 @@ class EcommitCrudExtensionTest extends KernelTestCase
         (new ResolveInstanceofConditionalsPass())->process($container);
 
         $this->assertTrue($container->getDefinition(UserSearcher::class)->hasTag('container.excluded'));
+    }
+
+    public function testFormThemeCanBeOverriddenByTheApplication(): void
+    {
+        $container = new ContainerBuilder();
+        $container->registerExtension(new TwigExtension());
+        $container->loadFromExtension('twig', ['form_themes' => ['app_form_theme.html.twig']]);
+        (new EcommitCrudExtension())->prepend($container);
+
+        $twigConfig = (new Processor())->processConfiguration(new TwigConfiguration(), $container->getExtensionConfig('twig'));
+
+        // The last form theme has priority: the form theme of the application can override the form theme of the bundle
+        $this->assertSame(['form_div_layout.html.twig', '@EcommitCrud/Form/entity_ajax.html.twig', 'app_form_theme.html.twig'], $twigConfig['form_themes']);
     }
 
     public function testTwigFunctionsConfiguration(): void

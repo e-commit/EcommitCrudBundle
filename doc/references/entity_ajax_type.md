@@ -77,3 +77,10 @@ $clients = $clientRepository->createAllowedQueryBuilder($user)
     ->getQuery()
     ->getResult();
 ```
+
+
+## Customizing the rendering
+
+The field is rendered by the `ecommit_crud_entity_ajax_widget` block of the `@EcommitCrud/Form/entity_ajax.html.twig`
+form theme, added automatically before the form themes of the application. To customize it, define this block in a form
+theme of your application (`twig.form_themes` option): it has priority over the one of the bundle.
