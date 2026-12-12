@@ -57,6 +57,8 @@ final class CrudColumn
      *                                   * displayed_by_default: If the column is displayed, by default (Default: true)
      *                                   * sort_alias: Column(s) SQL alias (string or array of strings), used during sorting (Defaut: alias option)
      *                                   * search_alias: Column SQL alias, used during searchs (Defaut: alias option)
+     *
+     * @internal Created by Crud from the options of CrudConfig::addColumn
      */
     public function __construct(array $options)
     {

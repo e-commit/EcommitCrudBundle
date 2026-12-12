@@ -35,6 +35,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * }
  *
  * @extends AbstractType<DisplaySettings>
+ *
+ * @internal Form of the display settings, created by Crud
  */
 final class DisplaySettingsType extends AbstractType
 {

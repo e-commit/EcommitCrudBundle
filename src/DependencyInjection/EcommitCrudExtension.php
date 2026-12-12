@@ -21,6 +21,9 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
+/**
+ * @internal
+ */
 final class EcommitCrudExtension extends Extension implements PrependExtensionInterface
 {
     /**

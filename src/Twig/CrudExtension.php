@@ -187,6 +187,8 @@ use Twig\TwigFunction;
  *     crud_search_form_submit?: CrudSearchFormSubmitOptions,
  *     crud_search_form_reset?: CrudSearchFormResetOptions,
  * }
+ *
+ * @internal Use the Twig functions
  */
 final class CrudExtension extends AbstractExtension implements ResetInterface
 {

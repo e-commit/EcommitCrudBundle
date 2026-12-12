@@ -111,6 +111,8 @@ final class Crud
     private bool $viewCreated = false;
 
     /**
+     * @internal Use CrudFactory (or "createCrud" in a controller)
+     *
      * @param CrudOptions           $options
      * @param ServiceLocator<mixed> $container
      */

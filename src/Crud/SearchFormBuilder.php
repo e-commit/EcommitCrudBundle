@@ -63,6 +63,8 @@ final class SearchFormBuilder
      * @param SearcherInterface<*, *, *> $defaultData
      * @param class-string<FormTypeInterface<*>>|null $type
      * @param array<string, mixed> $options
+     *
+     * @internal Created by Crud
      */
     public function __construct(private ContainerInterface $container, private Crud $crud, private SearcherInterface $defaultData, ?string $type, array $options)
     {
@@ -201,6 +203,9 @@ final class SearchFormBuilder
         return ($this->form ?? $this->formBuilder)->get($property);
     }
 
+    /**
+     * @internal Called by Crud
+     */
     public function createForm(): self
     {
         $this->defaultData->buildForm($this, $this->options); // @phpstan-ignore argument.type (The options of the searcher are unknown here)
@@ -223,6 +228,9 @@ final class SearchFormBuilder
         return $this;
     }
 
+    /**
+     * @internal Called by Crud
+     */
     public function createFormView(): self
     {
         $this->form = $this->getForm()->createView();
@@ -274,6 +282,8 @@ final class SearchFormBuilder
     }
 
     /**
+     * @internal Called by Crud
+     *
      * @param SearcherInterface<*, *, *>|null $data
      */
     public function setData(?SearcherInterface $data): self
@@ -292,6 +302,8 @@ final class SearchFormBuilder
     }
 
     /**
+     * @internal Called by Crud
+     *
      * @param SearcherInterface<*, *, *> $searcher
      */
     public function updateQueryBuilder(\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface $queryBuilder, SearcherInterface $searcher): self

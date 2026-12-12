@@ -19,6 +19,17 @@
     },
     "license": "MIT",
     "type": "module",
+    "exports": {
+        "./js/ajax.js": "./js/ajax.js",
+        "./js/callback.js": "./js/callback.js",
+        "./js/callback-manager.js": "./js/callback-manager.js",
+        "./js/crud.js": "./js/crud.js",
+        "./js/options-resolver.js": "./js/options-resolver.js",
+        "./js/modal/modal-manager.js": "./js/modal/modal-manager.js",
+        "./js/modal/engine/bootstrap5.js": "./js/modal/engine/bootstrap5.js",
+        "./js/modal/engine/empty.js": "./js/modal/engine/empty.js",
+        "./package.json": "./package.json"
+    },
     "version": "3.0.0",
     "peerDependencies": {
         "bootstrap": "*"

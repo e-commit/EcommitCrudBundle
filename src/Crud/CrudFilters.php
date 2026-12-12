@@ -17,6 +17,9 @@ use Ecommit\CrudBundle\Form\Filter\FilterInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
+/**
+ * @internal Registry of the filters, used by SearchFormBuilder
+ */
 final class CrudFilters
 {
     /**
