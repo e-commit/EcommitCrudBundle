@@ -110,6 +110,14 @@ use Twig\TwigFunction;
  *     theme?: string,
  *     block?: string,
  * }
+ * Options of crud_td in the configuration (of the application or of a CRUD): without "escape" (security)
+ * @phpstan-type CrudTdConfigurationOptions array{
+ *     repeated_values_string?: string|null,
+ *     td_attr?: HtmlAttributes,
+ *     render?: string|null,
+ *     theme?: string,
+ *     block?: string,
+ * }
  * @phpstan-type CrudTdResolvedOptions array{
  *     escape: bool,
  *     repeated_values_string: string|null,
@@ -173,7 +181,7 @@ use Twig\TwigFunction;
  * @phpstan-type TwigFunctionsConfiguration array{
  *     crud_paginator_links?: PaginatorLinksOptions,
  *     crud_th?: CrudThOptions,
- *     crud_td?: CrudTdOptions,
+ *     crud_td?: CrudTdConfigurationOptions,
  *     crud_display_settings?: CrudDisplaySettingsOptions,
  *     crud_search_form_start?: CrudSearchFormStartOptions,
  *     crud_search_form_submit?: CrudSearchFormSubmitOptions,

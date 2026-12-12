@@ -34,9 +34,10 @@ ecommit_crud:
                 class: 'my-class'
 ```
 
-> **Security**: The `escape` option of `crud_td` cannot be defined in the application (an exception is thrown): it
-> would disable the escaping of all the cells of all the CRUDs (XSS vulnerability). To display trusted HTML,
-> define it only when calling the Twig function: `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
+> **Security**: The `escape` option of `crud_td` cannot be defined in the application nor in the options of a CRUD (an
+> exception is thrown): it would disable the escaping of all the cells of all the CRUDs, or of a CRUD (XSS vulnerability).
+> To display trusted HTML, define it only when calling the Twig function:
+> `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
 
 ## Options defined in the CRUD
 

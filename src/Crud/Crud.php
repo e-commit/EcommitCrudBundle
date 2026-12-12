@@ -30,6 +30,7 @@ use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -229,6 +230,14 @@ final class Crud
         $resolver->setAllowedTypes('list_div_id', 'string');
 
         $resolver->setAllowedTypes('twig_functions_configuration', 'array');
+        // Security: this would disable the escaping of all cells of the CRUD (XSS), as in the configuration of the application
+        $resolver->setNormalizer('twig_functions_configuration', static function (Options $options, array $value): array {
+            if (\is_array($value['crud_td'] ?? null) && \array_key_exists('escape', $value['crud_td'])) {
+                throw new InvalidOptionsException('The "escape" option of "crud_td" cannot be defined in the options of the CRUD. Define it when calling the "crud_td" Twig function.');
+            }
+
+            return $value;
+        });
 
         /** @var CrudResolvedOptions $resolvedOptions */
         $resolvedOptions = $resolver->resolve($options);

@@ -140,8 +140,8 @@ class CrudConfigTest extends TestCase
 
     public function testSetTwigFunctionsConfiguration(): void
     {
-        $config = (new CrudConfig())->setTwigFunctionsConfiguration(['crud_td' => ['escape' => true]]);
-        $this->assertSame(['twig_functions_configuration' => ['crud_td' => ['escape' => true]]], $config->getOptions());
+        $config = (new CrudConfig())->setTwigFunctionsConfiguration(['crud_td' => ['td_attr' => ['class' => 'my-class']]]);
+        $this->assertSame(['twig_functions_configuration' => ['crud_td' => ['td_attr' => ['class' => 'my-class']]]], $config->getOptions());
     }
 
     /**

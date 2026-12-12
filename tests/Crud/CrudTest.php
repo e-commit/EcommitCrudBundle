@@ -731,6 +731,25 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(['td_attr' => ['class' => 'my-class']], $crud->getTwigFunctionConfiguration('crud_td'));
     }
 
+    #[DataProvider('getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider')]
+    public function testTdEscapeIsForbiddenInTwigFunctionsConfiguration(?bool $escape): void
+    {
+        $crudConfig = $this->createValidCrudConfig()
+            ->setTwigFunctionsConfiguration(['crud_td' => ['escape' => $escape]]); // @phpstan-ignore argument.type (Forbidden option)
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->expectExceptionMessage('The "escape" option of "crud_td" cannot be defined in the options of the CRUD.');
+        $this->createCrud($crudConfig);
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider(): array
+    {
+        return [[false], [true], [null]];
+    }
+
     public function testGetTwigFunctionConfigurationNotExists(): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
