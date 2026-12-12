@@ -103,7 +103,7 @@ class MyHttpController extends AbstractCrudController
 
                 return $paginator;
             })
-            ->createSearchForm(new CitySearcher())
+            ->setSearchForm(new CitySearcher())
             ->setPersistentSettings(true);
 
         return $crudConfig->getOptions();

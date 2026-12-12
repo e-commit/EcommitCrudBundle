@@ -11,4 +11,4 @@
 
 ## Defining the options
 
-In the controller, pass the options in the 3rd argument (array) of the `createSearchForm` method.
+In the controller, pass the options in the 3rd argument (array) of the `setSearchForm` method.

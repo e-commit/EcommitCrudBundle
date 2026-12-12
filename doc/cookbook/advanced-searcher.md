@@ -128,8 +128,8 @@ class MyCrudController extends AbstractCrudController
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
--           ->createSearchForm(new CarSearcher())
-+           ->createSearchForm(new CarSearcher(), CarSearcherType::class , [
+-           ->setSearchForm(new CarSearcher())
++           ->setSearchForm(new CarSearcher(), CarSearcherType::class , [
 +               //Searcher options
 +               'form_options' => [
 +                   //Form type options
@@ -178,7 +178,7 @@ class CarSearcher extends AbstractSearcher
 }
 ```
 
-These options must be passed to the 3rd argument (`$options`) of the `createSearchForm` method of `CrudConfig`:
+These options must be passed to the 3rd argument (`$options`) of the `setSearchForm` method of `CrudConfig`:
 
 ```diff
 <?php
@@ -197,8 +197,8 @@ class MyCrudController extends AbstractCrudController
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
--           ->createSearchForm(new CarSearcher())
-+           ->createSearchForm(new CarSearcher(), null , [
+-           ->setSearchForm(new CarSearcher())
++           ->setSearchForm(new CarSearcher(), null , [
 +               'my_option' => 'my_value',
 +           ])
             //...
@@ -210,5 +210,5 @@ class MyCrudController extends AbstractCrudController
 
 These options can finally be retrieved in the `$options` arguments of the `buildForm` and `updateQueryBuilder` methods of `SearcherInterface`.
 
-> **_PHPSTAN:_** In `@extends`, declare only your options: first those passed to `createSearchForm`, then those received in
+> **_PHPSTAN:_** In `@extends`, declare only your options: first those passed to `setSearchForm`, then those received in
 > `$options`. The common options of the bundle are added automatically.

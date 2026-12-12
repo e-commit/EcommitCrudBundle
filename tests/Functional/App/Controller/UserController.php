@@ -44,7 +44,7 @@ class UserController extends AbstractCrudController
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([5, 10, 50], 5)
             ->setDefaultSort('firstName', \SortDirection::Ascending)
-            ->createSearchForm(new UserSearcher())
+            ->setSearchForm(new UserSearcher())
             ->setRoute(static::getCrudRouteName(), static::getCrudRouteParameters())
             ->setPersistentSettings(static::getPersistentSettings());
 

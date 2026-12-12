@@ -101,10 +101,10 @@ class CrudConfigTest extends TestCase
         $this->assertSame(['route_name' => 'route', 'route_parameters' => ['param' => 'value']], $config->getOptions());
     }
 
-    public function testCreateSearchForm(): void
+    public function testSetSearchForm(): void
     {
         $searchFormData = $this->createMock(SearcherInterface::class);
-        $config = (new CrudConfig())->createSearchForm($searchFormData, FormType::class, ['autovalidate' => false]);
+        $config = (new CrudConfig())->setSearchForm($searchFormData, FormType::class, ['autovalidate' => false]);
         $this->assertSame(['search_form_data' => $searchFormData, 'search_form_type' => FormType::class, 'search_form_options' => ['autovalidate' => false]], $config->getOptions());
     }
 

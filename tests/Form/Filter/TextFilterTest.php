@@ -342,7 +342,7 @@ class TextFilterTest extends AbstractFilterTestCase
     #[DataProvider('getTestFilterConstraintsAreCheckedProvider')]
     public function testFilterConstraintsAreChecked(array $options, string $value, bool $expectedValid, array $formOptions = []): void
     {
-        $crudConfig = $this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), null, ['form_options' => $formOptions]);
+        $crudConfig = $this->createCrudConfig('e.name')->setSearchForm(new EntityToManyToOneSearcher(), null, ['form_options' => $formOptions]);
         $crud = $this->createCrud($crudConfig);
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, $options);
 
@@ -363,7 +363,7 @@ class TextFilterTest extends AbstractFilterTestCase
                 $resolver->setDefault('validation_groups', ['my_group']);
             }
         };
-        $crud = $this->createCrud($this->createCrudConfig('e.name')->createSearchForm(new EntityToManyToOneSearcher(), $formType::class));
+        $crud = $this->createCrud($this->createCrudConfig('e.name')->setSearchForm(new EntityToManyToOneSearcher(), $formType::class));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class);
 
         $form = $this->createAndGetForm($crud);

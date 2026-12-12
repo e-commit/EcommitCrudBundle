@@ -119,7 +119,7 @@ abstract class AbstractCrudTestCase extends KernelTestCase
             ->setRoute('user_ajax_crud', ['param1' => 'val1'])
         ;
         if ($withSearcher) {
-            $crudConfig->createSearchForm(new UserSearcher());
+            $crudConfig->setSearchForm(new UserSearcher());
         }
 
         return $crudConfig;

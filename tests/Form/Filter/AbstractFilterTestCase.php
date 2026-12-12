@@ -106,7 +106,7 @@ abstract class AbstractFilterTestCase extends KernelTestCase
             ->setQueryBuilder($queryBuilder)
             ->setMaxPerPage([5, 5, 10, 50], 5)
             ->setDefaultSort('id', \SortDirection::Ascending)
-            ->createSearchForm($searcher)
+            ->setSearchForm($searcher)
             ->setRoute('user_ajax_crud');
 
         return $crudConfig;

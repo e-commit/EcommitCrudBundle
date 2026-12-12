@@ -543,7 +543,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testCreateAndGetSearchFormMethods(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->createSearchForm(new UserSearcher());
+            ->setSearchForm(new UserSearcher());
         $crud = $this->createCrud($crudConfig);
 
         $this->assertInstanceOf(SearchFormBuilder::class, $crud->getSearchFormBuilder());
@@ -567,7 +567,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testGetSearchFormBuilderAfterCreateView(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->createSearchForm(new UserSearcher());
+            ->setSearchForm(new UserSearcher());
         $crud = $this->createCrud($crudConfig);
         $crud->createView();
 
@@ -579,7 +579,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testGetSearchFormBeforeCreateView(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->createSearchForm(new UserSearcher());
+            ->setSearchForm(new UserSearcher());
         $crud = $this->createCrud($crudConfig);
 
         $this->expectException(\Exception::class);
@@ -600,7 +600,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testCreateSearchFormWithType(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->createSearchForm(new UserSearcher(), FormType::class, [
+            ->setSearchForm(new UserSearcher(), FormType::class, [
                 'form_options' => [
                     'data_class' => UserSearcher::class,
                 ],
@@ -623,7 +623,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testCreateSearchFormWithOptions(): void
     {
         $crudConfig = $this->createValidCrudConfig()
-            ->createSearchForm(new UserSearcher(), null, [
+            ->setSearchForm(new UserSearcher(), null, [
                 'validation_groups' => ['MyGroup'],
             ]);
         $crud = $this->createCrud($crudConfig);
@@ -1272,7 +1272,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testProcessSearchFormWithObject(string $lastName, bool $withCsrfToken, ?string $expectedLastName): void
     {
         $crud = static::getContainer()->get('ecommit_crud.factory')->create(
-            $this->createValidCrudConfig()->createSearchForm(new NestedSearcher())->getOptions()
+            $this->createValidCrudConfig()->setSearchForm(new NestedSearcher())->getOptions()
         );
 
         $formName = 'crud_search_session_name';
@@ -1302,7 +1302,7 @@ class CrudTest extends AbstractCrudTestCase
     public function testProcessSearchFormWithoutPaginator(): void
     {
         $crud = static::getContainer()->get('ecommit_crud.factory')->create(
-            $this->createValidCrudConfig()->createSearchForm(new NestedSearcher())->setBuildPaginator(false)->getOptions()
+            $this->createValidCrudConfig()->setSearchForm(new NestedSearcher())->setBuildPaginator(false)->getOptions()
         );
 
         $formName = 'crud_search_session_name';

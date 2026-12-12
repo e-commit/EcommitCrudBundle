@@ -368,7 +368,7 @@ class MyCrudController extends AbstractCrudController
         $crudConfig->addColumn(id: 'id', alias: 'c1.id', label: 'Id')
             //...
             ->setRoute('my_crud_ajax')
-+           ->createSearchForm(new CarSearcher())
++           ->setSearchForm(new CarSearcher())
             //...
 
         return $crudConfig->getOptions();

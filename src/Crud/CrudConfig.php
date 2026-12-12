@@ -161,7 +161,7 @@ final class CrudConfig implements \ArrayAccess
      * @param class-string<FormTypeInterface<*>>|null $type
      * @param array<K of key-of<CommonSearcherOptions|TOptions>, (CommonSearcherOptions|TOptions)[K]> $options
      */
-    public function createSearchForm(SearcherInterface $defaultData, ?string $type = null, array $options = []): self
+    public function setSearchForm(SearcherInterface $defaultData, ?string $type = null, array $options = []): self
     {
         $this->options['search_form_data'] = $defaultData;
         $this->options['search_form_type'] = $type;
