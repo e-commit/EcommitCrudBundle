@@ -15,7 +15,7 @@ namespace Ecommit\CrudBundle\Crud\Http;
 
 abstract class AbstractQueryBuilderNamedParameter extends AbstractQueryBuilderParameter
 {
-    public function __construct(public string $name, mixed $value)
+    public function __construct(public readonly string $name, mixed $value)
     {
         parent::__construct($value);
     }

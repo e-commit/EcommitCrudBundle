@@ -17,7 +17,7 @@ use Ecommit\CrudBundle\Crud\QueryBuilderParameterInterface;
 
 abstract class AbstractQueryBuilderParameter implements QueryBuilderParameterInterface
 {
-    public function __construct(public mixed $value)
+    public function __construct(public readonly mixed $value)
     {
     }
 }
