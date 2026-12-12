@@ -1,2 +1,8 @@
 reprise:
     output_path: '%kernel.project_dir%/public/build'
+
+# @legacy Symfony < 8.2 (since 8.2, AssetBundle enables "assets" as soon as the Asset component is installed)
+# Symfony Reprise needs the "assets" service. The Asset component is installed by symfony/reprise, which the CI adds as a dev
+# dependency: FrameworkBundle then does not enable "assets" by itself (ContainerBuilder::willBeAvailable)
+framework:
+    assets: true
