@@ -2,7 +2,7 @@
     {% set attr = attr|merge({
         'data-ec-crud-entity-ajax-url': url,
         'data-ec-crud-entity-ajax-multiple': multiple ? 'true' : 'false',
-        'class': (attr.class|default('') ~ ' ec-crud-entity-ajax form-control')|trim,
+        'class': (attr.class|default('') ~ ' ec-crud-entity-ajax')|trim,
     }) %}
 
     {% if multiple %}

@@ -152,7 +152,8 @@ See also the [general options](#general-options-for-all-filters)
 
 See also the [general options](#general-options-for-all-filters) 
 
-See the [documentation](entity_ajax_type.md) of `Ecommit\CrudBundle\Form\Type\EntityAjaxType`
+See the [documentation](entity_ajax_type.md) of `Ecommit\CrudBundle\Form\Type\EntityAjaxType`. To use another field
+than the primary key, see its [identifier](entity_ajax_type.md#identifier) option (passed in `type_options`).
 
 > **_SECURITY:_** If the Ajax route restricts the offered entities, the same restrictions must be applied to the
 > entities accepted on submission, with the `query_builder` option of `EntityAjaxType`

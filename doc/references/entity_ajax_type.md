@@ -20,7 +20,28 @@ Can be used, for example, with [Select2](https://select2.org/)
 | choice_label | Rendering of the labels | No | |
 | route_parameters | Parameters of the Symfony route for the Ajax request | No | [ ] |
 | max_elements | Maximum number of elements that can be selected | No | 10000 |
+| identifier | Field of the entity used as value of the choices (and returned by the Ajax route). See [Identifier](#identifier) | No | Primary key of `class` (single-field) |
 
+
+## Identifier
+
+By default, the value of each choice is the primary key of the entity. With the `identifier` option, another field can be
+used, for example a UUID or a slug, so as not to expose auto-increment IDs in the Ajax requests:
+
+```php
+$builder->add('client', EntityAjaxType::class, [
+    'class' => Client::class,
+    'route_name' => 'client_autocomplete',
+    'identifier' => 'uuid',
+]);
+```
+
+Three conditions (otherwise, the results are wrong without error):
+
+* The field must be **unique**
+* The Ajax route (`route_name`) must return **this field** as value of the choices
+* With `EntityAjaxFilter` (option passed in `type_options`), the `search_alias` of the filter (or of its column) must target
+  **this field** (example: `c.uuid`), not the association
 
 ## Security: restricting the accepted entities
 
@@ -84,3 +105,6 @@ $clients = $clientRepository->createAllowedQueryBuilder($user)
 The field is rendered by the `ecommit_crud_entity_ajax_widget` block of the `@EcommitCrud/Form/entity_ajax.html.twig`
 form theme, added automatically before the form themes of the application. To customize it, define this block in a form
 theme of your application (`twig.form_themes` option): it has priority over the one of the bundle.
+
+The bundle does not add any CSS framework class to the `<select>` (only `ec-crud-entity-ajax`). To add one (example with
+Bootstrap 5: `form-select`), use the `attr` option of the field, or redefine the block in a form theme of your application.

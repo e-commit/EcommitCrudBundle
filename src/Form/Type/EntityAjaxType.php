@@ -46,7 +46,7 @@ use Symfony\Component\Routing\RouterInterface;
  *
  * @extends AbstractType<object>
  */
-class EntityAjaxType extends AbstractType
+final class EntityAjaxType extends AbstractType
 {
     public function __construct(private ManagerRegistry $registry, private RouterInterface $router)
     {
@@ -137,7 +137,7 @@ class EntityAjaxType extends AbstractType
             'choice_label' => null,
             'route_parameters' => [],
             'max_elements' => 10000,
-            'identifier' => null, // Internal
+            'identifier' => null, // Null: primary key of the class (see the normalizer). Read back by EntityAjaxFilter
         ]);
         $resolver->setAllowedTypes('class', 'string');
         $resolver->setAllowedValues('class', static fn (string $value): bool => class_exists($value));
