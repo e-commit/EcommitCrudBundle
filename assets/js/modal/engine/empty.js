@@ -14,5 +14,5 @@ export function openModal (options) {
 }
 
 export function closeModal (element) {
-  runCallback(element)
+  // Nothing is displayed, so nothing to close: the onClose callbacks are never run (see documentation)
 }

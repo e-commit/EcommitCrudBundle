@@ -301,6 +301,20 @@ describe('Test Modal-manager with test engine', function () {
       expect(modalManager.getEngine()).toEqual(emptyEngine)
     })
 
+    it('Empty engine: onOpen run immediately, closeModal does nothing', function () {
+      modalManager.defineEngine(emptyEngine)
+      vi.spyOn(window.console, 'error').mockImplementation(() => {})
+      const callbackOpen = vi.fn()
+      const callbackClose = vi.fn()
+
+      modalManager.openModal({ element: '#test-modal', onOpen: callbackOpen, onClose: callbackClose })
+      expect(callbackOpen).toHaveBeenCalledTimes(1)
+
+      modalManager.closeModal('#test-modal')
+      expect(window.console.error).not.toHaveBeenCalled() // Not "Callback not found: #test-modal"
+      expect(callbackClose).not.toHaveBeenCalled()
+    })
+
     it('Test openModal with onOpen and onClose options', async function () {
       const callbackOpen = vi.fn()
       const callbackClose = vi.fn()
