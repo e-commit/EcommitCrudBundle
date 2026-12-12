@@ -201,6 +201,7 @@ export function sendRequest (options) {
               dataPromise = responseCloned.json()
             }
           } catch (e) {
+            dataPromise = Promise.reject(e) // Error while reading the response
           }
         } else {
           dataPromise = new Promise((resolve, reject) => {
@@ -208,14 +209,15 @@ export function sendRequest (options) {
           })
         }
 
+        // Second argument of "then" (not "catch"): an exception thrown by a callback is not an error of the response
         dataPromise.then(data => {
           executeEventsAndCallbacksSuccess(callbacksSuccess, options, data, response)
           resolve(response)
-        }).catch(error => {
+        }, error => {
           error = 'Error during fetching response body: ' + error
           executeEventsAndCallbacksError(options, error, response)
           reject(error)
-        })
+        }).catch(reject) // Exception thrown by a callback: the promise is rejected with it
       } else {
         // Response not OK (status not in the range 200 – 299)
         executeEventsAndCallbacksError(options, response.statusText, response)
@@ -225,11 +227,12 @@ export function sendRequest (options) {
           resolve(response)
         }
       }
-    }).catch(error => {
+    }, error => {
+      // Second argument of "then" (not "catch"): an exception thrown by a callback is not an error of the request
       error = 'Error during query execution: ' + error
       executeEventsAndCallbacksError(options, error, null)
       reject(error)
-    })
+    }).catch(reject) // Exception thrown by a callback: the promise is rejected with it
   })
 
   return ajaxPromise
@@ -341,7 +344,13 @@ export function sendForm (form, options = {}) {
 }
 
 export function updateDom (element, updateMode, content) {
-  element = optionsResolver.getElement(element) // The events always contain the HTML element
+  const htmlElement = optionsResolver.getElement(element) // The events always contain the HTML element
+  if (htmlElement === null) {
+    console.error('Element to update not found:', element)
+
+    return
+  }
+  element = htmlElement
   const eventBefore = new CustomEvent('ec-crud-ajax-update-dom-before', {
     bubbles: true,
     cancelable: true,
@@ -488,16 +497,12 @@ function executeEventsAndCallbacksSuccess (callbacksSuccess, options, data, resp
     }
   })
   document.dispatchEvent(eventOnSuccess)
-  runCallback(callbacksSuccess, data, response)
-
-  const eventOnComplete = new CustomEvent('ec-crud-ajax-on-complete', {
-    detail: {
-      statusText: response.statusText,
-      response
-    }
-  })
-  document.dispatchEvent(eventOnComplete)
-  runCallback(options.onComplete, response.statusText, response)
+  try {
+    runCallback(callbacksSuccess, data, response)
+  } finally {
+    // Also executed after an exception thrown by a callback (e.g. to hide a loading indicator)
+    executeEventsAndCallbacksComplete(options, response.statusText, response)
+  }
 }
 
 function executeEventsAndCallbacksError (options, statusText, response) {
@@ -508,8 +513,15 @@ function executeEventsAndCallbacksError (options, statusText, response) {
     }
   })
   document.dispatchEvent(eventOnError)
-  runCallback(options.onError, statusText, response)
+  try {
+    runCallback(options.onError, statusText, response)
+  } finally {
+    // Also executed after an exception thrown by a callback (e.g. to hide a loading indicator)
+    executeEventsAndCallbacksComplete(options, statusText, response)
+  }
+}
 
+function executeEventsAndCallbacksComplete (options, statusText, response) {
   const eventOnComplete = new CustomEvent('ec-crud-ajax-on-complete', {
     detail: {
       statusText,

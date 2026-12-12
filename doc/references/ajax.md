@@ -166,6 +166,9 @@ The `sendRequest` function returns a promise.
 * In case of error during the execution of the request, the promise is rejected.
 * In case of error while reading the response, the promise is rejected.
 * In case of configuration error, the promise is rejected.
+* In case of exception thrown by an `onSuccess`, `onError` or `onComplete` callback, the promise is rejected with this
+  exception. It is not an error of the request: the `onError` callbacks are not executed because of it. The `onComplete`
+  callbacks are still executed (exception in `onSuccess` or `onError`).
 
 
 **Events:**
@@ -375,9 +378,10 @@ Limits (programming errors): in case of error **before** the execution of the re
 
 The exceptions thrown by the event listeners are not propagated and do not change this behavior.
 
-The rule also assumes that the `onError` and `onComplete` callbacks do not throw an exception. If they do
-after the execution of the request, `ec-crud-ajax-form-complete` may be dispatched twice (exception in
-`onComplete`) or never (exception in `onError`), and the promise returned by `sendForm` is never resolved.
+An exception thrown by an `onSuccess`, `onError` or `onComplete` callback does not change this rule either: the promise
+returned by `sendForm` is then rejected with this exception. Except for an `onComplete` callback with a priority higher
+than 10 (`ec-crud-ajax-form-complete` is dispatched by an `onComplete` callback with priority 10): if it throws an
+exception, `ec-crud-ajax-form-complete` is not dispatched.
 
 
 ### updateDom
@@ -407,6 +411,9 @@ The DOM update uses the [innerHTML](https://developer.mozilla.org/en-US/docs/Web
 (`update` mode) or [insertAdjacentHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML)
 (other modes: the existing content is kept). If the new content contains `<script>` tags, they will not
 be executed. However, this does not protect against XSS vulnerabilities. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations)
+
+If the element to update is not found, an error is displayed in the console and the DOM is not modified (with the
+`update` option of `sendRequest`, the request is still successful).
 
 **Events:**
 

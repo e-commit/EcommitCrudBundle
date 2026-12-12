@@ -830,6 +830,24 @@ describe('Test Ajax.sendRequest', function () {
     expect(window.console.error).toHaveBeenCalledWith('Bad updateMode: badMode')
   })
 
+  it('Send request and update DOM with element not found', async function () {
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
+    const callbackSuccess = vi.fn()
+    const callbackError = vi.fn()
+
+    const response = await ajax.sendRequest({
+      url: '/goodRequest',
+      update: '#not-found',
+      onSuccess: callbackSuccess, // Executed after the update
+      onError: callbackError
+    })
+
+    expect(response).toBeInstanceOf(Response)
+    expect(window.console.error).toHaveBeenCalledWith('Element to update not found:', '#not-found')
+    expect(callbackSuccess).toHaveBeenCalledTimes(1)
+    expect(callbackError).not.toHaveBeenCalled()
+  })
+
   it('Send request with method option', async function () {
     await ajax.sendRequest({
       url: '/goodRequest',
@@ -1871,6 +1889,30 @@ describe('Test Ajax.form', function () {
     expect(response).toBeInstanceOf(Response)
     expect(callbackFormComplete).toHaveBeenCalledTimes(1)
     expect(callbackFormCancel).not.toHaveBeenCalled()
+  })
+
+  ;[
+    ['onSuccess', '/goodRequest', 0],
+    ['onError', '/error404', 1],
+    ['onComplete', '/goodRequest', 0]
+  ].forEach(([callbackName, url, expectedOnErrorCalls]) => {
+    it('Send request with form and exception in ' + callbackName + ': ec-crud-ajax-form-complete is dispatched once and the promise is rejected with the exception', async function () {
+      document.body.insertAdjacentHTML('beforeend', '<form action="' + url + '" method="POST" class="html-test" id="formToTest"></form>')
+      const exception = new Error('Exception in callback')
+      const callbackFormComplete = vi.fn()
+      on('ec-crud-ajax-form-complete', function (event) {
+        callbackFormComplete()
+      })
+
+      const callbacks = { onSuccess: vi.fn(), onError: vi.fn(), onComplete: vi.fn() }
+      callbacks[callbackName] = vi.fn(() => { throw exception })
+      await expect(ajax.sendForm('#formToTest', callbacks)).rejects.toBe(exception)
+
+      expect(callbacks[callbackName]).toHaveBeenCalledTimes(1)
+      expect(callbacks.onError).toHaveBeenCalledTimes(expectedOnErrorCalls) // Exception in a callback: not an error of the request
+      expect(callbacks.onComplete).toHaveBeenCalledTimes(1)
+      expect(callbackFormComplete).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('Send request with form canceled by ec-crud-ajax-form-before event: ec-crud-ajax-form-cancel is dispatched', async function () {
