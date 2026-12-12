@@ -152,7 +152,7 @@ Explanations of getCrudOptions():
     * **sortable**: Boolean that defines whether sorting is enabled (or not) on this column **Default: True**
     * **displayedByDefault**: Boolean that defines whether this column is displayed (or not) by default **Default: True**
     * **searchAlias**: Doctrine alias used for the DQL/SQL search. If not defined, uses the Doctrine alias defined by the `alias` argument
-    * **sortAlias**: Doctrine alias(es) (string or array of strings) used when sorting on this column. If not defined, uses the Doctrine alias defined by the `alias` argument
+    * **sortAlias**: Doctrine alias(es) (string or array of strings) used when sorting on this column. If not defined, uses the Doctrine alias defined by the `alias` argument. The sort replaces the `ORDER BY` of the query builder: to add secondary criteria, use an array (see [Sort](cookbook/sort.md))
 
 > **_SECURITY:_** The `alias`, `searchAlias` and `sortAlias` arguments are injected as is (without escaping)
 > into the generated DQL/SQL query. They must therefore be values hard-coded in the code and never be

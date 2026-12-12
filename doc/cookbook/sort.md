@@ -1,5 +1,9 @@
 # Personalized default sort
 
+> **_NOTE:_** The sort of the CRUD replaces the `ORDER BY` of the query builder: do not define an `ORDER BY` in it. To
+> sort on several criteria (example: to separate the equal values in a stable way), use an array in `sortAlias` or several
+> criteria in `setDefaultPersonalizedSort` (see below).
+
 The `setDefaultSort` method allows defining the default sort:
 
 ```php

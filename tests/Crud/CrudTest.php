@@ -117,6 +117,47 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(['u.lastName ASC'], $orderBy[0]->getParts());
     }
 
+    /**
+     * The sort of the CRUD replaces the ORDER BY of the query builder, whatever its definition.
+     *
+     * @param callable(CrudConfig): CrudConfig $configureSort
+     * @param non-empty-string                 $expectedOrderBy
+     */
+    #[DataProvider('getTestSortReplacesOrderByOfQueryBuilderProvider')]
+    public function testSortReplacesOrderByOfQueryBuilder(callable $configureSort, string $expectedOrderBy): void
+    {
+        $crudConfig = $configureSort($this->createValidCrudConfig());
+        /** @var QueryBuilder $queryBuilder */
+        $queryBuilder = $crudConfig['query_builder'];
+        $queryBuilder->orderBy('u.userId', 'ASC'); // ORDER BY of the application
+        $this->createCrud($crudConfig)->build();
+
+        $this->assertStringEndsWith($expectedOrderBy, $queryBuilder->getDQL());
+    }
+
+    /**
+     * @return array<string, array<mixed>>
+     */
+    public static function getTestSortReplacesOrderByOfQueryBuilderProvider(): array
+    {
+        return [
+            'sortAlias string' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.alias', 'My Column', sortAlias: 'u.lastName')
+                    ->setDefaultSort('my_column', \SortDirection::Ascending),
+                ' ORDER BY u.lastName ASC',
+            ],
+            'sortAlias array' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.alias', 'My Column', sortAlias: ['u.lastName', 'u.firstName'])
+                    ->setDefaultSort('my_column', \SortDirection::Ascending),
+                ' ORDER BY u.lastName ASC, u.firstName ASC',
+            ],
+            'default personalized sort' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setDefaultPersonalizedSort(['u.lastName' => \SortDirection::Ascending, 'u.firstName']),
+                ' ORDER BY u.lastName ASC, u.firstName DESC',
+            ],
+        ];
+    }
+
     #[DataProvider('getTestAddColumnAlreadyExistsProvider')]
     public function testAddColumnAlreadyExists(callable $callback): void
     {

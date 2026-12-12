@@ -589,7 +589,8 @@ final class Crud
 
     private function updateQueryBuilder(): void
     {
-        // Builds query
+        // Sort criteria
+        $orderBy = [];
         $columnSortId = $this->sessionValues->getSort();
         if ('defaultPersonalizedSort' === $columnSortId) {
             // Default personalised sort is used
@@ -603,19 +604,17 @@ final class Crud
                     /** @var \SortDirection $sortDirection */
                     $sortDirection = $value;
                 }
-                $this->addOrderBy($sort, $sortDirection);
+                $orderBy[] = [$sort, $sortDirection];
             }
         } else {
-            $columnSortAlias = $this->getColumn($columnSortId)->getSortAlias();
-            if (\is_array($columnSortAlias)) {
-                // Sort alias in many columns
-                foreach ($columnSortAlias as $oneColumnSortAlias) {
-                    $this->addOrderBy($oneColumnSortAlias, $this->sessionValues->getSortDirection());
-                }
-            } else {
-                // Sort alias in one column
-                $this->addOrderBy($columnSortAlias, $this->sessionValues->getSortDirection(), true);
+            // Sort alias in one column (string) or many columns (array)
+            foreach ((array) $this->getColumn($columnSortId)->getSortAlias() as $columnSortAlias) {
+                $orderBy[] = [$columnSortAlias, $this->sessionValues->getSortDirection()];
             }
+        }
+        // The sort of the CRUD replaces the ORDER BY of the query builder (first criterion), the other criteria are added
+        foreach ($orderBy as $index => [$sort, $sortDirection]) {
+            $this->addOrderBy($sort, $sortDirection, 0 === $index);
         }
 
         // Adds form searcher filters
