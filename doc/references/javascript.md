@@ -82,7 +82,7 @@ const options = optionsResolver.resolve({method: 'POST'}, optionsResolver.getDat
 
 | Function | Description |
 | -------- | ----------- |
-| `resolve(defaultOptions, options)` | Returns a new object: `defaultOptions` overridden by `options` (shallow copy). The properties of `options` whose value is `undefined` are ignored: they are removed from `options` (the object is modified) |
+| `resolve(defaultOptions, options)` | Returns a new object: `defaultOptions` overridden by `options` (shallow copy). The properties of `options` whose value is `undefined` are ignored: the default values are kept. The arguments are not modified |
 | `extend(target, ...sources)` | Copies the own properties of the sources into `target` (shallow copy, like `Object.assign`) and returns `target` |
 | `getDataAttributes(element, prefix)` | Returns the `data-*` attributes of the element whose name, in camelCase (as in `element.dataset`), starts with `prefix`, without this prefix. Example with the `ecCrudAjax` prefix: `data-ec-crud-ajax-update-mode` gives the `updateMode` property. The values are converted: see [Values of the HTML attributes](ajax.md#values-of-the-html-attributes). Element not found: empty object |
 | `getElement(element)` | Returns the HTML element from a CSS selector, an HTML element or a jQuery object. `null` if not found |

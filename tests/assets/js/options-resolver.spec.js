@@ -47,6 +47,16 @@ describe('Test options-resolver.resolve', function () {
 
     expect(optionsRevolser.resolve(defaultOptions, options)).toEqual(expected)
   })
+
+  it('Options with undefined values: ignored, and the options object is not modified', function () {
+    const options = {
+      var1: undefined,
+      var7: 'extra'
+    }
+
+    expect(optionsRevolser.resolve(defaultOptions, options)).toEqual({ ...defaultOptions, var7: 'extra' }) // Default value of var1 kept
+    expect(Object.keys(options)).toEqual(['var1', 'var7'])
+  })
 })
 
 describe('Test options-resolver.getDataAttributes', function () {

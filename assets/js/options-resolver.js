@@ -8,9 +8,15 @@
  */
 
 export function resolve (defaultOptions, options) {
-  Object.keys(options).forEach(key => options[key] === undefined ? delete options[key] : {})
+  // The undefined values are ignored (the default values are kept). The "options" object is not modified
+  const definedOptions = {}
+  Object.keys(options).forEach((key) => {
+    if (options[key] !== undefined) {
+      definedOptions[key] = options[key]
+    }
+  })
 
-  return extend({}, defaultOptions, options)
+  return extend({}, defaultOptions, definedOptions)
 }
 
 export function getDataAttributes (element, prefix) {
