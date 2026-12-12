@@ -22,7 +22,7 @@ Doctrine query or an HTTP API.
 * **[JavaScript library](assets/README.md)**: Ajax requests and links, Ajax forms, modal windows and callbacks, driven
   by JavaScript or by `data-*` attributes
 * **EntityAjaxType**: form type to select Doctrine entities from a list loaded with Ajax
-* **Twig functions** and themes: Bootstrap 5, and Font Awesome 4, 5, 6 or 7 icons
+* **Twig functions** and themes: Bootstrap 5, and Font Awesome 5, 6 or 7 icons
 * Works with **AssetMapper**, **Webpack Encore** or **Symfony Reprise** (Vite or Rsbuild)
 
 ## Installation

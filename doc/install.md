@@ -51,7 +51,6 @@ ecommit_crud:
     #Theme for the icons
     #Available themes:
     #@EcommitCrud/IconTheme/base.html.twig
-    #@EcommitCrud/IconTheme/fontawesome4.html.twig (fontawesome4 required)
     #@EcommitCrud/IconTheme/fontawesome5_solid.html.twig (fontawesome5 Solid required)
     #@EcommitCrud/IconTheme/fontawesome6_solid.html.twig (fontawesome6 Solid required)
     #@EcommitCrud/IconTheme/fontawesome7_solid.html.twig (fontawesome7 Solid required)
