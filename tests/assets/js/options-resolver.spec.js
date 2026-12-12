@@ -76,7 +76,7 @@ describe('Test options-resolver.getDataAttributes', function () {
   })
 
   it('Element with different data types', function () {
-    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="16" data-my-prefix-var3="falSe" data-my-prefix-var4="[8]" data-my-prefix-var5="{&quot;result&quot;:true, &quot;count&quot;:100}" data-my-prefix-var6="trUe" data-my-prefix-var7="[a" data-my-prefix-var8=""></div>')
+    document.body.insertAdjacentHTML('beforeend', '<div id="myDiv" class="html-test" data-my-prefix-var1="value1" data-badprefix="1" data-my-prefix-var2="16" data-my-prefix-var3="falSe" data-my-prefix-var4="[8]" data-my-prefix-var5="{&quot;result&quot;:true, &quot;count&quot;:100}" data-my-prefix-var6="trUe" data-my-prefix-var7="[a" data-my-prefix-var8="" data-my-prefix-var9="0" data-my-prefix-var10="007" data-my-prefix-var11="12345678901234567890"></div>')
 
     const expected = {
       var1: 'value1',
@@ -89,7 +89,10 @@ describe('Test options-resolver.getDataAttributes', function () {
       },
       var6: true,
       var7: '[a',
-      var8: null
+      var8: null,
+      var9: 0,
+      var10: '007', // Leading zero: text
+      var11: '12345678901234567890' // Beyond Number.MAX_SAFE_INTEGER: text
     }
 
     expect(optionsRevolser.getDataAttributes('#myDiv', 'myPrefix')).toEqual(expected)

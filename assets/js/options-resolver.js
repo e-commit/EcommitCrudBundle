@@ -40,7 +40,8 @@ function transformDataValue (value) {
     return null
   }
 
-  if (/^\d+$/.test(value)) {
+  // Integer without leading zero ("007" is a code, not a number) and without loss of precision: otherwise, kept as text
+  if (/^(0|[1-9]\d*)$/.test(value) && Number.isSafeInteger(Number(value))) {
     return parseInt(value, 10)
   } else if (/^true$/i.test(value)) {
     return true

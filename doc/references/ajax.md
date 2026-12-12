@@ -79,7 +79,8 @@ The options passed through the `data-ec-crud-ajax-*` and `data-ec-crud-modal-*` 
 | Value of the attribute | Value of the option |
 |------------------------|---------------------|
 | Empty | `null`. It replaces the default value: to keep it, do not add the attribute |
-| Digits only (`10`) | Integer |
+| Digits only, without leading zero (`10`, `0`) | Integer. Beyond `Number.MAX_SAFE_INTEGER` (9007199254740991): string, to keep all the digits |
+| Digits with a leading zero (`007`) | String (example: postal code) |
 | `true` or `false` | Boolean |
 | JSON array or object (`["a", "b"]`, `{"page": 2}`) | Array or object |
 | Other value | String |
