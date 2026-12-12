@@ -58,11 +58,12 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @param array<string, mixed> $expectedViewData
+     * Default widget: "single_text" (field of the browser).
+     *
      * @param array<string, mixed> $parametersExpected
      */
     #[DataProvider('getTestViewAndQueryBuilderProvider')]
-    public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, DatePrecision $precision, Comparator $comparator, array $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?\DateTimeInterface $modelData, DatePrecision $precision, Comparator $comparator, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.createdAt', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
@@ -83,43 +84,73 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         $data = [
             // Null value
-            [null, DatePrecision::Day, Comparator::GreaterThan, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, DatePrecision::Day, Comparator::GreaterEqual, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, DatePrecision::Day, Comparator::SmallerThan, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, DatePrecision::Day, Comparator::SmallerEqual, ['year' => '', 'month' => '', 'day' => ''], null, []],
-            [null, DatePrecision::Day, Comparator::Equal, ['year' => '', 'month' => '', 'day' => ''], null, []],
+            [null, DatePrecision::Day, Comparator::GreaterThan, '', null, []],
+            [null, DatePrecision::Day, Comparator::GreaterEqual, '', null, []],
+            [null, DatePrecision::Day, Comparator::SmallerThan, '', null, []],
+            [null, DatePrecision::Day, Comparator::SmallerEqual, '', null, []],
+            [null, DatePrecision::Day, Comparator::Equal, '', null, []],
 
-            [null, DatePrecision::Minute, Comparator::GreaterThan, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, DatePrecision::Minute, Comparator::GreaterEqual, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, DatePrecision::Minute, Comparator::SmallerThan, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, DatePrecision::Minute, Comparator::SmallerEqual, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
-            [null, DatePrecision::Minute, Comparator::Equal, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, []],
+            [null, DatePrecision::Minute, Comparator::GreaterThan, '', null, []],
+            [null, DatePrecision::Minute, Comparator::GreaterEqual, '', null, []],
+            [null, DatePrecision::Minute, Comparator::SmallerThan, '', null, []],
+            [null, DatePrecision::Minute, Comparator::SmallerEqual, '', null, []],
+            [null, DatePrecision::Minute, Comparator::Equal, '', null, []],
 
-            [null, DatePrecision::Second, Comparator::Equal, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '', 'second' => '']], null, []],
+            [null, DatePrecision::Second, Comparator::Equal, '', null, []],
         ];
 
         // Not empty value
         foreach ([new \DateTimeImmutable('2021-04-01 13:10:20'), new \DateTime('2021-04-01 13:10:20')] as $inputDate) {
             $data = array_merge($data, [
-                [$inputDate, DatePrecision::Day, Comparator::GreaterThan, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, DatePrecision::Day, Comparator::GreaterEqual, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::SmallerThan, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::SmallerEqual, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
-                [$inputDate, DatePrecision::Day, Comparator::Equal, ['year' => '2021', 'month' => '4', 'day' => '1'], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, DatePrecision::Day, Comparator::GreaterThan, '2021-04-01', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, DatePrecision::Day, Comparator::GreaterEqual, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::SmallerThan, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::SmallerEqual, '2021-04-01', 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 23:59:59']],
+                [$inputDate, DatePrecision::Day, Comparator::Equal, '2021-04-01', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-01 23:59:59']],
 
-                [$inputDate, DatePrecision::Minute, Comparator::GreaterThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:59']],
-                [$inputDate, DatePrecision::Minute, Comparator::GreaterEqual, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::SmallerThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::SmallerEqual, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:59']],
-                [$inputDate, DatePrecision::Minute, Comparator::Equal, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:00', 'value_date_sup_propertyName' => '2021-04-01 13:10:59']],
+                [$inputDate, DatePrecision::Minute, Comparator::GreaterThan, '2021-04-01T13:10', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:59']],
+                [$inputDate, DatePrecision::Minute, Comparator::GreaterEqual, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::SmallerThan, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::SmallerEqual, '2021-04-01T13:10', 'e.createdAt <= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:59']],
+                [$inputDate, DatePrecision::Minute, Comparator::Equal, '2021-04-01T13:10', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:00', 'value_date_sup_propertyName' => '2021-04-01 13:10:59']],
 
-                [$inputDate, DatePrecision::Second, Comparator::GreaterThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']], 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, DatePrecision::Second, Comparator::SmallerThan, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']], 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
-                [$inputDate, DatePrecision::Second, Comparator::Equal, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']], 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, DatePrecision::Second, Comparator::GreaterThan, '2021-04-01T13:10:20', 'e.createdAt > :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, DatePrecision::Second, Comparator::SmallerThan, '2021-04-01T13:10:20', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, DatePrecision::Second, Comparator::Equal, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt <= :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:20']],
             ]);
         }
 
         return $data;
+    }
+
+    /**
+     * @param array<string, mixed> $expectedViewData
+     */
+    #[DataProvider('getTestViewWithChoiceWidgetProvider')]
+    public function testViewWithChoiceWidget(DatePrecision $precision, array $expectedViewData): void
+    {
+        $crud = $this->createCrud($this->createCrudConfig('e.createdAt', new \DateTime('2021-04-01 13:10:20')));
+        $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
+            'comparator' => Comparator::GreaterThan,
+            'precision' => $precision,
+            'type_options' => [
+                'widget' => 'choice',
+            ],
+        ]);
+        $view = $this->createFormAndGetFormView($crud);
+
+        $this->assertSame($expectedViewData, $this->getVars($view->children['propertyName'])['value']);
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestViewWithChoiceWidgetProvider(): array
+    {
+        return [
+            [DatePrecision::Day, ['year' => '2021', 'month' => '4', 'day' => '1']],
+            [DatePrecision::Second, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']]],
+        ];
     }
 
     /**
@@ -211,12 +242,8 @@ class DateFilterTest extends AbstractFilterTestCase
         ];
     }
 
-    /**
-     * @param array<string, mixed>|null $submittedData
-     * @param array<string, mixed>      $expectedViewData
-     */
     #[DataProvider('getTestSubmitProvider')]
-    public function testSubmit(DatePrecision $precision, ?array $submittedData, ?\DateTime $expectedModelData, array $expectedViewData): void
+    public function testSubmit(DatePrecision $precision, ?string $submittedData, ?\DateTime $expectedModelData, string $expectedViewData): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name'));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', DateFilter::class, [
@@ -243,17 +270,17 @@ class DateFilterTest extends AbstractFilterTestCase
     {
         return [
             // Without time
-            [DatePrecision::Day, null, null, ['year' => '', 'month' => '', 'day' => '']],
-            [DatePrecision::Day, ['year' => '', 'month' => '', 'day' => ''], null, ['year' => '', 'month' => '', 'day' => '']],
-            [DatePrecision::Day, ['year' => '2021', 'month' => '4', 'day' => '1'], new \DateTime('2021-04-01 00:00:00'), ['year' => '2021', 'month' => '4', 'day' => '1']],
+            [DatePrecision::Day, null, null, ''],
+            [DatePrecision::Day, '', null, ''],
+            [DatePrecision::Day, '2021-04-01', new \DateTime('2021-04-01 00:00:00'), '2021-04-01'],
 
             // With time
-            [DatePrecision::Minute, null, null, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']]],
-            [DatePrecision::Minute, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']], null, ['date' => ['year' => '', 'month' => '', 'day' => ''], 'time' => ['hour' => '', 'minute' => '']]],
-            [DatePrecision::Minute, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']], new \DateTime('2021-04-01 13:10:00'), ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10']]],
+            [DatePrecision::Minute, null, null, ''],
+            [DatePrecision::Minute, '', null, ''],
+            [DatePrecision::Minute, '2021-04-01T13:10', new \DateTime('2021-04-01 13:10:00'), '2021-04-01T13:10'],
 
             // With seconds
-            [DatePrecision::Second, ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']], new \DateTime('2021-04-01 13:10:20'), ['date' => ['year' => '2021', 'month' => '4', 'day' => '1'], 'time' => ['hour' => '13', 'minute' => '10', 'second' => '20']]],
+            [DatePrecision::Second, '2021-04-01T13:10:20', new \DateTime('2021-04-01 13:10:20'), '2021-04-01T13:10:20'],
         ];
     }
 

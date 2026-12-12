@@ -46,7 +46,8 @@ class DateFilter extends AbstractFilter
     {
         $filterTypeOptions = [
             'input' => 'datetime',
-            'widget' => 'choice',
+            // Field of the browser. The drop-down lists ("choice") limit the years to the current year ± 5 by default
+            'widget' => 'single_text',
         ];
         $type = DateType::class;
         if (DatePrecision::Day !== $options['precision']) {

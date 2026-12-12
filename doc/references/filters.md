@@ -98,9 +98,9 @@ The rendering is chosen with the `widget` option of Symfony, in `type_options`:
 
 | type_options | Rendering |
 | ------------ | --------- |
-| (default) | Drop-down lists |
-| `['widget' => 'single_text']` | Date (or date and time) field of the browser |
-| `['widget' => 'single_text', 'html5' => false, 'format' => '...']` | Free text. The format must match the precision (example: `'dd/MM/yyyy HH:mm'` with `Minute`) |
+| (default) | Date (or date and time) field of the browser (`'widget' => 'single_text'`) |
+| `['widget' => 'choice']` | Drop-down lists. By default, Symfony limits the years to the current year ± 5 (`years` option) |
+| `['html5' => false, 'format' => '...']` | Free text. The format must match the precision (example: `'dd/MM/yyyy HH:mm'` with `Minute`) |
 
 Example:
 
@@ -108,9 +108,6 @@ Example:
 $builder->addFilter('createdAt', DateFilter::class, [
     'comparator' => Comparator::GreaterEqual,
     'precision' => DatePrecision::Second,
-    'type_options' => [
-        'widget' => 'single_text',
-    ],
 ]);
 ```
 
