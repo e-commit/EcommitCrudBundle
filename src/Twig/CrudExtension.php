@@ -210,11 +210,6 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
         $this->lastTdValues = [];
     }
 
-    public function getName(): string
-    {
-        return 'ecommit_crud_crud_extension';
-    }
-
     public function getFunctions(): array
     {
         return [

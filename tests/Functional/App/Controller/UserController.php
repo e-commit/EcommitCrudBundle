@@ -24,12 +24,13 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 class UserController extends AbstractCrudController
 {
+    public function __construct(private EntityManagerInterface $em)
+    {
+    }
+
     protected function getCrudOptions(): array
     {
-        /** @var EntityManagerInterface $em */
-        $em = $this->container->get('doctrine')->getManager();
-
-        $queryBuilder = $em->getRepository(TestUser::class)
+        $queryBuilder = $this->em->getRepository(TestUser::class)
             ->createQueryBuilder('u')
             ->select('u');
 
