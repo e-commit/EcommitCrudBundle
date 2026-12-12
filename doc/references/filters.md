@@ -81,9 +81,11 @@ See also the [general options](#general-options-for-all-filters)
 
 See also the [general options](#general-options-for-all-filters)
 
-**Precision**: the entered value is a period (a day, a minute or a second). Example with `DatePrecision::Minute` and
-13:10 entered: `Equal` finds from 13:10:00 to 13:10:59, `GreaterEqual` from 13:10:00, `GreaterThan` after 13:10:59,
-`SmallerEqual` until 13:10:59 and `SmallerThan` before 13:10:00. The seconds of a default value are ignored.
+**Precision**: the entered value is a period (a day, a minute or a second), from its start (included) to the start of the
+next period (excluded). Example with `DatePrecision::Minute` and 13:10 entered: `Equal` finds from 13:10:00 to 13:11:00
+(excluded), `GreaterEqual` from 13:10:00, `GreaterThan` from 13:11:00, `SmallerEqual` before 13:11:00 and `SmallerThan`
+before 13:10:00. The fractions of seconds are therefore in the period (example: 13:10:59.5). The seconds of a default value
+are ignored.
 
 | precision | Symfony form type |
 | --------- | ----------------- |

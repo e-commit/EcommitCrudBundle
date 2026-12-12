@@ -64,55 +64,57 @@ class DateFilter extends AbstractFilter
         }
 
         $parameterName = $this->getParameterName('value_date_', $property);
-        // The entered value is a period (a day, a minute or a second)
-        [$start, $end] = $this->getPeriod($value, $options['precision']);
+        // The entered value is a period (a day, a minute or a second): from its start (included) to the start of the next
+        // period (excluded), so that the fractions of seconds are in the period (e.g. 23:59:59.5 for a day)
+        [$start, $next] = $this->getPeriod($value, $options['precision']);
 
-        switch ($options['comparator']) {
-            case Comparator::SmallerThan:
-            case Comparator::GreaterEqual:
-                $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
-                )
-                    ->setParameter($parameterName, $start);
-                break;
-            case Comparator::SmallerEqual:
-            case Comparator::GreaterThan:
-                $queryBuilder->andWhere(
-                    \sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName)
-                )
-                    ->setParameter($parameterName, $end);
-                break;
-            default:
-                $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
-                $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
-                $queryBuilder->andWhere(
-                    \sprintf(
-                        '%s >= :%s AND %s <= :%s',
-                        $options['search_alias'],
-                        $parameterNameInf,
-                        $options['search_alias'],
-                        $parameterNameSup
-                    )
-                )
-                    ->setParameter($parameterNameInf, $start)
-                    ->setParameter($parameterNameSup, $end);
-                break;
+        [$operator, $parameterValue] = match ($options['comparator']) {
+            Comparator::GreaterEqual => ['>=', $start], // From the start of the period
+            Comparator::SmallerThan => ['<', $start], // Before the period
+            Comparator::GreaterThan => ['>=', $next], // After the period
+            Comparator::SmallerEqual => ['<', $next], // Until the end of the period
+            Comparator::Equal => [null, null], // In the period
+        };
+
+        if (null !== $operator) {
+            $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $operator, $parameterName))
+                ->setParameter($parameterName, $parameterValue);
+
+            return;
         }
+
+        $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
+        $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
+        $queryBuilder->andWhere(
+            \sprintf(
+                '%s >= :%s AND %s < :%s',
+                $options['search_alias'],
+                $parameterNameInf,
+                $options['search_alias'],
+                $parameterNameSup
+            )
+        )
+            ->setParameter($parameterNameInf, $start)
+            ->setParameter($parameterNameSup, $next);
     }
 
     /**
-     * Start and end of the period entered (the hidden part of the value is ignored, e.g. the seconds of a default value).
+     * Start of the period entered and start of the next period (the hidden part of the value is ignored, e.g. the seconds
+     * of a default value).
      *
      * @return array{string, string}
      */
     private function getPeriod(\DateTimeInterface $value, DatePrecision $precision): array
     {
-        return match ($precision) {
-            // Start of the day: without time, because SQLite compares strings ("2020-01-10" < "2020-01-10 00:00:00")
-            DatePrecision::Day => [$value->format('Y-m-d'), $value->format('Y-m-d 23:59:59')],
-            DatePrecision::Minute => [$value->format('Y-m-d H:i:00'), $value->format('Y-m-d H:i:59')],
-            DatePrecision::Second => [$value->format('Y-m-d H:i:s'), $value->format('Y-m-d H:i:s')],
+        $value = \DateTimeImmutable::createFromInterface($value);
+        [$start, $interval, $format] = match ($precision) {
+            // Without time, because SQLite compares strings ("2020-01-10" < "2020-01-10 00:00:00")
+            DatePrecision::Day => [$value->setTime(0, 0), 'P1D', 'Y-m-d'],
+            DatePrecision::Minute => [$value->setTime((int) $value->format('H'), (int) $value->format('i')), 'PT1M', 'Y-m-d H:i:s'],
+            DatePrecision::Second => [$value->setTime((int) $value->format('H'), (int) $value->format('i'), (int) $value->format('s')), 'PT1S', 'Y-m-d H:i:s'],
         };
+
+        return [$start->format($format), $start->add(new \DateInterval($interval))->format($format)];
     }
 
     public function supportsQueryBuilder(object $queryBuilder): bool
