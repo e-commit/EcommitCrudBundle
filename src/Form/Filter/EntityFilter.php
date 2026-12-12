@@ -22,7 +22,6 @@ use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Exception\InvalidConfigurationException;
-use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\ReversedTransformer;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -72,7 +71,6 @@ class EntityFilter extends AbstractFilter
 
         $builder->addField($property, EntityType::class, $typeOptions);
 
-        /** @var FormBuilderInterface<mixed> $field */
         $field = $builder->getField($property);
         /** @var array{em: EntityManagerInterface, query_builder: QueryBuilder, ...} $typeOptions */
         $typeOptions = $field->getOptions();

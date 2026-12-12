@@ -192,15 +192,17 @@ final class SearchFormBuilder
     }
 
     /**
-     * @return FormBuilderInterface<mixed>|FormInterface<mixed>|FormView
+     * Builder of a field (in "buildForm"). After the creation of the form: use getForm()->get() or getFormView()[].
+     *
+     * @return FormBuilderInterface<mixed>
      */
-    public function getField(string $property): FormBuilderInterface|FormInterface|FormView
+    public function getField(string $property): FormBuilderInterface
     {
-        if ($this->form instanceof FormView) {
-            return $this->form[$property];
+        if (null !== $this->form) {
+            throw new \Exception('The method "SearchFormBuilder::getField" cannot be used after the call of the method "SearchFormBuilder::createForm": use "getForm()->get()" or "getFormView()[]".');
         }
 
-        return ($this->form ?? $this->formBuilder)->get($property);
+        return $this->formBuilder->get($property);
     }
 
     /**

@@ -28,7 +28,6 @@ use Ecommit\DoctrineUtils\Paginator\DoctrineORMPaginator;
 use Ecommit\Paginator\PaginatorInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
-use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
@@ -908,10 +907,17 @@ class CrudTest extends AbstractCrudTestCase
     public function testGetDisplaySettingsForm(): void
     {
         $crud = $this->createCrud($this->createValidCrudConfig());
-        $this->assertInstanceOf(Form::class, $crud->getDisplaySettingsForm());
-
         $crud->createView();
         $this->assertInstanceOf(FormView::class, $crud->getDisplaySettingsForm());
+    }
+
+    public function testGetDisplaySettingsFormBeforeCreateView(): void
+    {
+        $crud = $this->createCrud($this->createValidCrudConfig());
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('The object "FormView" of the display settings exists only after the call of the method "Crud::createView".');
+        $crud->getDisplaySettingsForm();
     }
 
     #[DataProvider('getTestRequiredOptionsProvider')]

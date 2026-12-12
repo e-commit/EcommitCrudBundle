@@ -15,7 +15,6 @@ namespace Ecommit\CrudBundle\Crud;
 
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -71,7 +70,6 @@ final class CrudResponseGenerator implements ServiceSubscriberInterface
                 'render_list' => $this->renderCrudView($this->getTemplateName($options['template_generator'], 'list'), $data),
             ]);
         } elseif ($request->query->has('display-settings')) {
-            /** @var FormView $displaySettingsForm */
             $displaySettingsForm = $crud->getDisplaySettingsForm();
             /** @var array{valid: bool, ...<string, mixed>} $vars */
             $vars = $displaySettingsForm->vars;

@@ -200,12 +200,17 @@ class SearchFormBuilderTest extends AbstractCrudTestCase
         $searchFormBuilder = $this->createSearchFormBuilder()
             ->addField('property', TextType::class);
         $this->assertInstanceOf(FormBuilderInterface::class, $searchFormBuilder->getField('property'));
+    }
 
-        $searchFormBuilder->createForm();
-        $this->assertInstanceOf(FormInterface::class, $searchFormBuilder->getField('property'));
+    public function testGetFieldAfterCreateForm(): void
+    {
+        $searchFormBuilder = $this->createSearchFormBuilder()
+            ->addField('property', TextType::class)
+            ->createForm();
 
-        $searchFormBuilder->createFormView();
-        $this->assertInstanceOf(FormView::class, $searchFormBuilder->getField('property'));
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('The method "SearchFormBuilder::getField" cannot be used after the call of the method "SearchFormBuilder::createForm"');
+        $searchFormBuilder->getField('property');
     }
 
     public function testCreateFormColumnNotExists(): void

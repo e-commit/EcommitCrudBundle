@@ -20,7 +20,6 @@ use Ecommit\CrudBundle\Crud\SearchFormBuilder;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntitiesToIdsTransformer;
 use Ecommit\CrudBundle\Form\DataTransformer\Entity\EntityToIdTransformer;
 use Ecommit\CrudBundle\Form\Type\EntityAjaxType;
-use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\ReversedTransformer;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -72,7 +71,6 @@ class EntityAjaxFilter extends AbstractFilter
 
         $builder->addField($property, EntityAjaxType::class, $typeOptions);
 
-        /** @var FormBuilderInterface<mixed> $field */
         $field = $builder->getField($property);
         /** @var array{query_builder: QueryBuilder, identifier: string, max_elements: int, ...} $typeOptions */
         $typeOptions = $field->getOptions();

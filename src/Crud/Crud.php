@@ -970,13 +970,15 @@ final class Crud
     }
 
     /**
-     * Returns the display settings form (FormInterface object before createView or FormView object after createView).
-     *
-     * @return FormInterface<DisplaySettings>|FormView
+     * Returns the view of the display settings form (managed by the CRUD), like getSearchForm.
      */
-    public function getDisplaySettingsForm(): FormInterface|FormView
+    public function getDisplaySettingsForm(): FormView
     {
-        return $this->displaySettingsForm;
+        if ($this->displaySettingsForm instanceof FormView) {
+            return $this->displaySettingsForm;
+        }
+
+        throw new \Exception('The object "FormView" of the display settings exists only after the call of the method "Crud::createView".');
     }
 
     private function createDisplaySettingsForm(): void
