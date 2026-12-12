@@ -31,9 +31,8 @@ final class FiltersPass implements CompilerPassInterface
             $definition = $container->getDefinition($id);
             /** @var class-string<FilterInterface<*, *, *>> $class */
             $class = $container->getParameterBag()->resolveValue($definition->getClass());
-            $name = $class::getName();
 
-            $lazyServicesRefs[$name] = new Reference($id);
+            $lazyServicesRefs[$class] = new Reference($id);
         }
 
         $container->register('ecommit_crud.filters', CrudFilters::class)

@@ -42,11 +42,6 @@ abstract class AbstractFilter implements FilterInterface
     {
     }
 
-    public static function getName(): string
-    {
-        return static::class;
-    }
-
     /**
      * Name of a query parameter. The characters not allowed in a parameter name (e.g. "." of a property path, "-") are
      * replaced by "_".
