@@ -68,7 +68,7 @@ trait CollectionFilterTrait
             return;
         }
 
-        $parameterName = 'value_collection'.str_replace(' ', '', $property);
+        $parameterName = $this->getParameterName('value_collection', $property);
 
         if ($options['multiple']) {
             if (!\is_array($value)) {

@@ -49,7 +49,7 @@ class IntegerFilter extends AbstractFilter
             return;
         }
 
-        $parameterName = 'value_integer_'.str_replace(' ', '', $property);
+        $parameterName = $this->getParameterName('value_integer_', $property);
 
         $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $options['comparator']->value, $parameterName))
             ->setParameter($parameterName, $value);

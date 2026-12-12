@@ -66,8 +66,8 @@ class BooleanFilter extends AbstractFilter
             return;
         }
 
-        $parameterTrueName = 'value_boolean_true_'.str_replace(' ', '', $property);
-        $parameterFalseName = 'value_boolean_false_'.str_replace(' ', '', $property);
+        $parameterTrueName = $this->getParameterName('value_boolean_true_', $property);
+        $parameterFalseName = $this->getParameterName('value_boolean_false_', $property);
 
         if (static::VALUE_TRUE === $value) {
             $conditions = [\sprintf('%s = :%s', $options['search_alias'], $parameterTrueName)];

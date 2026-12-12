@@ -164,6 +164,24 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
+     * Property path ("."), called directly (e.g. by a searcher): the parameter name must be valid in DQL.
+     */
+    public function testParameterNameWithPropertyPath(): void
+    {
+        $this->insertLikeEntities();
+
+        $queryBuilder = $this->em->getRepository(EntityManyToOne::class)->createQueryBuilder('e')->select('e.name');
+        (new TextFilter())->updateQueryBuilder($queryBuilder, 'user.last-name', 'like_a_b', [ // @phpstan-ignore argument.type (Only the used options)
+            'starts_with' => false,
+            'ends_with' => false,
+            'search_alias' => 'e.name',
+        ]);
+
+        $this->assertSame(['like_a_b'], $queryBuilder->getQuery()->getSingleColumnResult());
+        $this->assertNotNull($queryBuilder->getParameter('value_text_user_last_name'));
+    }
+
+    /**
      * @return array<array<mixed>>
      */
     public static function getTestLikeResultsProvider(): array

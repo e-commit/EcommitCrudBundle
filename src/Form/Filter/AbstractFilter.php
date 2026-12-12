@@ -48,6 +48,15 @@ abstract class AbstractFilter implements FilterInterface
     }
 
     /**
+     * Name of a query parameter. The characters not allowed in a parameter name (e.g. "." of a property path, "-") are
+     * replaced by "_".
+     */
+    protected function getParameterName(string $prefix, string $property): string
+    {
+        return $prefix.preg_replace('/[^a-zA-Z0-9_]/', '_', $property);
+    }
+
+    /**
      * @param CommonFilterResolvedOptions $options
      * @param array<string, mixed>        $filterTypeOptions
      *

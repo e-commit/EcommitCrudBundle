@@ -72,7 +72,7 @@ class TextFilter extends AbstractFilter
             return;
         }
 
-        $parameterName = 'value_text_'.str_replace(' ', '', $property);
+        $parameterName = $this->getParameterName('value_text_', $property);
 
         if ($options['starts_with'] && $options['ends_with']) {
             $queryBuilder->andWhere(\sprintf('%s = :%s', $options['search_alias'], $parameterName))

@@ -9,6 +9,8 @@
 A filter must be a class that extends `AbstractFilter` or implements `FilterInterface`:
 * The `buildForm` method adds the filter to the search form (use `$builder->addField()`).
 * The `updateQueryBuilder` method modifies the QueryBuilder according to the value entered in the filter.
+  For the names of the query parameters, use `$this->getParameterName('my_prefix_', $property)` (filter that extends
+  `AbstractFilter`): the characters not allowed in a parameter name (example: `.` of a property path) are replaced.
 * The `configureOptions` method defines the possible options.
 * The `supportsQueryBuilder` method indicates the QueryBuilders accepted by the filter. Example:
 

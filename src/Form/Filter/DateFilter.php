@@ -63,7 +63,7 @@ class DateFilter extends AbstractFilter
             return;
         }
 
-        $parameterName = 'value_date_'.str_replace(' ', '', $property);
+        $parameterName = $this->getParameterName('value_date_', $property);
         // The entered value is a period (a day, a minute or a second)
         [$start, $end] = $this->getPeriod($value, $options['precision']);
 
@@ -83,8 +83,8 @@ class DateFilter extends AbstractFilter
                     ->setParameter($parameterName, $end);
                 break;
             default:
-                $parameterNameInf = 'value_date_inf_'.str_replace(' ', '', $property);
-                $parameterNameSup = 'value_date_sup_'.str_replace(' ', '', $property);
+                $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
+                $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
                 $queryBuilder->andWhere(
                     \sprintf(
                         '%s >= :%s AND %s <= :%s',
