@@ -578,6 +578,22 @@ describe('Test Ajax.sendRequest', function () {
     expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?var1=newValue1&var2=value2')
   })
 
+  ;[
+    ['text', () => 'var1=newValue1&tags[]=a&tags[]=b'],
+    ['String object', () => new String('var1=newValue1&tags[]=a&tags[]=b')], // eslint-disable-line no-new-wrappers
+    ['URLSearchParams', () => new URLSearchParams('var1=newValue1&tags[]=a&tags[]=b')]
+  ].forEach(([type, createQuery]) => {
+    it('Send request with query option as ' + type + ' and override', async function () {
+      await ajax.sendRequest({
+        url: '/goodRequest?var1=value1&var2=value2',
+        query: createQuery(),
+        cache: true
+      })
+
+      expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?var1=newValue1&var2=value2&tags%5B%5D=a&tags%5B%5D=b')
+    })
+  })
+
   it('Send request with cache', async function () {
     const promise = ajax.sendRequest({
       url: '/goodRequest',

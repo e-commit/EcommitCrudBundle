@@ -452,9 +452,20 @@ function resolveUrl (options) {
   const url = new URL(options.url, document.baseURI)
   const searchParams = url.searchParams
 
-  generateParameters([], '', '', options.query).forEach(entry => {
-    searchParams.set(entry[0], entry[1])
-  })
+  // Text ("a=1&b=2") or URLSearchParams: read like a query string. Other object: converted (nested objects and arrays: name[key])
+  const query = options.query
+  const parameters = (typeof query === 'string' || query instanceof String || query instanceof URLSearchParams)
+    ? new URLSearchParams(query.toString())
+    : generateParameters([], '', '', query)
+  const names = []
+  for (const [name, value] of parameters) {
+    if (names.includes(name)) {
+      searchParams.append(name, value) // Repeated name (e.g. "tags[]=a&tags[]=b"): all the values are kept
+    } else {
+      searchParams.set(name, value) // Replaces the parameter of the URL with the same name
+      names.push(name)
+    }
+  }
 
   if (!options.cache && !searchParams.has('_')) {
     searchParams.set('_', Date.now())
