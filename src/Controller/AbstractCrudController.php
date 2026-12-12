@@ -15,8 +15,14 @@ namespace Ecommit\CrudBundle\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
+/**
+ * Type of the query builder of the CRUD (required, like in the Searchers): e.g. "@extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>".
+ *
+ * @template TQueryBuilder of \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|\Ecommit\CrudBundle\Crud\QueryBuilderInterface
+ */
 abstract class AbstractCrudController extends AbstractController
 {
+    /** @use CrudControllerTrait<TQueryBuilder> */
     use CrudControllerTrait;
 
     public static function getSubscribedServices(): array

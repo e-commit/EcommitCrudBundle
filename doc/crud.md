@@ -88,6 +88,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Ecommit\CrudBundle\Controller\AbstractCrudController;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * @extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>
+ */
 class MyCrudController extends AbstractCrudController
 {
     public function __construct(private EntityManagerInterface $em)
@@ -134,6 +137,10 @@ class MyCrudController extends AbstractCrudController
     }
 }
 ```
+
+> **_NOTE:_** PHPStan: as in the Searchers, the type of the query builder of the controller must be declared:
+> `@extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>` (or `@use CrudControllerTrait<...>` with the trait).
+> `$crud->getQueryBuilder()` is then typed in `beforeBuild` and `afterBuild`.
 
 Explanations of getCrudOptions():
 

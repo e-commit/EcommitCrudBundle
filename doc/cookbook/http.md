@@ -16,6 +16,9 @@ use Ecommit\Paginator\ArrayPaginator;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+/**
+ * @extends AbstractCrudController<\Ecommit\CrudBundle\Crud\Http\QueryBuilder>
+ */
 class MyHttpController extends AbstractCrudController
 {
     protected function getCrudOptions(): array

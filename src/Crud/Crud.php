@@ -86,6 +86,11 @@ use Symfony\Component\Validator\Validation;
  *     twig_functions_configuration: TwigFunctionsConfiguration,
  * }
  * @phpstan-type DisplaySettings array{resultsPerPage: int, displayedColumns: array<string>}
+ *
+ * Type of the query builder: declared by the CRUD controller (e.g. "@extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>").
+ * Default value: the 3 possible types (e.g. "Crud" in the function of "setBuildPaginator")
+ *
+ * @template-covariant TQueryBuilder of \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface = \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface
  */
 final class Crud
 {
@@ -369,9 +374,15 @@ final class Crud
         throw new \Exception(\sprintf('The column "%s" does not exist.', $columnId));
     }
 
+    /**
+     * @return TQueryBuilder
+     */
     public function getQueryBuilder(): \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|QueryBuilderInterface
     {
-        return $this->options['query_builder'];
+        /** @var TQueryBuilder $queryBuilder Type declared by the user of the CRUD */
+        $queryBuilder = $this->options['query_builder'];
+
+        return $queryBuilder;
     }
 
     /**

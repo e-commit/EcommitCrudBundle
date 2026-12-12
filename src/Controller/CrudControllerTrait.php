@@ -22,6 +22,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * @phpstan-import-type CrudOptions from Crud
  * @phpstan-import-type CrudResponseGeneratorOptions from CrudResponseGenerator
+ *
+ * Type of the query builder of the CRUD (required, like in the Searchers): e.g. "@extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>"
+ *
+ * @template TQueryBuilder of \Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder|\Ecommit\CrudBundle\Crud\QueryBuilderInterface
  */
 trait CrudControllerTrait
 {
@@ -42,10 +46,15 @@ trait CrudControllerTrait
 
     /**
      * @param CrudOptions $options
+     *
+     * @return Crud<TQueryBuilder>
      */
     final protected function createCrud(array $options): Crud
     {
-        return $this->container->get(CrudFactory::class)->create($options);
+        /** @var Crud<TQueryBuilder> $crud Type of the query builder declared by the controller */
+        $crud = $this->container->get(CrudFactory::class)->create($options);
+
+        return $crud;
     }
 
     public function getCrudResponse(): Response
@@ -75,6 +84,7 @@ trait CrudControllerTrait
     }
 
     /**
+     * @param Crud<TQueryBuilder>  $crud
      * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
@@ -85,6 +95,7 @@ trait CrudControllerTrait
     }
 
     /**
+     * @param Crud<TQueryBuilder>  $crud
      * @param array<string, mixed> $data
      *
      * @return array<string, mixed>

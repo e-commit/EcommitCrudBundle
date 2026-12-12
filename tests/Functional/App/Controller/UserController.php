@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Translation\TranslatableMessage;
 
+/**
+ * @extends AbstractCrudController<\Doctrine\ORM\QueryBuilder>
+ */
 class UserController extends AbstractCrudController
 {
     public function __construct(private EntityManagerInterface $em)
