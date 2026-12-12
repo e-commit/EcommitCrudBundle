@@ -19,8 +19,8 @@ namespace Ecommit\CrudBundle\Form\Filter;
 enum Comparator: string
 {
     case GreaterThan = '>';
-    case GreaterEqual = '>=';
-    case SmallerThan = '<';
-    case SmallerEqual = '<=';
+    case GreaterThanOrEqual = '>=';
+    case LessThan = '<';
+    case LessThanOrEqual = '<=';
     case Equal = '=';
 }

@@ -83,7 +83,7 @@ See also the [general options](#general-options-for-all-filters)
 
 **Precision**: the entered value is a period (a day, a minute or a second), from its start (included) to the start of the
 next period (excluded). Example with `DatePrecision::Minute` and 13:10 entered: `Equal` finds from 13:10:00 to 13:11:00
-(excluded), `GreaterEqual` from 13:10:00, `GreaterThan` from 13:11:00, `SmallerEqual` before 13:11:00 and `SmallerThan`
+(excluded), `GreaterThanOrEqual` from 13:10:00, `GreaterThan` from 13:11:00, `LessThanOrEqual` before 13:11:00 and `LessThan`
 before 13:10:00. The fractions of seconds are therefore in the period (example: 13:10:59.5). The seconds of a default value
 are ignored.
 
@@ -108,7 +108,7 @@ Example:
 
 ```php
 $builder->addFilter('createdAt', DateFilter::class, [
-    'comparator' => Comparator::GreaterEqual,
+    'comparator' => Comparator::GreaterThanOrEqual,
     'precision' => DatePrecision::Second,
 ]);
 ```
@@ -250,8 +250,7 @@ See also the [general options](#general-options-for-all-filters)
 
 | Option | Description | Required  | Default value |
 | ------ | ----------- | --------| ----------------- |
-| starts_with | If `true`, uses the "starts with" filter | No | false |
-| ends_with | If `true`, uses the "ends with" filter | No | false |
+| match | Matching of the search term: value of the `Ecommit\CrudBundle\Form\Filter\TextMatch` enum: `Contains` (`LIKE %term%`), `StartsWith` (`LIKE term%`), `EndsWith` (`LIKE %term`) or `Exact` (`= term`) | No | `TextMatch::Contains` |
 | min_length | If defined, minimum length of the search term | No | null |
 | max_length | If defined, maximum length of the search term. If the `autovalidate` option is disabled, a longer term is ignored (no filter applied) | No | 255 |
 | type | Symfony form "type" to use | No | Symfony\Component\Form\Extension\Core\Type\TextType |

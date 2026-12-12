@@ -21,15 +21,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * @phpstan-type TextFilterOptions array{
- *     starts_with?: bool,
- *     ends_with?: bool,
+ *     match?: TextMatch,
  *     min_length?: int<0, max>|null,
  *     max_length?: int<1, max>|null,
  *     type?: class-string<FormTypeInterface<*>>,
  * }
  * @phpstan-type TextFilterResolvedOptions array{
- *     starts_with: bool,
- *     ends_with: bool,
+ *     match: TextMatch,
  *     min_length: int<0, max>|null,
  *     max_length: int<1, max>|null,
  *     type: class-string<FormTypeInterface<*>>,
@@ -74,16 +72,21 @@ class TextFilter extends AbstractFilter
 
         $parameterName = $this->getParameterName('value_text_', $property);
 
-        if ($options['starts_with'] && $options['ends_with']) {
+        if (TextMatch::Exact === $options['match']) {
             $queryBuilder->andWhere(\sprintf('%s = :%s', $options['search_alias'], $parameterName))
                 ->setParameter($parameterName, $value);
-        } else {
-            $after = (true === $options['starts_with']) ? '' : '%';
-            $before = (true === $options['ends_with']) ? '' : '%';
-            $like = $after.$this->escapeLike($queryBuilder, $value).$before;
-            $queryBuilder->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $options['search_alias'], $parameterName, self::LIKE_ESCAPE_CHAR))
-                ->setParameter($parameterName, $like);
+
+            return;
         }
+
+        $escapedValue = $this->escapeLike($queryBuilder, $value);
+        $like = match ($options['match']) {
+            TextMatch::StartsWith => $escapedValue.'%',
+            TextMatch::EndsWith => '%'.$escapedValue,
+            TextMatch::Contains => '%'.$escapedValue.'%',
+        };
+        $queryBuilder->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $options['search_alias'], $parameterName, self::LIKE_ESCAPE_CHAR))
+            ->setParameter($parameterName, $like);
     }
 
     public function supportsQueryBuilder(object $queryBuilder): bool
@@ -108,14 +111,12 @@ class TextFilter extends AbstractFilter
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'starts_with' => false,
-            'ends_with' => false,
+            'match' => TextMatch::Contains,
             'min_length' => null,
             'max_length' => 255,
             'type' => TextType::class,
         ]);
-        $resolver->setAllowedTypes('starts_with', 'bool');
-        $resolver->setAllowedTypes('ends_with', 'bool');
+        $resolver->setAllowedTypes('match', TextMatch::class);
         $resolver->setAllowedTypes('min_length', ['null', 'int']);
         $resolver->setAllowedValues('min_length', static fn (?int $value): bool => null === $value || $value >= 0);
         $resolver->setAllowedTypes('max_length', ['null', 'int']);

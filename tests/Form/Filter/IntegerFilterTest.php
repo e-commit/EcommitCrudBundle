@@ -56,23 +56,23 @@ class IntegerFilterTest extends AbstractFilterTestCase
         return [
             // Null value
             [null, Comparator::GreaterThan, '', null, []],
-            [null, Comparator::GreaterEqual, '', null, []],
-            [null, Comparator::SmallerThan, '', null, []],
-            [null, Comparator::SmallerEqual, '', null, []],
+            [null, Comparator::GreaterThanOrEqual, '', null, []],
+            [null, Comparator::LessThan, '', null, []],
+            [null, Comparator::LessThanOrEqual, '', null, []],
             [null, Comparator::Equal, '', null, []],
 
             // String value
             ['5', Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            ['5', Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::GreaterThanOrEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::LessThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            ['5', Comparator::LessThanOrEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
             ['5', Comparator::Equal, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
 
             // Int value
             [5, Comparator::GreaterThan, '5', 'e.name > :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, Comparator::GreaterEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, Comparator::SmallerThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
-            [5, Comparator::SmallerEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::GreaterThanOrEqual, '5', 'e.name >= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::LessThan, '5', 'e.name < :value_integer_propertyName', ['value_integer_propertyName' => '5']],
+            [5, Comparator::LessThanOrEqual, '5', 'e.name <= :value_integer_propertyName', ['value_integer_propertyName' => '5']],
             [5, Comparator::Equal, '5', 'e.name = :value_integer_propertyName', ['value_integer_propertyName' => '5']],
         ];
     }

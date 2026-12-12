@@ -299,7 +299,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('name', Filter\TextFilter::class, [
-            'starts_with' => true,
+            'match' => Filter\TextMatch::StartsWith,
         ]);
 
         $builder->addFilter('nameEmpty', Filter\NullFilter::class, [
@@ -312,7 +312,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('purchaseBeginningDate', Filter\DateFilter::class, [
-            'comparator' => Filter\Comparator::GreaterEqual,
+            'comparator' => Filter\Comparator::GreaterThanOrEqual,
             'column_id' => 'purchase_date',
             'type_options' => [
                 'label' => 'Purchase date - From'
@@ -320,7 +320,7 @@ class CarSearcher extends AbstractSearcher
         ]);
 
         $builder->addFilter('purchaseEndDate', Filter\DateFilter::class, [
-            'comparator' => Filter\Comparator::SmallerEqual,
+            'comparator' => Filter\Comparator::LessThanOrEqual,
             'column_id' => 'purchase_date',
             'type_options' => [
                 'label' => 'Purchase date - To'

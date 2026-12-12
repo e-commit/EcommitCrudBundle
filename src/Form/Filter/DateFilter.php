@@ -69,10 +69,10 @@ class DateFilter extends AbstractFilter
         [$start, $next] = $this->getPeriod($value, $options['precision']);
 
         [$operator, $parameterValue] = match ($options['comparator']) {
-            Comparator::GreaterEqual => ['>=', $start], // From the start of the period
-            Comparator::SmallerThan => ['<', $start], // Before the period
+            Comparator::GreaterThanOrEqual => ['>=', $start], // From the start of the period
+            Comparator::LessThan => ['<', $start], // Before the period
             Comparator::GreaterThan => ['>=', $next], // After the period
-            Comparator::SmallerEqual => ['<', $next], // Until the end of the period
+            Comparator::LessThanOrEqual => ['<', $next], // Until the end of the period
             Comparator::Equal => [null, null], // In the period
         };
 

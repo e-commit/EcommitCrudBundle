@@ -15,6 +15,7 @@ namespace Ecommit\CrudBundle\Tests\Form\Filter;
 
 use Doctrine\ORM\QueryBuilder;
 use Ecommit\CrudBundle\Form\Filter\TextFilter;
+use Ecommit\CrudBundle\Form\Filter\TextMatch;
 use Ecommit\CrudBundle\Form\Type\SearchFormType;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\EntityManyToOne;
 use Ecommit\CrudBundle\Tests\Functional\App\Entity\Tag;
@@ -31,12 +32,11 @@ class TextFilterTest extends AbstractFilterTestCase
      * @param array<string, mixed> $parametersExpected
      */
     #[DataProvider('getTestViewAndQueryBuilderProvider')]
-    public function testViewAndQueryBuilder(?string $modelData, bool $startsWith, bool $endsWith, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
+    public function testViewAndQueryBuilder(?string $modelData, TextMatch $match, string $expectedViewData, ?string $whereExpected, array $parametersExpected): void
     {
         $crud = $this->createCrud($this->createCrudConfig('e.name', $modelData));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
-            'starts_with' => $startsWith,
-            'ends_with' => $endsWith,
+            'match' => $match,
         ]);
         $view = $this->createFormAndGetFormView($crud);
 
@@ -52,28 +52,28 @@ class TextFilterTest extends AbstractFilterTestCase
     {
         return [
             // Null value
-            [null, false, false, '', null, []],
-            [null, false, true, '', null, []],
-            [null, true, false, '', null, []],
-            [null, true, true, '', null, []],
+            [null, TextMatch::Contains, '', null, []],
+            [null, TextMatch::EndsWith, '', null, []],
+            [null, TextMatch::StartsWith, '', null, []],
+            [null, TextMatch::Exact, '', null, []],
 
             // Empty value
-            ['', false, false, '', null, []],
-            ['', false, true, '', null, []],
-            ['', true, false, '', null, []],
-            ['', true, true, '', null, []],
+            ['', TextMatch::Contains, '', null, []],
+            ['', TextMatch::EndsWith, '', null, []],
+            ['', TextMatch::StartsWith, '', null, []],
+            ['', TextMatch::Exact, '', null, []],
 
             // Not empty value
-            ['val', false, false, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val%']],
-            ['val', false, true, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val']],
-            ['val', true, false, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => 'val%']],
-            ['val', true, true, 'val', 'e.name = :value_text_propertyName', ['value_text_propertyName' => 'val']],
+            ['val', TextMatch::Contains, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val%']],
+            ['val', TextMatch::EndsWith, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val']],
+            ['val', TextMatch::StartsWith, 'val', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => 'val%']],
+            ['val', TextMatch::Exact, 'val', 'e.name = :value_text_propertyName', ['value_text_propertyName' => 'val']],
 
             // Escape
-            ['v%a_l', false, false, 'v%a_l', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%v!%a!_l%']],
-            ['v!a\l', false, false, 'v!a\l', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%v!!a\l%']],
-            ['val\\', false, false, 'val\\', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val\\%']],
-            ['v%a_l', true, true, 'v%a_l', 'e.name = :value_text_propertyName', ['value_text_propertyName' => 'v%a_l']],
+            ['v%a_l', TextMatch::Contains, 'v%a_l', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%v!%a!_l%']],
+            ['v!a\l', TextMatch::Contains, 'v!a\l', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%v!!a\l%']],
+            ['val\\', TextMatch::Contains, 'val\\', "e.name LIKE :value_text_propertyName ESCAPE '!'", ['value_text_propertyName' => '%val\\%']],
+            ['v%a_l', TextMatch::Exact, 'v%a_l', 'e.name = :value_text_propertyName', ['value_text_propertyName' => 'v%a_l']],
         ];
     }
 
@@ -86,7 +86,7 @@ class TextFilterTest extends AbstractFilterTestCase
     }
 
     /**
-     * @param array{starts_with?: bool, ends_with?: bool, max_length?: int<1, max>|null} $options
+     * @param array{match?: TextMatch, max_length?: int<1, max>|null} $options
      */
     #[DataProvider('getTestMaxLengthWithoutValidationProvider')]
     public function testMaxLengthWithoutValidation(string $value, array $options, bool $filterExpected): void
@@ -111,7 +111,7 @@ class TextFilterTest extends AbstractFilterTestCase
         return [
             [str_repeat('é', 255), [], true],
             [str_repeat('é', 256), [], false],
-            [str_repeat('é', 256), ['starts_with' => true, 'ends_with' => true], false],
+            [str_repeat('é', 256), ['match' => TextMatch::Exact], false],
             ['éé', ['max_length' => 2], true],
             ['ééé', ['max_length' => 2], false],
             [str_repeat('é', 256), ['max_length' => 300], true],
@@ -123,14 +123,13 @@ class TextFilterTest extends AbstractFilterTestCase
      * @param array<string> $expectedNames
      */
     #[DataProvider('getTestLikeResultsProvider')]
-    public function testLikeResults(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
+    public function testLikeResults(string $value, TextMatch $match, array $expectedNames): void
     {
         $this->insertLikeEntities();
 
         $crud = $this->createCrud($this->createCrudConfig('e.name', $value));
         $this->getSearchFormBuilder($crud)->addFilter('propertyName', TextFilter::class, [
-            'starts_with' => $startsWith,
-            'ends_with' => $endsWith,
+            'match' => $match,
         ]);
         $crud->build();
 
@@ -145,7 +144,7 @@ class TextFilterTest extends AbstractFilterTestCase
      * @param array<string> $expectedNames
      */
     #[DataProvider('getTestLikeResultsProvider')]
-    public function testLikeResultsWithDbalQueryBuilder(string $value, bool $startsWith, bool $endsWith, array $expectedNames): void
+    public function testLikeResultsWithDbalQueryBuilder(string $value, TextMatch $match, array $expectedNames): void
     {
         $this->insertLikeEntities();
 
@@ -153,8 +152,7 @@ class TextFilterTest extends AbstractFilterTestCase
             ->select('e.name')
             ->from('entity_many_to_one', 'e');
         (new TextFilter())->updateQueryBuilder($queryBuilder, 'propertyName', $value, [ // @phpstan-ignore argument.type (Only the used options)
-            'starts_with' => $startsWith,
-            'ends_with' => $endsWith,
+            'match' => $match,
             'search_alias' => 'e.name',
         ]);
 
@@ -172,8 +170,7 @@ class TextFilterTest extends AbstractFilterTestCase
 
         $queryBuilder = $this->em->getRepository(EntityManyToOne::class)->createQueryBuilder('e')->select('e.name');
         (new TextFilter())->updateQueryBuilder($queryBuilder, 'user.last-name', 'like_a_b', [ // @phpstan-ignore argument.type (Only the used options)
-            'starts_with' => false,
-            'ends_with' => false,
+            'match' => TextMatch::Contains,
             'search_alias' => 'e.name',
         ]);
 
@@ -187,15 +184,15 @@ class TextFilterTest extends AbstractFilterTestCase
     public static function getTestLikeResultsProvider(): array
     {
         return [
-            ['like_a_b', false, false, ['like_a_b']],
-            ['like_50%', false, false, ['like_50%']],
-            ['like_a!b', false, false, ['like_a!b']],
-            ['like_c:\\', false, false, ['like_c:\x']],
-            ['like_c:\\', true, false, ['like_c:\x']],
-            ['like_', true, false, ['like_50%', 'like_500', 'like_a!b', 'like_a_b', 'like_axb', 'like_c:\x']],
-            ['%', false, false, ['like_50%']],
-            ['_', false, false, ['like_50%', 'like_500', 'like_a!b', 'like_a_b', 'like_axb', 'like_c:\x']],
-            ['a_b', false, true, ['like_a_b']],
+            ['like_a_b', TextMatch::Contains, ['like_a_b']],
+            ['like_50%', TextMatch::Contains, ['like_50%']],
+            ['like_a!b', TextMatch::Contains, ['like_a!b']],
+            ['like_c:\\', TextMatch::Contains, ['like_c:\x']],
+            ['like_c:\\', TextMatch::StartsWith, ['like_c:\x']],
+            ['like_', TextMatch::StartsWith, ['like_50%', 'like_500', 'like_a!b', 'like_a_b', 'like_axb', 'like_c:\x']],
+            ['%', TextMatch::Contains, ['like_50%']],
+            ['_', TextMatch::Contains, ['like_50%', 'like_500', 'like_a!b', 'like_a_b', 'like_axb', 'like_c:\x']],
+            ['a_b', TextMatch::EndsWith, ['like_a_b']],
         ];
     }
 
@@ -241,7 +238,7 @@ class TextFilterTest extends AbstractFilterTestCase
             [['max_length' => 0]],
             [['max_length' => '255']],
             [['min_length' => -1]],
-            [['starts_with' => 'yes']],
+            [['match' => 'yes']],
             [['type' => \DateTime::class]],
             [['required' => 1]],
             [['label' => 5]],

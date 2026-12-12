@@ -85,15 +85,15 @@ class DateFilterTest extends AbstractFilterTestCase
         $data = [
             // Null value
             [null, DatePrecision::Day, Comparator::GreaterThan, '', null, []],
-            [null, DatePrecision::Day, Comparator::GreaterEqual, '', null, []],
-            [null, DatePrecision::Day, Comparator::SmallerThan, '', null, []],
-            [null, DatePrecision::Day, Comparator::SmallerEqual, '', null, []],
+            [null, DatePrecision::Day, Comparator::GreaterThanOrEqual, '', null, []],
+            [null, DatePrecision::Day, Comparator::LessThan, '', null, []],
+            [null, DatePrecision::Day, Comparator::LessThanOrEqual, '', null, []],
             [null, DatePrecision::Day, Comparator::Equal, '', null, []],
 
             [null, DatePrecision::Minute, Comparator::GreaterThan, '', null, []],
-            [null, DatePrecision::Minute, Comparator::GreaterEqual, '', null, []],
-            [null, DatePrecision::Minute, Comparator::SmallerThan, '', null, []],
-            [null, DatePrecision::Minute, Comparator::SmallerEqual, '', null, []],
+            [null, DatePrecision::Minute, Comparator::GreaterThanOrEqual, '', null, []],
+            [null, DatePrecision::Minute, Comparator::LessThan, '', null, []],
+            [null, DatePrecision::Minute, Comparator::LessThanOrEqual, '', null, []],
             [null, DatePrecision::Minute, Comparator::Equal, '', null, []],
 
             [null, DatePrecision::Second, Comparator::Equal, '', null, []],
@@ -103,19 +103,19 @@ class DateFilterTest extends AbstractFilterTestCase
         foreach ([new \DateTimeImmutable('2021-04-01 13:10:20'), new \DateTime('2021-04-01 13:10:20')] as $inputDate) {
             $data = array_merge($data, [
                 [$inputDate, DatePrecision::Day, Comparator::GreaterThan, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
-                [$inputDate, DatePrecision::Day, Comparator::GreaterEqual, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::SmallerThan, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::SmallerEqual, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
+                [$inputDate, DatePrecision::Day, Comparator::GreaterThanOrEqual, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::LessThan, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::LessThanOrEqual, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
                 [$inputDate, DatePrecision::Day, Comparator::Equal, '2021-04-01', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-02']],
 
                 [$inputDate, DatePrecision::Minute, Comparator::GreaterThan, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::GreaterEqual, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::SmallerThan, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::SmallerEqual, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::GreaterThanOrEqual, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::LessThan, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::LessThanOrEqual, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
                 [$inputDate, DatePrecision::Minute, Comparator::Equal, '2021-04-01T13:10', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:00', 'value_date_sup_propertyName' => '2021-04-01 13:11:00']],
 
                 [$inputDate, DatePrecision::Second, Comparator::GreaterThan, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:21']],
-                [$inputDate, DatePrecision::Second, Comparator::SmallerThan, '2021-04-01T13:10:20', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, DatePrecision::Second, Comparator::LessThan, '2021-04-01T13:10:20', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
                 [$inputDate, DatePrecision::Second, Comparator::Equal, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:21']],
             ]);
         }
@@ -211,10 +211,10 @@ class DateFilterTest extends AbstractFilterTestCase
         // Row 5: fraction of second at the end of the period
         return [
             [Comparator::Equal, [2, 3, 5]],
-            [Comparator::GreaterEqual, [2, 3, 4, 5]],
+            [Comparator::GreaterThanOrEqual, [2, 3, 4, 5]],
             [Comparator::GreaterThan, [4]],
-            [Comparator::SmallerEqual, [1, 2, 3, 5]],
-            [Comparator::SmallerThan, [1]],
+            [Comparator::LessThanOrEqual, [1, 2, 3, 5]],
+            [Comparator::LessThan, [1]],
         ];
     }
 
