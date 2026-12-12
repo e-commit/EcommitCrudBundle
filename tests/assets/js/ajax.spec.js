@@ -10,6 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as fetchMock from './fetch-mock.js'
 import * as ajax from '@e-commit/crud-bundle/js/ajax.js'
+import '@e-commit/crud-bundle/js/ajax.js?second-copy' // Other instance of the module (e.g. two builds on the same page)
 import * as callbackManager from '@e-commit/crud-bundle/js/callback-manager.js'
 import wait from './wait.js'
 import { fakeJQuery, off, on } from './dom.js'
@@ -1467,6 +1468,15 @@ describe('Test Ajax.click', function () {
     }, 500)
 
     expect(fetchMock.requests.mostRecent().url).toMatch('/goodRequest')
+  })
+
+  it('Send auto-request with button and two copies of the module (e.g. two builds): one request', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="ajax-click" id="buttonToTest" data-ec-crud-ajax-url="/goodRequest">Go !</button>')
+
+    document.querySelector('#buttonToTest').click()
+    await wait(() => false, 500)
+
+    expect(fetchMock.requests.count()).toBe(1)
   })
 
   it('Send auto-request with button and child', async function () {

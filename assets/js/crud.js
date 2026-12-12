@@ -16,7 +16,16 @@ const ready = (callback) => {
   else document.addEventListener('DOMContentLoaded', callback)
 }
 
+// The listeners are added by only one copy of the module (e.g. two builds on the same page): otherwise each click would
+// be handled twice (two requests)
+const LISTENERS_KEY = Symbol.for('ecommit.crudbundle.crud.listeners')
+
 ready(function () {
+  if (globalThis[LISTENERS_KEY] === true) {
+    return
+  }
+  globalThis[LISTENERS_KEY] = true
+
   document.addEventListener('submit', function (event) {
     if (event.target.matches('form[data-ec-crud-toggle="search-form"]')) {
       onSubmitCrudSearchForm(event)

@@ -16,7 +16,8 @@ const sentRequests = []
 let originalFetch = null
 
 export const requests = {
-  mostRecent: () => sentRequests.at(-1)
+  mostRecent: () => sentRequests.at(-1),
+  count: () => sentRequests.length
 }
 
 export function install () {
