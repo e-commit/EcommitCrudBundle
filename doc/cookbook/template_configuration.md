@@ -1,7 +1,8 @@
 # Default configuration of the CRUD templates
 
 It is possible to define the default options of the following Twig functions:
-* paginator_links (cannot be defined for a CRUD: use crud_paginator_links instead. An exception is thrown)
+* paginator_links (cannot be defined for a CRUD: use crud_paginator_links instead. An exception is thrown). Its options
+  also apply to crud_paginator_links, except `page_parameter`: the CRUD always reads the `page` parameter of the URL
 * crud_paginator_links
 * crud_th
 * crud_td

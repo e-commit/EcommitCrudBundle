@@ -17,6 +17,7 @@ use Ecommit\CrudBundle\Crud\Crud;
 use Ecommit\Paginator\PaginatorInterface;
 use Symfony\Component\Form\FormRendererInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Service\ResetInterface;
@@ -475,6 +476,7 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
      *
      * @param PaginatorLinksOptions $options Options: see "paginatorLinks" method, except:
      *                                       * ajax_options: Ajax options. Ajax is always used: by default, the list of the CRUD is updated
+     *                                       * page_parameter: cannot be changed (the CRUD reads the "page" parameter)
      */
     public function crudPaginatorLinks(Environment $environment, Crud $crud, array $options = []): string
     {
@@ -484,6 +486,11 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
 
         /** @var PaginatorLinksOptions $options */
         $options = $this->buildOptions('crud_paginator_links', $options, $crud);
+        if ('page' !== ($options['page_parameter'] ?? 'page')) {
+            throw new InvalidOptionsException('The "page_parameter" option cannot be changed in "crud_paginator_links": the CRUD reads the "page" parameter of the URL.');
+        }
+        // The "page_parameter" of the configuration of "paginator_links" (for the other paginators) is not used
+        $options['page_parameter'] = 'page';
 
         return $this->renderPaginatorLinks($environment, $crud->getPaginator(), $crud->getRouteName(), $crud->getRouteParameters(), $options, '#'.$crud->getListDivId());
     }

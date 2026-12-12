@@ -497,6 +497,49 @@ class CrudExtensionTest extends KernelTestCase
         $this->assertSame($expected, $result);
     }
 
+    /**
+     * The CRUD reads the "page" parameter: the "page_parameter" of the configuration of "paginator_links" is not used.
+     */
+    public function testCrudPaginatorLinksIgnoresPageParameterOfPaginatorLinksConfiguration(): void
+    {
+        $crudExtension = new CrudExtension(
+            self::getContainer()->get('twig.form.renderer'),
+            '@EcommitCrud/Theme/base.html.twig',
+            '@EcommitCrud/IconTheme/base.html.twig',
+            ['paginator_links' => ['page_parameter' => 'p']],
+        );
+
+        $result = $crudExtension->crudPaginatorLinks($this->environment, $this->createCrudWithPaginator(), ['max_pages_before' => 1, 'max_pages_after' => 1]);
+
+        $this->assertStringContainsString('href="/user?page=2"', $result);
+        $this->assertStringNotContainsString('?p=', $result);
+    }
+
+    public function testCrudPaginatorLinksWithPageParameter(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+        $this->expectExceptionMessage('The "page_parameter" option cannot be changed in "crud_paginator_links"');
+
+        $this->crudExtension->crudPaginatorLinks($this->environment, $this->createCrudWithPaginator(), ['page_parameter' => 'p']);
+    }
+
+    private function createCrudWithPaginator(): Crud
+    {
+        $crud = $this->getMockBuilder(Crud::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getListDivId', 'getPaginator', 'getRouteName', 'getRouteParameters', 'getTwigFunctionConfiguration'])
+            ->getMock(); // @phpstan-ignore method.unresolvableReturnType (Final class, see BypassFinals)
+        /** @var MockObject $crudMock */
+        $crudMock = $crud;
+        $crudMock->method('getListDivId')->willReturn('myId');
+        $crudMock->method('getPaginator')->willReturn(new ArrayPaginator(['max_per_page' => 5, 'data' => range(1, 100), 'page' => 1]));
+        $crudMock->method('getRouteName')->willReturn('user_crud');
+        $crudMock->method('getRouteParameters')->willReturn([]);
+        $crudMock->method('getTwigFunctionConfiguration')->willReturn([]);
+
+        return $crud;
+    }
+
     public function testCrudPaginatorLinksWithoutPaginator(): void
     {
         $crud = $this->getMockBuilder(Crud::class)
