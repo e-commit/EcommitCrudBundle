@@ -528,7 +528,9 @@ final class Crud
             }
             $searchForm = $searchFormBuilder->getForm();
             $searchForm->handleRequest($request);
-            if ($searchForm->isSubmitted() && $searchForm->isValid() && false !== $this->options['build_paginator']) {
+            // Also without automatic paginator ("build_paginator" option): the search is applied to the query builder used by
+            // the paginator of the application
+            if ($searchForm->isSubmitted() && $searchForm->isValid()) {
                 $this->displayResults = true;
                 $this->sessionValues = $this->sessionValues->setSearchFormSubmittedAndValid(true);
                 $searchFormData = $searchForm->getData();

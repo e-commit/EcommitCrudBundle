@@ -1175,6 +1175,31 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame($expectedLastName, $searchFormData->user->lastName);
     }
 
+    public function testProcessSearchFormWithoutPaginator(): void
+    {
+        $crud = static::getContainer()->get('ecommit_crud.factory')->create(
+            $this->createValidCrudConfig()->createSearchForm(new NestedSearcher())->setBuildPaginator(false)->getOptions()
+        );
+
+        $formName = 'crud_search_session_name';
+        $request = $this->getCurrentRequest();
+        $request->setMethod('POST');
+        $request->request->set($formName, [
+            'user' => ['lastName' => 'value'],
+            '_token' => static::getContainer()->get('security.csrf.token_manager')->getToken($formName)->getValue(),
+        ]);
+
+        $crud->processSearchForm();
+        $crud->build();
+
+        // The search is saved and applied to the query builder (used by the paginator of the application)
+        $this->assertTrue($crud->getSessionValues()->isSearchFormSubmittedAndValid());
+        /** @var QueryBuilder $queryBuilder */
+        $queryBuilder = $crud->getQueryBuilder();
+        $this->assertSame('value', $queryBuilder->getParameter('lastName')?->getValue());
+        $this->assertNull($crud->getPaginator());
+    }
+
     /**
      * @return array<array<mixed>>
      */
