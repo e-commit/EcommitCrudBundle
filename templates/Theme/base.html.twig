@@ -143,7 +143,7 @@
 
 {% block display_settings -%}
     {% if crud.displayResults -%}
-        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-crud-list-id': crud.listDivId} -%}
+        {% set display_settings_container_attributes = {'data-ec-crud-toggle': 'display-settings', 'id': 'ec-crud-display-settings-'~crud.sessionName, 'data-ec-crud-list-id': crud.listDivId} -%}
         {% if modal -%}
             {{- block('display_settings_button_modal', template_name) -}}
             {{- block('display_settings_container_modal', template_name) -}}
@@ -160,13 +160,13 @@
 {%- endblock %}
 
 {% block display_settings_button_without_modal -%}
-    {% set button_attr = {'data-modal': '0'} -%}
+    {% set button_attr = {'data-ec-crud-modal': '0'} -%}
     {{ block('display_settings_button', template_name) }}
 {%- endblock %}
 
 {% block display_settings_button -%}
     {% set display_settings_text = display_settings_text|default('display_settings.title'|trans({}, 'EcommitCrudBundle')) -%}
-    {% set button_attr = button_attr|default([])|merge({'data-ec-crud-toggle': 'display-settings-button', 'data-display-settings': 'ec-crud-display-settings-'~crud.sessionName}) -%}
+    {% set button_attr = button_attr|default([])|merge({'data-ec-crud-toggle': 'display-settings-button', 'data-ec-crud-display-settings': 'ec-crud-display-settings-'~crud.sessionName}) -%}
     <button{% with { attr: button_attr } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ crud_icon('display_settings') }} {{ display_settings_text }}
     </button>
@@ -178,7 +178,7 @@
 {%- endblock %}
 
 {% block display_settings_container_without_modal -%}
-    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({'data-modal': '0', 'style': 'display: none;'}) -%}
+    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({'data-ec-crud-modal': '0', 'hidden': true}) -%}
     <div{% with { attr: display_settings_container_attributes } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ block('display_settings_content_without_modal', template_name) }}
     </div>

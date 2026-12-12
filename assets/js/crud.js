@@ -63,8 +63,8 @@ function onSubmitCrudSearchForm (event) {
   event.preventDefault()
 
   const form = event.target
-  const searchContainer = getElement('#' + form.getAttribute('data-crud-search-id'))
-  const listContainer = getElement('#' + form.getAttribute('data-crud-list-id'))
+  const searchContainer = getElement('#' + form.getAttribute('data-ec-crud-search-id'))
+  const listContainer = getElement('#' + form.getAttribute('data-ec-crud-list-id'))
 
   sendForm(form, {
     responseDataType: 'json',
@@ -77,8 +77,8 @@ function onSubmitCrudSearchForm (event) {
 
 function onResetCrudSearchForm (event) {
   const button = event.target.closest('button[data-ec-crud-toggle="search-reset"]')
-  const searchContainer = getElement('#' + button.getAttribute('data-crud-search-id'))
-  const listContainer = getElement('#' + button.getAttribute('data-crud-list-id'))
+  const searchContainer = getElement('#' + button.getAttribute('data-ec-crud-search-id'))
+  const listContainer = getElement('#' + button.getAttribute('data-ec-crud-list-id'))
 
   click(button, {
     responseDataType: 'json',
@@ -91,8 +91,8 @@ function onResetCrudSearchForm (event) {
 
 function onCrudDisplaySettingsOpen (event) {
   const button = event.target.closest('button[data-ec-crud-toggle="display-settings-button"]')
-  const displaySettingsContainer = getElement('#' + button.getAttribute('data-display-settings'))
-  const isModal = displaySettingsContainer.getAttribute('data-modal') === '1'
+  const displaySettingsContainer = getElement('#' + button.getAttribute('data-ec-crud-display-settings'))
+  const isModal = displaySettingsContainer.getAttribute('data-ec-crud-modal') === '1'
 
   if (isModal) {
     openDisplaySettings(displaySettingsContainer)
@@ -100,7 +100,7 @@ function onCrudDisplaySettingsOpen (event) {
     return
   }
 
-  if (displaySettingsContainer.offsetWidth > 0 && displaySettingsContainer.offsetHeight > 0) { // is visible ?
+  if (!displaySettingsContainer.hidden) {
     closeDisplaySettings(displaySettingsContainer)
   } else {
     openDisplaySettings(displaySettingsContainer)
@@ -124,12 +124,12 @@ function onCrudDisplaySettingsUncheckAllColumns (event) {
 function onCrudDisplaySettingsReset (event) {
   const button = event.target.closest('button[data-ec-crud-toggle="display-settings-reset"]')
   const displaySettingsContainer = button.parentNode.closest('div[data-ec-crud-toggle="display-settings"]')
-  const listContainer = getElement('#' + displaySettingsContainer.getAttribute('data-crud-list-id'))
+  const listContainer = getElement('#' + displaySettingsContainer.getAttribute('data-ec-crud-list-id'))
 
   closeDisplaySettings(displaySettingsContainer)
 
   sendRequest({
-    url: button.getAttribute('data-reset-url'),
+    url: button.getAttribute('data-ec-crud-reset-url'),
     update: listContainer
   }).catch((error) => console.error(error))
 }
@@ -139,7 +139,7 @@ function onCrudDisplaySettingsSubmit (event) {
   const form = event.target
 
   const displaySettingsContainer = form.parentNode.closest('div[data-ec-crud-toggle="display-settings"]')
-  const listContainer = getElement('#' + displaySettingsContainer.getAttribute('data-crud-list-id'))
+  const listContainer = getElement('#' + displaySettingsContainer.getAttribute('data-ec-crud-list-id'))
 
   closeDisplaySettings(displaySettingsContainer)
 
@@ -156,22 +156,23 @@ function onCrudDisplaySettingsSubmit (event) {
 }
 
 function openDisplaySettings (displaySettingsContainer) {
-  const isModal = displaySettingsContainer.getAttribute('data-modal') === '1'
+  const isModal = displaySettingsContainer.getAttribute('data-ec-crud-modal') === '1'
   if (isModal) {
     openModal({
       element: displaySettingsContainer
     })
   } else {
-    displaySettingsContainer.style.display = 'block'
+    // "hidden" attribute rather than "style": compatible with a strict Content Security Policy (inline styles refused)
+    displaySettingsContainer.hidden = false
   }
 }
 
 function closeDisplaySettings (displaySettingsContainer) {
-  const isModal = displaySettingsContainer.getAttribute('data-modal') === '1'
+  const isModal = displaySettingsContainer.getAttribute('data-ec-crud-modal') === '1'
 
   if (isModal) {
     closeModal(displaySettingsContainer)
   } else {
-    displaySettingsContainer.style.display = 'none'
+    displaySettingsContainer.hidden = true
   }
 }

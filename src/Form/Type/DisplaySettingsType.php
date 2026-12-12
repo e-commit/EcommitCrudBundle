@@ -73,7 +73,7 @@ final class DisplaySettingsType extends AbstractType
             'translation_domain' => 'EcommitCrudBundle',
             'attr' => [
                 'data-ec-crud-toggle' => 'display-settings-reset',
-                'data-reset-url' => $options['reset_settings_url'],
+                'data-ec-crud-reset-url' => $options['reset_settings_url'],
             ],
         ]);
 

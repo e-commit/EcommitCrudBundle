@@ -715,8 +715,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             $attr = array_merge(
                 [
                     'data-ec-crud-toggle' => 'search-form',
-                    'data-crud-search-id' => $crud->getSearchDivId(),
-                    'data-crud-list-id' => $crud->getListDivId(),
+                    'data-ec-crud-search-id' => $crud->getSearchDivId(),
+                    'data-ec-crud-list-id' => $crud->getListDivId(),
                 ],
                 $vars['attr'],
                 $value,
@@ -807,8 +807,8 @@ final class CrudExtension extends AbstractExtension implements ResetInterface
             return array_merge(
                 [
                     'data-ec-crud-toggle' => 'search-reset',
-                    'data-crud-search-id' => $crud->getSearchDivId(),
-                    'data-crud-list-id' => $crud->getListDivId(),
+                    'data-ec-crud-search-id' => $crud->getSearchDivId(),
+                    'data-ec-crud-list-id' => $crud->getListDivId(),
                     'data-ec-crud-ajax-url' => $crud->getSearchUrl(['reset' => 1]),
                 ],
                 $value,

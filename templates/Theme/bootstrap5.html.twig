@@ -40,12 +40,12 @@
 {%- endblock %}
 
 {% block display_settings_button_modal -%}
-    {% set button_attr = {'data-modal': '1'} -%}
+    {% set button_attr = {'data-ec-crud-modal': '1'} -%}
     {{ block('display_settings_button', template_name) }}
 {%- endblock %}
 
 {% block display_settings_container_modal -%}
-    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({class: (display_settings_container_attributes.class|default('') ~ ' modal fade')|trim, 'data-modal': '1', 'style': 'display: none;', 'role': 'dialog'}) -%}
+    {% set display_settings_container_attributes = display_settings_container_attributes|default({})|merge({class: (display_settings_container_attributes.class|default('') ~ ' modal fade')|trim, 'data-ec-crud-modal': '1', 'role': 'dialog'}) -%}
     <div{% with { attr: display_settings_container_attributes } %}{{ block('attributes', template_name) }}{% endwith %}>
         {{ block('display_settings_content_modal', template_name) }}
     </div>
@@ -98,7 +98,7 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" data-ec-crud-toggle="display-settings-uncheck-all-columns">{{ display_settings_uncheck_all_text }}</button>
         </div>
 
-        <div style="text-align: center;">
+        <div class="text-center">
             {{ form_widget(form.reset, {'attr': {'class': form.reset.vars.attr.class|default('') ~ ' btn-outline-secondary'}}) }}
             {{ form_row(form.save, {'attr': {'class': 'btn-success'}}) }}
         </div>
