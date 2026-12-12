@@ -145,7 +145,7 @@ export function sendRequest (options) {
     method: options.method
   }
   if (options.body) {
-    if (typeof options.body === 'string' || options.body instanceof String || options.body instanceof FormData) {
+    if (isBodySentAsIs(options.body)) {
       fetchOptions.body = options.body
     } else if (options.body instanceof Object) {
       const formData = new FormData()
@@ -463,6 +463,12 @@ function resolveUrl (options) {
   return url.toString()
 }
 
+// Types of body accepted by fetch: sent as is. The other objects are converted into FormData
+function isBodySentAsIs (body) {
+  return typeof body === 'string' || body instanceof String || body instanceof FormData || body instanceof URLSearchParams ||
+    body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body)
+}
+
 function generateParameters (result, propertyPath, property, value) {
   if (/[[\]]/.test(property)) {
     return result
@@ -474,7 +480,8 @@ function generateParameters (result, propertyPath, property, value) {
     propertyPath = propertyPath + '[' + property + ']'
   }
 
-  if (typeof (value) === 'undefined' || typeof (value) !== 'object') {
+  // File or Blob: added as is to the FormData of the body (its content is sent, not its properties)
+  if (typeof (value) === 'undefined' || typeof (value) !== 'object' || value instanceof Blob) {
     result.push([propertyPath, value])
 
     return result

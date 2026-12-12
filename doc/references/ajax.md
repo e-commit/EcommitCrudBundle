@@ -134,7 +134,7 @@ ajax.sendRequest({
 | successfulResponseRequired | In case of HTTP response code ≠ 200-299: <ul><li>If this option is true, the promise is then rejected</li><li>Otherwise it is resolved</li></ul> | No | false |
 | responseDataType           | Expected format of the response data in the `onSuccess` callback. Available values: <ul><li>`text`: String format</li><li>`json`: JavaScript object converted from a JSON response</li><li>Other value: NULL (response data to be retrieved manually from the Response object)</li></ul> | No | text |
 | method                     | HTTP method | No | POST |
-| body                       | Data sent in the body of the request. Accepted data types: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)</li><li>Object</li></ul> | No | |
+| body                       | Data sent in the body of the request. Accepted data types: <ul><li>String</li><li>[FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData), [URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams), [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob) (or File), ArrayBuffer, typed array or DataView: sent as is</li><li>Other object: converted to FormData (nested objects and arrays: `name[key]`). A File or Blob value is sent as a file</li></ul> | No | |
 | query                      | Parameters to add to the URL | No | { } |
 | cache                      | Uses the cache or not | No | false |
 | allowCrossOrigin           | Allows requests to another origin (another domain, port or protocol). The redirects are accepted only to the origin of the URL or of the page. Usable only in JavaScript: ignored in the `data-` attributes. See [Security](#security) | No | false |

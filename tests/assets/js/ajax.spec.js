@@ -423,6 +423,7 @@ describe('Test Ajax.sendRequest', function () {
     const callbackError = vi.fn()
     const callbackComplete = vi.fn()
     const callbackCatch = vi.fn()
+    const file = new File(['file content'], 'file.txt')
 
     const promise = ajax.sendRequest({
       url: '/goodRequest',
@@ -436,7 +437,8 @@ describe('Test Ajax.sendRequest', function () {
           subObject: {
             property3: 'D'
           }
-        }
+        },
+        file // Added as is (not its properties)
       },
       onComplete: function (statusText, response) {
         callbackComplete()
@@ -463,12 +465,32 @@ describe('Test Ajax.sendRequest', function () {
       ['object[property1]', 'A'],
       ['object[property2][0]', 'B'],
       ['object[property2][1]', 'C'],
-      ['object[subObject][property3]', 'D']
+      ['object[subObject][property3]', 'D'],
+      ['file', file]
     ])
     expect(callbackSuccess).toHaveBeenCalled()
     expect(callbackError).not.toHaveBeenCalled()
     expect(callbackComplete).toHaveBeenCalled()
     expect(callbackCatch).not.toHaveBeenCalled()
+  })
+
+  ;[
+    ['URLSearchParams', () => new URLSearchParams('var1=value1')],
+    ['Blob', () => new Blob(['content'], { type: 'text/plain' })],
+    ['File', () => new File(['content'], 'file.txt')],
+    ['ArrayBuffer', () => new ArrayBuffer(8)],
+    ['Uint8Array', () => new Uint8Array([1, 2, 3])]
+  ].forEach(([type, createBody]) => {
+    it('Send request with ' + type + ' body: sent as is', async function () {
+      const body = createBody()
+
+      await ajax.sendRequest({
+        url: '/goodRequest',
+        body
+      })
+
+      expect(fetchMock.requests.mostRecent().params).toBe(body)
+    })
   })
 
   it('Send request with bad body', async function () {
