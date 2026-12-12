@@ -1,5 +1,11 @@
 # Using a CRUD with an HTTP API
 
+The HttpClient component of Symfony is required (it is no longer installed with the bundle):
+
+```bash
+composer require symfony/http-client
+```
+
 Example with [the Opendatasoft API Correspondance Code INSEE - Code Postal](https://public.opendatasoft.com/explore/dataset/correspondance-code-insee-code-postal/api/):
 
 ```php

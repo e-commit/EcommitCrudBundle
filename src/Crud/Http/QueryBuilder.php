@@ -15,7 +15,6 @@ namespace Ecommit\CrudBundle\Crud\Http;
 
 use Ecommit\CrudBundle\Crud\QueryBuilderInterface;
 use Ecommit\CrudBundle\Crud\QueryBuilderParameterInterface;
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -59,7 +58,12 @@ final class QueryBuilder implements QueryBuilderInterface
     public function __construct(private string $url, private string $httpMethod, ?HttpClientInterface $client = null)
     {
         if (null === $client) {
-            $client = HttpClient::create([
+            // Class name as a string: symfony/http-client is an optional dependency (only for the CRUDs with an HTTP API)
+            $httpClientClass = 'Symfony\Component\HttpClient\HttpClient';
+            if (!class_exists($httpClientClass)) {
+                throw new \LogicException('No HTTP client is passed to the QueryBuilder and the HttpClient component is not installed. Try running "composer require symfony/http-client".');
+            }
+            $client = $httpClientClass::create([
                 'timeout' => 30,
                 'max_redirects' => 0,
             ]);
