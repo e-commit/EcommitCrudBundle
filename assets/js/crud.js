@@ -63,7 +63,7 @@ function onSubmitCrudSearchForm (event) {
       updateDom(searchContainer, 'update', json.render_search)
       updateDom(listContainer, 'update', json.render_list)
     }
-  })
+  }).catch((error) => console.error(error))
 }
 
 function onResetCrudSearchForm (event) {
@@ -77,7 +77,7 @@ function onResetCrudSearchForm (event) {
       updateDom(searchContainer, 'update', json.render_search)
       updateDom(listContainer, 'update', json.render_list)
     }
-  })
+  }).catch((error) => console.error(error))
 }
 
 function onCrudDisplaySettingsOpen (event) {
@@ -122,7 +122,7 @@ function onCrudDisplaySettingsReset (event) {
   sendRequest({
     url: button.getAttribute('data-reset-url'),
     update: listContainer
-  })
+  }).catch((error) => console.error(error))
 }
 
 function onCrudDisplaySettingsSubmit (event) {
@@ -143,7 +143,7 @@ function onCrudDisplaySettingsSubmit (event) {
         openDisplaySettings(getElement('#' + displaySettingsContainerId))
       }
     }
-  })
+  }).catch((error) => console.error(error))
 }
 
 function openDisplaySettings (displaySettingsContainer) {

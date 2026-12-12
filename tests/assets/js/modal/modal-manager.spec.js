@@ -239,6 +239,18 @@ describe('Test Modal-manager with spy engine', function () {
     expect(fetchMock.requests.mostRecent().method).toBe('POST')
   })
 
+  it('Test auto openRemoteModal - button - network error: error in the console (no unhandled rejection)', async function () {
+    fetchMock.stubRequest(/failure/).andError()
+    vi.spyOn(window.console, 'error').mockImplementation(() => {})
+    document.body.insertAdjacentHTML('beforeend', '<button class="html-test" data-ec-crud-toggle="remote-modal" id="buttonToTest" data-ec-crud-modal-element="#test-modal" data-ec-crud-modal-element-content="#test-modal .content" data-ec-crud-modal-url="/failure">Go !</button>')
+
+    document.querySelector('#buttonToTest').click()
+    await wait(() => window.console.error.mock.calls.length > 0)
+
+    expect(window.console.error).toHaveBeenCalledWith(expect.stringMatching(/^Error during query execution:/))
+    expect(spyEngine.openModal).not.toHaveBeenCalled()
+  })
+
   it('Test auto openRemoteModal - button - canceled', async function () {
     on('ec-crud-remote-modal-auto-before', '#buttonToTest', function (event) {
       event.preventDefault()
@@ -325,7 +337,7 @@ describe('Test Modal-manager with test engine', function () {
       const callbackOpen = vi.fn()
       const callbackClose = vi.fn()
 
-      modalManager.openRemoteModal({
+      const response = await modalManager.openRemoteModal({
         url: '/goodRequest',
         element: '#test-modal',
         elementContent: '#test-modal .content',
@@ -336,6 +348,7 @@ describe('Test Modal-manager with test engine', function () {
           callbackClose(element)
         }
       })
+      expect(response).toBeInstanceOf(Response) // Promise of sendRequest
 
       await wait(() => {
         return document.querySelector('#test-modal .content').textContent.length > 0
@@ -348,9 +361,9 @@ describe('Test Modal-manager with test engine', function () {
       expect(document.querySelector('#test-modal .content').innerHTML).toBe('OK')
     })
 
-    it('Test openRemoteModal without option', function () {
+    it('Test openRemoteModal without option', async function () {
       vi.spyOn(window.console, 'error').mockImplementation(() => {})
-      modalManager.openRemoteModal({})
+      await expect(modalManager.openRemoteModal({})).resolves.toBeNull() // Request not sent
       expect(window.console.error).toHaveBeenCalledWith('Value required: url')
       expect(window.console.error).toHaveBeenCalledWith('Value required: element')
       expect(window.console.error).toHaveBeenCalledWith('Value required: elementContent')

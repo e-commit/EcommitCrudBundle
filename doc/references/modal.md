@@ -153,6 +153,9 @@ Available options:
 | method | HTTP method | No | POST |
 | ajaxOptions | Ajax options (see [sendRequest](ajax.md#sendrequest)) | No | { } |
 
+The function returns the promise of [sendRequest](ajax.md#sendrequest) (see *Promises*). If a required option is
+missing, an error is displayed in the console and the promise resolves to a null value (request not sent).
+
 
 ### Automatic opening
 

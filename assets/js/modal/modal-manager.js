@@ -64,7 +64,7 @@ function onClickButtonRemoteModalAuto (event) {
     return
   }
 
-  openRemoteModal(getRemoteModalDataAttributes(button))
+  openRemoteModal(getRemoteModalDataAttributes(button)).catch((error) => console.error(error))
 }
 
 function onClickLinkRemoteModalAuto (event) {
@@ -87,7 +87,7 @@ function onClickLinkRemoteModalAuto (event) {
     getRemoteModalDataAttributes(aLink)
   )
 
-  openRemoteModal(options)
+  openRemoteModal(options).catch((error) => console.error(error))
 }
 
 function getRemoteModalDataAttributes (element) {
@@ -155,7 +155,7 @@ export function openRemoteModal (options) {
     }
   })
   if (hasError === true) {
-    return
+    return Promise.resolve(null) // Request not sent (like a cancellation of sendRequest)
   }
 
   const ajaxOptions = optionsResolver.resolve(
@@ -180,7 +180,7 @@ export function openRemoteModal (options) {
   }
   ajaxOptions.onSuccess = callbacksSuccess
 
-  ajax.sendRequest(ajaxOptions)
+  return ajax.sendRequest(ajaxOptions)
 }
 
 export function closeModal (element) {
