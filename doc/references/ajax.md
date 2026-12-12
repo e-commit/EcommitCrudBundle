@@ -178,9 +178,9 @@ The `sendRequest` function returns a promise.
 |--------------------------|--------|-------------|----------------------|
 | ec-crud-ajax             | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, before the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
 | ec-crud-ajax-before-send | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, after the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
-| ec-crud-ajax-on-success  | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onSuccess` callback | <ul><li>event.detail.data</li><li>event.detail.response</li></ul> |
-| ec-crud-ajax-on-error    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onError` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
-| ec-crud-ajax-on-complete | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onComplete` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-success     | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onSuccess` callback | <ul><li>event.detail.data</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-error       | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onError` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
+| ec-crud-ajax-complete    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onComplete` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
 
 
 

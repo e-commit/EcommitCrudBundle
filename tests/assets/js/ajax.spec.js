@@ -56,9 +56,9 @@ describe('Test Ajax.sendRequest', function () {
     fetchMock.uninstall()
     document.querySelectorAll('.html-test').forEach((element) => element.remove())
     callbackManager.clear()
-    off('ec-crud-ajax-on-success')
-    off('ec-crud-ajax-on-error')
-    off('ec-crud-ajax-on-complete')
+    off('ec-crud-ajax-success')
+    off('ec-crud-ajax-error')
+    off('ec-crud-ajax-complete')
   })
 
   it('Send request', async function () {
@@ -70,15 +70,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = vi.fn()
     const eventComplete = vi.fn()
 
-    on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-success', function (event) {
       expect(event.detail.data).toEqual('CONTENT')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventSuccess()
     })
-    on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-error', function (event) {
       eventError()
     })
-    on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-complete', function (event) {
       expect(event.detail.statusText).toEqual('OK')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -127,15 +127,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = vi.fn()
     const eventComplete = vi.fn()
 
-    on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-success', function (event) {
       eventSuccess()
     })
-    on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-error', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventError()
     })
-    on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-complete', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -183,15 +183,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = vi.fn()
     const eventComplete = vi.fn()
 
-    on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-success', function (event) {
       eventSuccess()
     })
-    on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-error', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventError()
     })
-    on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-complete', function (event) {
       expect(event.detail.statusText).toEqual('Not Found')
       expect(event.detail.response).toBeInstanceOf(Response)
       eventComplete()
@@ -242,15 +242,15 @@ describe('Test Ajax.sendRequest', function () {
     const eventError = vi.fn()
     const eventComplete = vi.fn()
 
-    on('ec-crud-ajax-on-success', function (event) {
+    on('ec-crud-ajax-success', function (event) {
       eventSuccess()
     })
-    on('ec-crud-ajax-on-error', function (event) {
+    on('ec-crud-ajax-error', function (event) {
       expect(event.detail.statusText).toMatch(/Error during query execution:.+failed/)
       expect(event.detail.response).toBeNull()
       eventError()
     })
-    on('ec-crud-ajax-on-complete', function (event) {
+    on('ec-crud-ajax-complete', function (event) {
       expect(event.detail.statusText).toMatch(/Error during query execution:.+failed/)
       expect(event.detail.response).toBeNull()
       eventComplete()

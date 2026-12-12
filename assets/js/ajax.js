@@ -518,7 +518,7 @@ function generateParameters (result, propertyPath, property, value) {
 }
 
 function executeEventsAndCallbacksSuccess (callbacksSuccess, options, data, response) {
-  const eventOnSuccess = new CustomEvent('ec-crud-ajax-on-success', {
+  const eventOnSuccess = new CustomEvent('ec-crud-ajax-success', {
     detail: {
       data,
       response
@@ -534,7 +534,7 @@ function executeEventsAndCallbacksSuccess (callbacksSuccess, options, data, resp
 }
 
 function executeEventsAndCallbacksError (options, statusText, response) {
-  const eventOnError = new CustomEvent('ec-crud-ajax-on-error', {
+  const eventOnError = new CustomEvent('ec-crud-ajax-error', {
     detail: {
       statusText,
       response
@@ -550,7 +550,7 @@ function executeEventsAndCallbacksError (options, statusText, response) {
 }
 
 function executeEventsAndCallbacksComplete (options, statusText, response) {
-  const eventOnComplete = new CustomEvent('ec-crud-ajax-on-complete', {
+  const eventOnComplete = new CustomEvent('ec-crud-ajax-complete', {
     detail: {
       statusText,
       response
