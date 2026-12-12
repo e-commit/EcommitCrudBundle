@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\DependencyInjection;
 
+use Ecommit\CrudBundle\Twig\CrudExtension;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -41,6 +42,13 @@ final class Configuration implements ConfigurationInterface
                 ->arrayNode('twig_functions_configuration')
                     ->treatNullLike([])
                     ->prototype('variable')->end()
+                    ->validate()
+                        // A misspelled function would be ignored without error
+                        ->ifTrue(static fn (array $value): bool => [] !== array_diff(array_keys($value), CrudExtension::CONFIGURABLE_FUNCTIONS))
+                        ->then(static function (array $value): never {
+                            throw new \InvalidArgumentException(\sprintf('Unknown Twig function(s) "%s". Available functions: "%s".', implode('", "', array_diff(array_keys($value), CrudExtension::CONFIGURABLE_FUNCTIONS)), implode('", "', CrudExtension::CONFIGURABLE_FUNCTIONS)));
+                        })
+                    ->end()
                     ->validate()
                         // Security: this would disable the escaping of all cells of all CRUDs (XSS)
                         ->ifTrue(static fn (array $value): bool => \is_array($value['crud_td'] ?? null) && \array_key_exists('escape', $value['crud_td']))

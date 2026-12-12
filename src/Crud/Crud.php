@@ -200,8 +200,28 @@ final class Crud
             new Assert\Count(min: 1, minMessage: 'The max_per_page_choices should contain 1 value or more.'),
         ));
         $resolver->setAllowedTypes('default_max_per_page', 'int');
+        $resolver->setNormalizer('default_max_per_page', static function (Options $options, int $value): int {
+            /** @var array<int> $choices */
+            $choices = $options['max_per_page_choices'];
+            if (!\in_array($value, $choices, true)) {
+                throw new InvalidOptionsException(\sprintf('The default number of results per page (%d) must be one of the choices (%s).', $value, implode(', ', $choices)));
+            }
+
+            return $value;
+        });
 
         $resolver->setAllowedTypes('default_sort', 'string');
+        $resolver->setNormalizer('default_sort', static function (Options $options, string $value): string {
+            if ('defaultPersonalizedSort' === $value) {
+                if ([] === $options['default_personalized_sort']) {
+                    throw new InvalidOptionsException('The default personalized sort should contain 1 criterion or more.');
+                }
+            } elseif (!\array_key_exists($value, $options['columns'])) { // @phpstan-ignore argument.type (Columns normalized)
+                throw new InvalidOptionsException(\sprintf('The default sort "%s" is not a column of the CRUD.', $value));
+            }
+
+            return $value;
+        });
         $resolver->setAllowedTypes('default_sort_direction', \SortDirection::class);
         $resolver->setAllowedTypes('default_personalized_sort', 'array');
         $resolver->setAllowedValues('default_personalized_sort', static function (array $criteria): bool {
@@ -239,6 +259,12 @@ final class Crud
         $resolver->setAllowedTypes('twig_functions_configuration', 'array');
         // Security: this would disable the escaping of all cells of the CRUD (XSS), as in the configuration of the application
         $resolver->setNormalizer('twig_functions_configuration', static function (Options $options, array $value): array {
+            // A misspelled function would be ignored without error. "paginator_links" is not linked to a CRUD
+            $availableFunctions = array_values(array_diff(CrudExtension::CONFIGURABLE_FUNCTIONS, ['paginator_links']));
+            $unknownFunctions = array_diff(array_keys($value), $availableFunctions);
+            if ([] !== $unknownFunctions) {
+                throw new InvalidOptionsException(\sprintf('The Twig function(s) "%s" cannot be configured in the options of the CRUD. Available functions: "%s".', implode('", "', $unknownFunctions), implode('", "', $availableFunctions)));
+            }
             if (\is_array($value['crud_td'] ?? null) && \array_key_exists('escape', $value['crud_td'])) {
                 throw new InvalidOptionsException('The "escape" option of "crud_td" cannot be defined in the options of the CRUD. Define it when calling the "crud_td" Twig function.');
             }

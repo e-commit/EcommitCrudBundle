@@ -162,9 +162,9 @@ Explanations of getCrudOptions():
 * We give the Doctrine query (as a QueryBuilder object) with the `setQueryBuilder()` method. The CRUD engine will automatically modify this query, according to the actions requested by the user
 * We define the possible numbers of results per page with the `setMaxPerPage()` method. This method takes 2 parameters:
     * An array containing the different possible numbers of results per page. **Required**
-    * The default number of results per page. **Required**
+    * The default number of results per page: one of the values of the array (otherwise, an exception is thrown). **Required**
 * We define the default sort with the `setDefaultSort` method. This method takes 2 parameters:
-    * The id of the column used for the default sort **Required**
+    * The id of the column used for the default sort (a column of the CRUD, otherwise an exception is thrown) **Required**
     * The default sort direction (`\SortDirection::Ascending` or `\SortDirection::Descending`). **Required**
 * With the `setRoute` function, we define the Ajax route used to update our list
 * With the `setPersistentSettings` function, we enable saving the display settings of the users in the database. Disabled by default.

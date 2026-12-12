@@ -158,6 +158,62 @@ class CrudTest extends AbstractCrudTestCase
         ];
     }
 
+    /**
+     * Configuration errors detected at the creation of the CRUD (before: ignored, or detected later).
+     *
+     * @param callable(CrudConfig): CrudConfig $configure
+     */
+    #[DataProvider('getTestInvalidConfigurationProvider')]
+    public function testInvalidConfiguration(callable $configure, string $expectedMessage): void
+    {
+        $crudConfig = $configure($this->createValidCrudConfig());
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->expectExceptionMessage($expectedMessage);
+        $this->createCrud($crudConfig);
+    }
+
+    /**
+     * @return array<string, array<mixed>>
+     */
+    public static function getTestInvalidConfigurationProvider(): array
+    {
+        return [
+            'default number of results per page not in the choices' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setMaxPerPage([10, 50], 25),
+                'The default number of results per page (25) must be one of the choices (10, 50).',
+            ],
+            'default sort on an unknown column' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setDefaultSort('unknown', \SortDirection::Ascending),
+                'The default sort "unknown" is not a column of the CRUD.',
+            ],
+            'empty default personalized sort' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setDefaultPersonalizedSort([]),
+                'The default personalized sort should contain 1 criterion or more.',
+            ],
+            'empty sort alias (array)' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.username', 'My column', sortAlias: []),
+                'The "sort_alias" option of the column "my_column" must be a non-empty string or a non-empty array of non-empty strings.',
+            ],
+            'empty sort alias (string)' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.username', 'My column', sortAlias: ''),
+                'The "sort_alias" option of the column "my_column" must be',
+            ],
+            'sort alias that is not a string' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->addColumn('my_column', 'u.username', 'My column', sortAlias: ['u.username', 5]), // @phpstan-ignore argument.type (Bad value)
+                'The option "sort_alias" with value array is expected to be of type "string" or "string[]"',
+            ],
+            'unknown Twig function' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setTwigFunctionsConfiguration(['crud_tdd' => []]), // @phpstan-ignore argument.type (Bad value)
+                'The Twig function(s) "crud_tdd" cannot be configured in the options of the CRUD.',
+            ],
+            'paginator_links (not linked to a CRUD)' => [
+                static fn (CrudConfig $crudConfig) => $crudConfig->setTwigFunctionsConfiguration(['paginator_links' => []]), // @phpstan-ignore argument.type (Bad value)
+                'The Twig function(s) "paginator_links" cannot be configured in the options of the CRUD.',
+            ],
+        ];
+    }
+
     #[DataProvider('getTestAddColumnAlreadyExistsProvider')]
     public function testAddColumnAlreadyExists(callable $callback): void
     {

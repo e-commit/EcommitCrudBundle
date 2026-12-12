@@ -193,6 +193,21 @@ use Twig\TwigFunction;
 final class CrudExtension extends AbstractExtension implements ResetInterface
 {
     /**
+     * Twig functions whose default options can be defined in the configuration of the application. In the options of a CRUD:
+     * the same functions, except "paginator_links".
+     */
+    public const CONFIGURABLE_FUNCTIONS = [
+        'paginator_links',
+        'crud_paginator_links',
+        'crud_th',
+        'crud_td',
+        'crud_display_settings',
+        'crud_search_form_start',
+        'crud_search_form_submit',
+        'crud_search_form_reset',
+    ];
+
+    /**
      * @var array<string, array<string, string>>
      */
     private array $lastTdValues = [];

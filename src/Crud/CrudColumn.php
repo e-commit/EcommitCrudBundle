@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ecommit\CrudBundle\Crud;
 
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
@@ -82,7 +83,15 @@ final class CrudColumn
         $resolver->setAllowedTypes('label', ['string', TranslatableInterface::class]);
         $resolver->setAllowedTypes('sortable', 'bool');
         $resolver->setAllowedTypes('displayed_by_default', 'bool');
-        $resolver->setAllowedTypes('sort_alias', ['string', 'array']);
+        $resolver->setAllowedTypes('sort_alias', ['string', 'string[]']);
+        $resolver->setNormalizer('sort_alias', static function (Options $options, string|array $value): string|array {
+            // An empty value would sort nothing (or produce an invalid query)
+            if ('' === $value || [] === $value || \in_array('', (array) $value, true)) {
+                throw new InvalidOptionsException(\sprintf('The "sort_alias" option of the column "%s" must be a non-empty string or a non-empty array of non-empty strings.', $options['id'])); // @phpstan-ignore argument.type
+            }
+
+            return $value;
+        });
         $resolver->setAllowedTypes('search_alias', 'string');
 
         /** @var CrudColumnResolvedOptions $resolvedOptions */

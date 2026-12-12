@@ -1,7 +1,7 @@
 # Default configuration of the CRUD templates
 
 It is possible to define the default options of the following Twig functions:
-* paginator_links (cannot be defined for a CRUD: use crud_paginator_links instead)
+* paginator_links (cannot be defined for a CRUD: use crud_paginator_links instead. An exception is thrown)
 * crud_paginator_links
 * crud_th
 * crud_td
@@ -9,6 +9,8 @@ It is possible to define the default options of the following Twig functions:
 * crud_search_form_start
 * crud_search_form_submit
 * crud_search_form_reset
+
+Another function (example: misspelled name) throws an exception.
 
 These default options can be defined:
 * For the application

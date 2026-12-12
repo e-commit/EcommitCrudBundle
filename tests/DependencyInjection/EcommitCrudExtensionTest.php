@@ -71,10 +71,19 @@ class EcommitCrudExtensionTest extends KernelTestCase
         $twigFunctionsConfiguration = [
             'crud_td' => ['td_attr' => ['class' => 'my-class']],
             'crud_th' => ['label' => 'my-label'],
+            'paginator_links' => ['page_parameter' => 'p'],
         ];
         $container = $this->loadTwigFunctionsConfiguration($twigFunctionsConfiguration);
 
         $this->assertSame($twigFunctionsConfiguration, $container->getParameter('ecommit_crud.twig_functions_configuration'));
+    }
+
+    public function testUnknownFunctionInTwigFunctionsConfiguration(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('Unknown Twig function(s) "crud_tdd".');
+
+        $this->loadTwigFunctionsConfiguration(['crud_tdd' => []]);
     }
 
     #[DataProvider('getTestTdEscapeIsForbiddenInTwigFunctionsConfigurationProvider')]
