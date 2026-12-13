@@ -62,6 +62,8 @@ class MyHttpController extends AbstractCrudController
          *      Ecommit\CrudBundle\Crud\Http\QueryBuilderBody: Single parameter (without name) passed in the body
          *      Ecommit\CrudBundle\Crud\Http\QueryBuilderHeaderParameter: Parameter passed in the header
          *
+         * A parameter with the same name as a previous parameter of the same class replaces it.
+         *
          * The "setBodyIsJson" method can be called to define a request in JSON format.
          */
         $queryBuilder->addParameter(new QueryBuilderQueryParameter('dataset', 'correspondance-code-insee-code-postal'));
@@ -76,10 +78,13 @@ class MyHttpController extends AbstractCrudController
 
         //OPTIONAL - Addition of the handling of the sort to the HTTP request
         $queryBuilder->setOrderBuilder(function (QueryBuilder $queryBuilder, $orders): void {
+            //A single "sort" parameter for all the criteria (a second "sort" parameter would replace the first one).
+            //The format of several criteria depends on the API (example: separated by commas)
+            $sorts = [];
             foreach ($orders as $sort => $sortDirection) {
-                $sortDirectionParameter = ($sortDirection === \SortDirection::Ascending)? '-' : '';
-                $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', $sortDirectionParameter.$sort));
+                $sorts[] = (($sortDirection === \SortDirection::Ascending) ? '-' : '').$sort;
             }
+            $queryBuilder->addParameter(new QueryBuilderQueryParameter('sort', implode(',', $sorts)));
         });
 
         $crudConfig = $this->createCrudConfig('my_http_crud');

@@ -91,6 +91,11 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
+    /**
+     * A parameter with the same name as a previous parameter of the same type (query, body or header) replaces it. To send
+     * several values (e.g. several sort criteria), add a single parameter in the format expected by the API (e.g. values
+     * separated by commas).
+     */
     public function addParameter(QueryBuilderParameterInterface $parameter): self
     {
         if ($parameter instanceof QueryBuilderQueryParameter) {

@@ -196,6 +196,35 @@ class QueryBuilderTest extends TestCase
         ]);
     }
 
+    /**
+     * A parameter with the same name replaces the previous one: also needed by the builders, which add their parameters
+     * again at each call of getResponse.
+     */
+    public function testParameterWithSameName(): void
+    {
+        $queryBuilder = $this->createQueryBuider('POST');
+        $queryBuilder->addParameter(new QueryBuilderQueryParameter('param', 'val1'));
+        $queryBuilder->addParameter(new QueryBuilderQueryParameter('param', 'val2'));
+        $queryBuilder->addParameter(new QueryBuilderBodyParameter('param', 'val1'));
+        $queryBuilder->addParameter(new QueryBuilderBodyParameter('param', 'val2'));
+        $queryBuilder->addParameter(new QueryBuilderHeaderParameter('param', 'val1'));
+        $queryBuilder->addParameter(new QueryBuilderHeaderParameter('param', 'val2'));
+        $queryBuilder->setPaginationBuilder(static function (QueryBuilder $queryBuilder, $page, $resultsPerPage): void {
+            $queryBuilder->addParameter(new QueryBuilderQueryParameter('page', $page));
+        });
+        $queryBuilder->getResponse(1, 10);
+        $response = $queryBuilder->getResponse(2, 10);
+
+        $this->checkRequest($response, [
+            'method' => 'POST',
+            'url' => 'http://test/url?param=val2&page=2',
+            'body' => 'param=val2',
+            'headers' => [
+                'param: val2',
+            ],
+        ]);
+    }
+
     public function testFull(): void
     {
         $queryBuilder = $this->createQueryBuider('POST');
