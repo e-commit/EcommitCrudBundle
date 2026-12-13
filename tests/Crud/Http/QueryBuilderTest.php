@@ -43,6 +43,7 @@ class QueryBuilderTest extends TestCase
         /** @var array<string, mixed> $options */
         $options = (new \ReflectionProperty($client, 'defaultOptions'))->getValue($client);
         $this->assertEquals(30, $options['timeout']);
+        $this->assertEquals(30, $options['max_duration']);
         $this->assertSame(0, $options['max_redirects']);
     }
 

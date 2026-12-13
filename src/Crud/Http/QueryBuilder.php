@@ -64,7 +64,8 @@ final class QueryBuilder implements QueryBuilderInterface
                 throw new \LogicException('No HTTP client is passed to the QueryBuilder and the HttpClient component is not installed. Try running "composer require symfony/http-client".');
             }
             $client = $httpClientClass::create([
-                'timeout' => 30,
+                'timeout' => 30, // Inactivity (maximum time without receiving data)
+                'max_duration' => 30, // Total duration: otherwise, an API sending data slowly could block the process
                 'max_redirects' => 0,
             ]);
         }

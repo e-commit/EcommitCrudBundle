@@ -191,14 +191,19 @@ class CitySearcher extends AbstractSearcher
 
 If no HTTP client is passed to the constructor of `QueryBuilder`, a default client is used with the following options:
 
-* `timeout`: 30 seconds
+* `timeout`: 30 seconds of inactivity (maximum time without receiving data, not the total duration)
+* `max_duration`: 30 seconds (total duration of the request, response included)
 * `max_redirects`: 0 (redirects are not followed)
 
 To modify these options, pass your own HTTP client to the constructor, or pass the options when calling:
 
 ```php
-$queryBuilder->getResponse($page, $resultsPerPage, ['timeout' => 60, 'max_redirects' => 3]);
+$queryBuilder->getResponse($page, $resultsPerPage, ['timeout' => 60, 'max_duration' => 60, 'max_redirects' => 3]);
 ```
+
+A client passed to the constructor keeps its own options, not those above. Example: the client of the framework
+(`HttpClientInterface` service) follows up to 20 redirects and has no maximum duration by default: define them in its
+configuration (`framework.http_client`) or when calling `getResponse`.
 
 > **_SECURITY:_** Use an `https://` URL, and never build its domain from data coming from the
 > user.
