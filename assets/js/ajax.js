@@ -503,6 +503,21 @@ function generateParameters (result, propertyPath, property, value) {
     propertyPath = propertyPath + '[' + property + ']'
   }
 
+  if (propertyPath !== '') { // Property (not the whole option)
+    if (value === null || value === undefined) {
+      // Empty value, like jQuery (2.x) and the empty fields of a form
+      result.push([propertyPath, ''])
+
+      return result
+    }
+    if (value instanceof Date) {
+      // ISO 8601 format (an object without properties otherwise). Empty value if the date is invalid
+      result.push([propertyPath, Number.isNaN(value.getTime()) ? '' : value.toISOString()])
+
+      return result
+    }
+  }
+
   // File or Blob: added as is to the FormData of the body (its content is sent, not its properties)
   if (typeof (value) === 'undefined' || typeof (value) !== 'object' || value instanceof Blob) {
     result.push([propertyPath, value])

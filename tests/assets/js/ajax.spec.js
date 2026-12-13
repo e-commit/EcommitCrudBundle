@@ -563,6 +563,29 @@ describe('Test Ajax.sendRequest', function () {
     expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?user%5Bname%5D=Bob+Smith&user%5Bage%5D=47&user%5Bsex%5D=M&user%5Bdob%5D=5%2F12%2F1956&pastimes%5B0%5D=golf&pastimes%5B1%5D=opera&pastimes%5B2%5D=poker&pastimes%5B3%5D=rap&children%5Bbobby%5D%5Bage%5D=12&children%5Bbobby%5D%5Bsex%5D=M&children%5Bsally%5D%5Bage%5D=8&children%5Bsally%5D%5Bsex%5D=F')
   })
 
+  it('Send request with null, undefined and Date values in query and body objects', async function () {
+    const values = {
+      a: undefined,
+      b: null,
+      c: 'x',
+      d: new Date(Date.UTC(2026, 11, 13, 9, 0, 0)),
+      e: new Date('invalid'),
+      f: { g: null }
+    }
+
+    await ajax.sendRequest({
+      url: '/goodRequest',
+      method: 'POST',
+      query: values,
+      body: values,
+      cache: true
+    })
+
+    // null and undefined: empty value (like jQuery in 2.x and the empty fields of a form). Date: ISO 8601 format (empty if invalid)
+    expect(fetchMock.requests.mostRecent().url).toEqual(window.location.origin + '/goodRequest?a=&b=&c=x&d=2026-12-13T09%3A00%3A00.000Z&e=&f%5Bg%5D=')
+    expect(fetchMock.requests.mostRecent().data()).toEqual([['a', ''], ['b', ''], ['c', 'x'], ['d', '2026-12-13T09:00:00.000Z'], ['e', ''], ['f[g]', '']])
+  })
+
   it('Send request with query option and override', async function () {
     const promise = ajax.sendRequest({
       url: '/goodRequest?var1=value1&var2=value2',
