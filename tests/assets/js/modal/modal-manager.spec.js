@@ -582,4 +582,39 @@ describe('Test Modal-manager with Bootstrap 5 engine', function () {
 
     expect(calls).toEqual(['open2', 'close2'])
   })
+
+  it('Reopened while closing: opened at the end of the closing', async function () {
+    // "fade" class: Bootstrap closes the modal asynchronously (transition emulated without CSS)
+    const element = document.querySelector('#bs-modal')
+    element.classList.add('fade')
+    const calls = []
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open1'), onClose: () => calls.push('close1') })
+    await wait(() => calls.includes('open1'), 1000)
+
+    modalManager.closeModal('#bs-modal')
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
+    await wait(() => calls.includes('open2'), 1000)
+
+    expect(calls).toEqual(['open1', 'close1', 'open2'])
+    expect(element.classList.contains('show')).toBe(true)
+    expect(document.querySelectorAll('.modal-backdrop')).toHaveLength(1)
+  })
+
+  it('Reopened then closed while closing: stays closed', async function () {
+    const element = document.querySelector('#bs-modal')
+    element.classList.add('fade')
+    const calls = []
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open1'), onClose: () => calls.push('close1') })
+    await wait(() => calls.includes('open1'), 1000)
+
+    modalManager.closeModal('#bs-modal')
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
+    modalManager.closeModal('#bs-modal')
+    await wait(() => document.querySelectorAll('.modal-backdrop').length === 0, 1000)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    expect(calls).toEqual(['open1', 'close1'])
+    expect(element.classList.contains('show')).toBe(false)
+    expect(document.querySelectorAll('.modal-backdrop')).toHaveLength(0)
+  })
 })
