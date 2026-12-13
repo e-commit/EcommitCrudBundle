@@ -15,7 +15,7 @@ Install the package:
 npm install @e-commit/crud-bundle
 ```
 
-The package has no mandatory dependency. Only the Bootstrap 5 modal engine requires Bootstrap:
+The package has no mandatory dependency. Only the Bootstrap 5 modal engine requires Bootstrap (5.0.2 or later):
 
 ```bash
 npm install bootstrap

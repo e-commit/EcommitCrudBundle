@@ -38,7 +38,7 @@ To use it on its own:
 ```bash
 npm install @e-commit/crud-bundle
 
-# Only for the Bootstrap 5 modal engine
+# Only for the Bootstrap 5 modal engine (Bootstrap 5.0.2 or later)
 npm install bootstrap
 ```
 
