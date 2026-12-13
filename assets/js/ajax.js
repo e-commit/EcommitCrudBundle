@@ -304,7 +304,8 @@ export function sendForm (form, options = {}, submitter = null) {
   // Option argument override action, method and data form
   options = optionsResolver.resolve(
     {
-      url: form.getAttribute('action'),
+      // URL of the page if missing or empty, like the browser. "form.action" is not used: a field named "action" would replace it
+      url: form.getAttribute('action') || document.URL,
       // "GET" if missing, like the browser. "form.method" is not used: a field named "method" would replace it
       method: form.getAttribute('method') || 'GET',
       body: new FormData(form, optionsResolver.getElement(submitter)) // With the name and value of the submitter, if any

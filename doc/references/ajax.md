@@ -294,7 +294,7 @@ Example:
 
 * The URL used for the Ajax request is:
     * The value of the `data-ec-crud-ajax-url` attribute (if present)
-    * Or the value of `action`
+    * Or the value of `action` (the URL of the page if missing or empty, like the browser)
 * The method used for the Ajax request is:
     * The value of the `data-ec-crud-ajax-method` attribute (if present)
     * Or the value of `method` (`GET` if missing, like the browser)
@@ -326,7 +326,7 @@ ajax.sendForm('#formToTest', {
 * The URL used for the Ajax request is:
     * The value of the `data-ec-crud-ajax-url` attribute (if present)
     * Or the value of the `url` option of the `sendForm` function (if present)
-    * Or the value of `action`
+    * Or the value of `action` (the URL of the page if missing or empty, like the browser)
 * The method used for the Ajax request is:
     * The value of the `data-ec-crud-ajax-method` attribute (if present)
     * Or the value of the `method` option of the `sendForm` function (if present)
@@ -371,8 +371,7 @@ Cancellation causes triggering `ec-crud-ajax-form-cancel`:
 Limits (programming errors): in case of error **before** the execution of the request, neither
 `ec-crud-ajax-form-complete` nor `ec-crud-ajax-form-cancel` is dispatched:
 * The promise returned by `sendForm` is rejected:
-    * Empty URL (`TypeError: Value required: url`). Examples: `<form>` without `action` attribute or with `action=""`,
-      `data-ec-crud-ajax-url=""` attribute, `url: null` option
+    * Empty URL (`TypeError: Value required: url`). Examples: `data-ec-crud-ajax-url=""` attribute, `url: null` option
     * `body` option of an invalid type (`TypeError: Bad type for option "body"`), passed to `sendForm` or through the
       `data-ec-crud-ajax-body` attribute (example: `data-ec-crud-ajax-body="123"`, converted to a number)
 * An exception is thrown synchronously by `sendForm` (no promise is returned):

@@ -2106,8 +2106,30 @@ describe('Test Ajax.form', function () {
     expect(callbackFormCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('Send request with form without action: promise rejected, neither ec-crud-ajax-form-complete nor ec-crud-ajax-form-cancel is dispatched', async function () {
-    document.body.insertAdjacentHTML('beforeend', '<form method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /></form>')
+  ;[
+    ['POST', 'without action', ''],
+    ['POST', 'with empty action', ' action=""'],
+    ['GET', 'without action', '']
+  ].forEach(([method, type, action]) => {
+    it('Send request with ' + method + ' form ' + type + ': sent to the URL of the page, like the browser', async function () {
+      document.body.insertAdjacentHTML('beforeend', '<form method="' + method + '"' + action + ' class="html-test" id="formToTest"><input type="text" name="var1" value="abc" /></form>')
+
+      ajax.sendForm('#formToTest') // The fake server does not answer this URL: the promise is never resolved
+      await wait(() => fetchMock.requests.mostRecent() !== undefined, 1000)
+
+      const expectedUrl = new URL(document.URL)
+      if (method === 'GET') {
+        expectedUrl.search = '?var1=abc' // Like the browser, the fields replace the query of the URL
+      }
+      const sentUrl = new URL(fetchMock.requests.mostRecent().url)
+      sentUrl.searchParams.delete('_') // Parameter added by the "cache" option
+      expect(sentUrl.href).toBe(new Request(expectedUrl.href).url)
+      expect(fetchMock.requests.mostRecent().method).toBe(method)
+    })
+  })
+
+  it('Send request with form and empty URL: promise rejected, neither ec-crud-ajax-form-complete nor ec-crud-ajax-form-cancel is dispatched', async function () {
+    document.body.insertAdjacentHTML('beforeend', '<form method="POST" class="html-test" id="formToTest" data-ec-crud-ajax-url=""><input type="text" name="var1" /></form>')
 
     const callbackFormBefore = vi.fn()
     const callbackFormComplete = vi.fn()
@@ -2454,7 +2476,7 @@ describe('Test Ajax.form', function () {
   })
 
   it('Send auto-request with form and error', async function () {
-    document.body.insertAdjacentHTML('beforeend', '<form  method="POST" class="html-test" data-ec-crud-toggle="ajax-form" id="formToTest"><input type="text" name="var1" /><button type="submit"></button></form>')
+    document.body.insertAdjacentHTML('beforeend', '<form  method="POST" class="html-test" data-ec-crud-toggle="ajax-form" data-ec-crud-ajax-url="" id="formToTest"><input type="text" name="var1" /><button type="submit"></button></form>')
     vi.spyOn(window.console, 'error').mockImplementation(() => {})
 
     document.querySelector('#formToTest button[type="submit"]').click()
