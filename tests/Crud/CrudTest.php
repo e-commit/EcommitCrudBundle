@@ -1067,6 +1067,22 @@ class CrudTest extends AbstractCrudTestCase
         $this->assertSame(1, $crud->getSessionValues()->getPage());
     }
 
+    public function testResetDisplaySettingsGoesBackToFirstPage(): void
+    {
+        $crud = $this->createCrud($this->createValidCrudConfig());
+        $reflectionClass = new \ReflectionClass($crud);
+        $reflectionClass->getMethod('changePage')->invoke($crud, 3);
+
+        $reflectionClass->getMethod('resetDisplaySettings')->invoke($crud); // Same number of results per page
+        $this->assertSame(3, $crud->getSessionValues()->getPage());
+
+        $reflectionClass->getMethod('changeMaxPerPage')->invoke($crud, 10);
+        $reflectionClass->getMethod('changePage')->invoke($crud, 3);
+        $reflectionClass->getMethod('resetDisplaySettings')->invoke($crud);
+        $this->assertSame(50, $crud->getSessionValues()->getMaxPerPage());
+        $this->assertSame(1, $crud->getSessionValues()->getPage());
+    }
+
     #[DataProvider('getTestChangePageProvider')]
     public function testChangePage(mixed $value, int $expectedPage): void
     {

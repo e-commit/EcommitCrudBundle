@@ -740,7 +740,9 @@ final class Crud
     private function resetDisplaySettings(): void
     {
         $this->sessionValues = $this->sessionValues->setDisplayedColumns($this->getDefaultDisplayedColumns());
-        $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage());
+        if ($this->sessionValues->getMaxPerPage() !== $this->getDefaultMaxPerPage()) {
+            $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage())->setPage(1);
+        }
         $this->sessionValues = $this->sessionValues->setSortDirection($this->getDefaultSortDirection());
         $this->sessionValues = $this->sessionValues->setSort($this->getDefaultSort());
 
