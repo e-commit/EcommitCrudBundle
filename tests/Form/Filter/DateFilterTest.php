@@ -219,6 +219,51 @@ class DateFilterTest extends AbstractFilterTestCase
     }
 
     /**
+     * Last period of the year 9999: there is no next period (the year 10000 is not a valid date in SQL).
+     *
+     * @param array<int> $expectedIds
+     */
+    #[DataProvider('getTestResultsWithLastPeriodOfYear9999Provider')]
+    public function testResultsWithLastPeriodOfYear9999(DatePrecision $precision, Comparator $comparator, array $expectedIds): void
+    {
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('CREATE TEMPORARY TABLE test_date (id INTEGER, datetime DATETIME)');
+        $connection->executeStatement("INSERT INTO test_date VALUES (1, '2020-01-01 00:00:00'), (2, '9999-12-31 00:00:00'), (3, '9999-12-31 23:59:59'), (4, NULL)");
+
+        $queryBuilder = $connection->createQueryBuilder()
+            ->select('t.id')
+            ->from('test_date', 't')
+            ->orderBy('t.id');
+        (new DateFilter())->updateQueryBuilder($queryBuilder, 'propertyName', new \DateTime('9999-12-31 23:59:59'), [ // @phpstan-ignore argument.type (Only the used options)
+            'comparator' => $comparator,
+            'precision' => $precision,
+            'search_alias' => 't.datetime',
+        ]);
+
+        $this->assertEquals($expectedIds, $queryBuilder->executeQuery()->fetchFirstColumn());
+    }
+
+    /**
+     * @return array<array<mixed>>
+     */
+    public static function getTestResultsWithLastPeriodOfYear9999Provider(): array
+    {
+        return [
+            [DatePrecision::Day, Comparator::Equal, [2, 3]],
+            [DatePrecision::Day, Comparator::GreaterThanOrEqual, [2, 3]],
+            [DatePrecision::Day, Comparator::GreaterThan, []],
+            [DatePrecision::Day, Comparator::LessThanOrEqual, [1, 2, 3]],
+            [DatePrecision::Day, Comparator::LessThan, [1]],
+
+            [DatePrecision::Second, Comparator::Equal, [3]],
+            [DatePrecision::Second, Comparator::GreaterThanOrEqual, [3]],
+            [DatePrecision::Second, Comparator::GreaterThan, []],
+            [DatePrecision::Second, Comparator::LessThanOrEqual, [1, 2, 3]],
+            [DatePrecision::Second, Comparator::LessThan, [1, 2]],
+        ];
+    }
+
+    /**
      * @param array<string>|string $modelData
      */
     #[DataProvider('getTestInvalidInputProvider')]

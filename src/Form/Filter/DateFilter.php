@@ -77,6 +77,13 @@ class DateFilter extends AbstractFilter
         };
 
         if (null !== $operator) {
+            if (null === $parameterValue) {
+                // Last period of the year 9999 (no next period): no date after the period, all the dates until its end
+                $queryBuilder->andWhere('>=' === $operator ? '1 = 0' : \sprintf('%s IS NOT NULL', $options['search_alias']));
+
+                return;
+            }
+
             $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $operator, $parameterName))
                 ->setParameter($parameterName, $parameterValue);
 
@@ -84,6 +91,14 @@ class DateFilter extends AbstractFilter
         }
 
         $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
+        if (null === $next) {
+            // Last period of the year 9999 (no next period): from the start of the period
+            $queryBuilder->andWhere(\sprintf('%s >= :%s', $options['search_alias'], $parameterNameInf))
+                ->setParameter($parameterNameInf, $start);
+
+            return;
+        }
+
         $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
         $queryBuilder->andWhere(
             \sprintf(
@@ -100,9 +115,9 @@ class DateFilter extends AbstractFilter
 
     /**
      * Start of the period entered and start of the next period (the hidden part of the value is ignored, e.g. the seconds
-     * of a default value).
+     * of a default value). No next period (null) after the year 9999: the year 10000 is not a valid date in SQL.
      *
-     * @return array{string, string}
+     * @return array{string, ?string}
      */
     private function getPeriod(\DateTimeInterface $value, DatePrecision $precision): array
     {
@@ -114,7 +129,9 @@ class DateFilter extends AbstractFilter
             DatePrecision::Second => [$value->setTime((int) $value->format('H'), (int) $value->format('i'), (int) $value->format('s')), 'PT1S', 'Y-m-d H:i:s'],
         };
 
-        return [$start->format($format), $start->add(new \DateInterval($interval))->format($format)];
+        $next = $start->add(new \DateInterval($interval));
+
+        return [$start->format($format), (int) $next->format('Y') > 9999 ? null : $next->format($format)];
     }
 
     public function supportsQueryBuilder(object $queryBuilder): bool
