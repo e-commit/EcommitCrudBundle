@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/e-commit/EcommitCrudBundle/3.0/.github/images/logo-dark.png">
-  <img src="https://raw.githubusercontent.com/e-commit/EcommitCrudBundle/3.0/.github/images/logo-light.png" alt="EcommitCrudBundle" width="553" height="180">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/e-commit/EcommitCrudBundle/master/.github/images/logo-dark.png">
+  <img src="https://raw.githubusercontent.com/e-commit/EcommitCrudBundle/master/.github/images/logo-light.png" alt="EcommitCrudBundle" width="553" height="180">
 </picture>
 
 ![Tests](https://github.com/e-commit/EcommitCrudBundle/workflows/Tests/badge.svg)
@@ -10,7 +10,7 @@
 
 </div>
 
-The JavaScript library of [EcommitCrudBundle](https://github.com/e-commit/EcommitCrudBundle/tree/3.0), a Symfony bundle:
+The JavaScript library of [EcommitCrudBundle](https://github.com/e-commit/EcommitCrudBundle/tree/master), a Symfony bundle:
 Ajax requests, links and forms, DOM updates, modal windows and callbacks, driven by JavaScript or by `data-*`
 attributes.
 
@@ -29,7 +29,7 @@ It powers the CRUD lists of the bundle. Its Ajax functions, modal windows and ca
 ## Installation
 
 To use the library with the Symfony bundle, follow the
-[installation guide of the bundle](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/install.md).
+[installation guide of the bundle](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/install.md).
 
 To use it on its own:
 
@@ -53,26 +53,26 @@ modalManager.defineEngine(modalEngine)
 ```
 
 Bootstrap is optional: you can also
-[create your own modal engine](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/modal.md#creating-an-engine).
+[create your own modal engine](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/modal.md#creating-an-engine).
 
 ```html
 <a href="/my-page" data-ec-crud-toggle="ajax-link" data-ec-crud-ajax-method="GET" data-ec-crud-ajax-update="#my_div">Go !</a>
 <div id="my_div"></div>
 ```
 
-See the [list of the modules and the supported browsers](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/javascript.md#modules).
+See the [list of the modules and the supported browsers](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/javascript.md#modules).
 
 ## Documentation
 
-* [JavaScript library](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/javascript.md)
-* [Ajax functions](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md)
-* [Modal window manager](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/modal.md)
-* [JavaScript callbacks](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/js-callbacks.md)
+* [JavaScript library](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/javascript.md)
+* [Ajax functions](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/ajax.md)
+* [Modal window manager](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/modal.md)
+* [JavaScript callbacks](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/js-callbacks.md)
 
 ## Security
 
 Never allow `data-*` attributes (at least `data-ec-crud-*`) in HTML that comes from a user: read the
-[security notes](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/doc/references/ajax.md#security).
+[security notes](https://github.com/e-commit/EcommitCrudBundle/blob/master/doc/references/ajax.md#security).
 
 If you think that you have found a security issue, do **NOT** use the bug tracker. Instead, please email
 contact@e-commit.fr with information about the issue.
@@ -80,4 +80,4 @@ contact@e-commit.fr with information about the issue.
 ## License
 
 This library is available under the MIT license. See the complete license in the
-[LICENSE](https://github.com/e-commit/EcommitCrudBundle/blob/3.0/LICENSE) file.
+[LICENSE](https://github.com/e-commit/EcommitCrudBundle/blob/master/LICENSE) file.
