@@ -839,8 +839,14 @@ final class Crud
         } else {
             $this->sessionValues = $this->sessionValues->setMaxPerPage($this->getDefaultMaxPerPage());
         }
+        $newValue = $this->sessionValues->getMaxPerPage();
+        if ($newValue !== $oldValue) {
+            // The current page no longer shows the same results, and may no longer exist (e.g. with a paginator built from
+            // an API): back to the first page
+            $this->sessionValues = $this->sessionValues->setPage(1);
+        }
         // Compared with the applied value (not the requested value)
-        $this->testIfDatabaseMustBeUpdated($oldValue, $this->sessionValues->getMaxPerPage());
+        $this->testIfDatabaseMustBeUpdated($oldValue, $newValue);
     }
 
     /**
