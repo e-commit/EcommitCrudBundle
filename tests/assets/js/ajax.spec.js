@@ -2279,6 +2279,18 @@ describe('Test Ajax.form', function () {
     expect(fetchMock.requests.mostRecent().data()).toEqual([['var1', 'My value 1']])
   })
 
+  ;[
+    ['CSS selector', () => '#missingButton'],
+    ['jQuery object', () => fakeJQuery('#missingButton')]
+  ].forEach(([type, createSubmitter]) => {
+    it('Send request with form and submitter not found - ' + type + ': exception (its name and value would be missing)', function () {
+      document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" value="My value 1" /></form>')
+
+      expect(() => ajax.sendForm('#formToTest', {}, createSubmitter())).toThrow(new TypeError('Submit button not found (3rd argument of sendForm)'))
+      expect(fetchMock.requests.mostRecent()).toBeUndefined()
+    })
+  })
+
   it('Send request with form with Element', async function () {
     document.body.insertAdjacentHTML('beforeend', '<form action="/goodRequest" method="POST" class="html-test" id="formToTest"><input type="text" name="var1" /><input type="text" name="var2" /></form>')
     document.querySelector('#formToTest input[name=var1]').value = 'My value 1'

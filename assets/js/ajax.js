@@ -308,7 +308,7 @@ export function sendForm (form, options = {}, submitter = null) {
       url: form.getAttribute('action') || document.URL,
       // "GET" if missing, like the browser. "form.method" is not used: a field named "method" would replace it
       method: form.getAttribute('method') || 'GET',
-      body: new FormData(form, optionsResolver.getElement(submitter)) // With the name and value of the submitter, if any
+      body: new FormData(form, getSubmitter(submitter)) // With the name and value of the submitter, if any
     },
     resolveDataAttributes(form, options)
   )
@@ -420,6 +420,20 @@ function resolveDataAttributes (element, options) {
   })
 
   return optionsResolver.resolve(options, attributes)
+}
+
+// Submit button passed to sendForm (null if not passed). Not found (e.g. CSS selector without element): exception, otherwise
+// its name and value would be missing from the data, without error
+function getSubmitter (submitter) {
+  if (submitter === null || submitter === undefined) {
+    return null
+  }
+  const element = optionsResolver.getElement(submitter)
+  if (element === null) {
+    throw new TypeError('Submit button not found (3rd argument of sendForm)')
+  }
+
+  return element
 }
 
 function getAjaxDataAttributes (element) {

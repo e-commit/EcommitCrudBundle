@@ -385,7 +385,7 @@ Limits (programming errors): in case of error **before** the execution of the re
     * Invalid URL for `new URL()` (example: `action="http://["`). The `onValidate` callback has then already been executed,
       except with a `GET` form (its URL is read by `sendForm`, to add the fields)
     * Form not found, or element that is not a `<form>`
-    * 3rd argument that is not a submit button of the form
+    * 3rd argument not found (example: CSS selector without element), or that is not a submit button of the form
 
 The exceptions thrown by the event listeners are not propagated and do not change this behavior.
 
