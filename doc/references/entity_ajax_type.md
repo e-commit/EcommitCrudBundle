@@ -36,12 +36,15 @@ $builder->add('client', EntityAjaxType::class, [
 ]);
 ```
 
-Three conditions (otherwise, the results are wrong without error):
+Four conditions (otherwise, the results are wrong without error):
 
 * The field must be **unique**
 * The Ajax route (`route_name`) must return **this field** as value of the choices
 * With `EntityAjaxFilter` (option passed in `type_options`), the `search_alias` of the filter (or of its column) must target
   **this field** (example: `c.uuid`), not the association
+* The `query_builder` option (if defined) must not limit the number of results (`setMaxResults`, `setFirstResult`): in
+  this case, Symfony compares the submitted values with the **primary key**, not with this field (the UUIDs are refused,
+  and the auto-increment IDs are accepted)
 
 ## Security: restricting the accepted entities
 

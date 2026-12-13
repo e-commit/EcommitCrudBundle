@@ -6,6 +6,10 @@ It is possible to display the results if and only if:
 * the search form has been submitted 
 * the data of the search form is valid
 
+> **_SECURITY:_** This option is not an access control: a search submitted empty (filters not required) is valid and
+> displays all the results. To restrict the results, filter the query builder of the CRUD, or make filters required
+> (`required` option).
+
 To do so, simply pass the value `true` to the `setDisplayResultsOnlyIfSearch` method:
 
 ```diff

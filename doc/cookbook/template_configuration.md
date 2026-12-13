@@ -42,6 +42,11 @@ ecommit_crud:
 > To display trusted HTML, define it only when calling the Twig function:
 > `{{ crud_td('my_column', crud, value, {'escape': false}) }}`
 
+> **Security**: Bootstrap 5 theme: with the `repeated_values_string` option of `crud_td`, the original value of a repeated
+> cell is put (escaped) in the `title` attribute of its tooltip. Keep the HTML sanitizer of the Bootstrap tooltips (default
+> `sanitize: true` option): with the `html: true` and `sanitize: false` options, this value would be interpreted as HTML
+> (XSS vulnerability).
+
 ## Options defined in the CRUD
 
 ```diff

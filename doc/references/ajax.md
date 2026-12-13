@@ -149,12 +149,17 @@ but they are not run at the same time:
 * `onValidate` is run before any preparation of the request: before the resolution of the URL, before building the
   options of [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch), before the dispatch of the
   `ec-crud-ajax-before-send` event and before the `onBeforeSend` callback. To be used to decide **whether** the request must take
-  place (confirmation asked to the user, business validation...), or to modify the `url` and `query` options.
+  place (confirmation asked to the user, business validation...), or to modify the `url` and `query` options. With
+  `sendForm` and a `GET` form, the fields are already in the `url` option: replacing it removes them (add parameters with
+  the `query` option instead).
   As the `ec-crud-ajax-before-send` event is not dispatched yet, a cancellation at this stage does not execute any of
   its listeners.
 * `onBeforeSend` is run when the request is ready, just before it is sent and after the dispatch of the
   `ec-crud-ajax-before-send` event. To be used to prepare the sending of the request. At this stage, the URL is already resolved (see
-  `options.urlResolved`): modifying the `url` option therefore no longer has any effect.
+  `options.urlResolved`): modifying the `url` option therefore no longer has any effect. The `query`, `cache`, `method`,
+  `body` and `onSuccess` options are already read too (modify them in `onValidate`), as well as `update` if it was not
+  defined. Can still be modified: the `options` option (options of Fetch: headers...), `onError`, `onComplete`,
+  `responseDataType`, `successfulResponseRequired`, and `update` / `updateMode` if `update` was defined.
 
 **Promises:**
 
@@ -177,7 +182,7 @@ The `sendRequest` function returns a promise.
 | Event                    | Object | Description | Available properties |
 |--------------------------|--------|-------------|----------------------|
 | ec-crud-ajax             | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, before the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
-| ec-crud-ajax-before-send | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, after the resolution of the options. Can cancel the request with `event.preventDefault()` | <ul><li>event.detail.options</li></ul> |
+| ec-crud-ajax-before-send | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) (cancelable) | Called before the execution of the request, after the resolution of the options. Can cancel the request with `event.preventDefault()`. The options that can still be modified are the same as in `onBeforeSend` (see [sendRequest](#sendrequest)) | <ul><li>event.detail.options</li></ul> |
 | ec-crud-ajax-success     | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onSuccess` callback | <ul><li>event.detail.data</li><li>event.detail.response</li></ul> |
 | ec-crud-ajax-error       | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onError` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
 | ec-crud-ajax-complete    | [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent) | Works like the `onComplete` callback | <ul><li>event.detail.statusText</li><li>event.detail.response</li></ul> |
@@ -335,7 +340,8 @@ ajax.sendForm('#formToTest', {
     * The value of the `data-ec-crud-ajax-body` attribute (if present)
     * Or the value of the `body` option of the `sendForm` function (if present)
     * Or the data of the form, with the name and value of the submit button passed as 3rd argument (if present). With `GET`, it is sent in the URL and replaces its parameters, as with a standard
-      submission of the form
+      submission of the form. Unlike the browser, the `formaction` and `formmethod` attributes of the button are ignored
+      (use the `url` and `method` options)
 * The `data-ec-crud-ajax-*` attributes (if present) override the options of the `sendForm` function (if present), except the callbacks
   (`onValidate`, `onBeforeSend`, `onSuccess`, `onError`, `onComplete`): both are executed, those of the function
   first (at equal priority). An empty callback attribute (`""`, `[]`) is ignored
@@ -376,7 +382,8 @@ Limits (programming errors): in case of error **before** the execution of the re
       `data-ec-crud-ajax-body` attribute (example: `data-ec-crud-ajax-body="123"`, converted to a number)
 * An exception is thrown synchronously by `sendForm` (no promise is returned):
     * `onValidate` or `onBeforeSend` callback that throws an exception
-    * Invalid URL for `new URL()` (example: `action="http://["`). The `onValidate` callback has then already been executed
+    * Invalid URL for `new URL()` (example: `action="http://["`). The `onValidate` callback has then already been executed,
+      except with a `GET` form (its URL is read by `sendForm`, to add the fields)
     * Form not found, or element that is not a `<form>`
     * 3rd argument that is not a submit button of the form
 
