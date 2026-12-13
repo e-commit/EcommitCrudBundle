@@ -20,7 +20,7 @@ Available engines:
 
 | Engine | Description                                                                                                                    |
 | ------ |--------------------------------------------------------------------------------------------------------------------------------|
-| `js/modal/engine/bootstrap5.js` | Modal windows of Bootstrap 5. The `bootstrap` package (5.0.2 or later) must be installed                                       |
+| `js/modal/engine/bootstrap5.js` | Modal windows of Bootstrap 5. The `bootstrap` package (5.0.2 or later) must be installed. A call made while the modal is opening or closing is applied at the end of the animation, and only the callbacks of the last call of `openModal` are run. Not supported: jQuery handlers of the modal events (`$(modal).on('shown.bs.modal', ...)`) that open or close the modal, or stop the propagation (use `addEventListener()`) |
 | `js/modal/engine/empty.js` | Displays nothing (example: automated tests). The `onOpen` callbacks are run immediately, the `onClose` callbacks are never run |
 
 Without engine, opening or closing a modal window causes an error (`Engine not defined` in the console). The `getEngine`
@@ -100,7 +100,7 @@ Available options:
 | ------ | ----------- | --------| ----------------- |
 | element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
-| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal. Bootstrap 5 engine: run after the listeners of the `hide.bs.modal` event, and not run if one of them cancels the closing (`event.preventDefault()`): they are run at the real closing | No | |
+| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run when the modal is closed. Bootstrap 5 engine: when the closing starts, once the listeners of the `hide.bs.modal` event have run (before `closeModal()` returns), and not if one of them cancels it (`event.preventDefault()`). Without animation (no `fade` class), the closing is immediate: also after the listeners of `hidden.bs.modal` | No | |
 
 
 ### Automatic opening
@@ -149,7 +149,7 @@ Available options:
 | element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
 | elementContent | Element to update (CSS selector, HTML element or jQuery object) | Yes | |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
-| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal. Bootstrap 5 engine: run after the listeners of the `hide.bs.modal` event, and not run if one of them cancels the closing (`event.preventDefault()`): they are run at the real closing | No | |
+| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run when the modal is closed. Bootstrap 5 engine: when the closing starts, once the listeners of the `hide.bs.modal` event have run (before `closeModal()` returns), and not if one of them cancels it (`event.preventDefault()`). Without animation (no `fade` class), the closing is immediate: also after the listeners of `hidden.bs.modal` | No | |
 | method | HTTP method | No | POST |
 | ajaxOptions | Ajax options (see [sendRequest](ajax.md#sendrequest)) | No | { } |
 

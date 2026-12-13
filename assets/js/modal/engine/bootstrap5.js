@@ -11,94 +11,124 @@ import { Modal } from 'bootstrap'
 import runCallback from '../../callback.js'
 import { getElement } from '../../options-resolver.js'
 
-// Listeners of the callbacks waiting for each modal element
-const pendingListeners = new WeakMap()
+// The last call (openModal or closeModal) wins. Bootstrap ignores show() and hide() while the modal is animated (opening
+// or closing): the call is then applied at the end of the animation. Only the callbacks of the last call of openModal
+// are run: onOpen when the modal is open, onClose when its closing starts (once the listeners of "hide.bs.modal", which
+// can cancel it, have run; without animation, also after the listeners of "hidden.bs.modal").
+// Not supported: jQuery handlers of the modal events that open or close the modal, or stop the propagation.
 
-// "hide" event of each modal element being closed, until its "hidden" event (closing in progress if not cancelled).
-// On document: also for the modals opened or closed without this engine (e.g. data-bs-dismiss)
-const hideEvents = new WeakMap()
-document.addEventListener('hide.bs.modal', (event) => hideEvents.set(event.target, event))
-document.addEventListener('hidden.bs.modal', (event) => hideEvents.delete(event.target))
+const EVENTS = ['show.bs.modal', 'shown.bs.modal', 'hide.bs.modal', 'hidden.bs.modal']
+
+// Last event of each modal (also opened or closed without this engine). Capture phase: before the listeners of the
+// application, which can stop the propagation
+const lastEvents = new WeakMap()
+const track = (event) => lastEvents.set(event.target, event)
+EVENTS.forEach((type) => document.addEventListener(type, track, true))
+
+// For each modal used by this engine: request waiting for the end of the animation ("open" or "close"), options of the
+// last call of openModal (onOpen not run yet), onClose of the current opening, and "hide.bs.modal" event of the closing
+// whose onClose is not run yet
+const states = new WeakMap()
 
 export function openModal (options) {
-  const element = getElement(options.element)
-
-  // Only the callbacks of the last call are kept (modal reopened before being closed, or opening cancelled)
-  removePendingListeners(element)
-  // Before getOrCreateInstance: without instance (e.g. disposed during the closing), no "hidden" event will come
-  const closing = isClosing(element)
-  // Same instance for each call: a second instance would add a second backdrop, never removed
-  const modal = Modal.getOrCreateInstance(element, {
-    focus: true
-  })
-  const listeners = {
-    shown: () => runCallback(options.onOpen, element),
-    hide: (event) => {
-      // After the other listeners of the event, which can cancel the closing (e.g. confirmation asked to the user)
-      queueMicrotask(() => {
-        if (event.defaultPrevented) {
-          return // Closing cancelled: the listener is kept, onClose will be run at the real closing
-        }
-        if (pendingListeners.get(element) === listeners) { // Otherwise, already removed by a new call of openModal
-          removePendingListeners(element)
-        }
-        runCallback(options.onClose, element)
-      })
-    },
-    hidden: () => {
-      hideEvents.delete(element)
-      show(element, modal, listeners, options)
-    }
-  }
-  pendingListeners.set(element, listeners)
-  element.addEventListener('hide.bs.modal', listeners.hide)
-
-  if (closing) {
-    // Modal reopened while it is being closed: Bootstrap would ignore show() until the end of the closing animation
-    element.addEventListener('hidden.bs.modal', listeners.hidden, { once: true })
-
-    return
-  }
-  show(element, modal, listeners, options)
+  addRequest(options.element, 'open', options)
 }
 
 export function closeModal (element) {
-  element = getElement(element)
-  if (isClosing(element)) {
-    // Already being closed (Bootstrap would ignore hide()): cancels the reopening waiting for the end of the closing
-    removePendingListeners(element)
+  addRequest(element, 'close', null)
+}
+
+function addRequest (selector, request, options) {
+  const element = getElement(selector)
+  if (!element) {
+    console.error('Modal not found: ' + selector)
 
     return
   }
-  const modal = Modal.getInstance(element)
-  if (modal) {
-    modal.hide()
+  const state = getState(element)
+  if (request === 'open' || state.request === 'open') {
+    state.options = options // closeModal: cancels an opening not started yet
+  }
+  // Nothing to wait for if the modal is already being opened (or closed)
+  state.request = getAnimation(element) === (request === 'open' ? 'show.bs.modal' : 'hide.bs.modal') ? null : request
+  update(element, state)
+}
+
+function getState (element) {
+  let state = states.get(element)
+  if (!state) {
+    state = { request: null, options: null, onClose: null, hideEvent: null }
+    states.set(element, state)
+    // Capture phase (see above). The events of the nested modals are ignored
+    EVENTS.forEach((type) => element.addEventListener(type, (event) => {
+      if (event.target !== element) {
+        return
+      }
+      track(event) // Also when the modal is outside the document
+      queueMicrotask(() => update(element, state)) // After the listeners of the event (also if a callback throws an error)
+      if (type === 'hide.bs.modal') {
+        runOnClose(element, state) // Previous closing (its event is over)
+        state.hideEvent = event
+      } else if (type === 'shown.bs.modal' && state.options) {
+        runOnOpen(element, state) // Before the listeners of the application, which can close the modal
+      }
+    }, true))
+  }
+
+  return state
+}
+
+// Runs the callbacks due, and applies the request if the modal is not animated
+function update (element, state) {
+  runOnClose(element, state)
+  if (state.request && !getAnimation(element)) {
+    const request = state.request
+    state.request = null
+    if (request === 'open') {
+      // Instance created without configuration: the data-bs-* attributes of the modal are kept (e.g. data-bs-focus)
+      Modal.getOrCreateInstance(element).show()
+    } else if (Modal.getInstance(element)) {
+      Modal.getInstance(element).hide()
+    }
+    runOnClose(element, state) // Closing started: onClose before closeModal returns
+  }
+  if (state.options && !state.request && !getAnimation(element)) {
+    if (element.classList.contains('show')) {
+      runOnOpen(element, state) // Already open: show() ignored by Bootstrap
+    } else {
+      state.options = null // Opening cancelled by a listener of "show.bs.modal"
+    }
   }
 }
 
-function removePendingListeners (element) {
-  const listeners = pendingListeners.get(element)
-  if (listeners) {
-    element.removeEventListener('shown.bs.modal', listeners.shown)
-    element.removeEventListener('hide.bs.modal', listeners.hide)
-    element.removeEventListener('hidden.bs.modal', listeners.hidden)
-    pendingListeners.delete(element)
+// "show.bs.modal" or "hide.bs.modal" while the modal is being opened or closed (until "shown.bs.modal" or
+// "hidden.bs.modal"), null otherwise
+function getAnimation (element) {
+  const event = lastEvents.get(element)
+  if (!event || event.defaultPrevented || !Modal.getInstance(element)) {
+    return null // Without instance (e.g. disposed): no end event
   }
+
+  return event.type === 'show.bs.modal' || event.type === 'hide.bs.modal' ? event.type : null
 }
 
-function show (element, modal, listeners, options) {
-  if (element.classList.contains('show')) {
-    // Modal already open (e.g. remote modal reopened from its own content): Bootstrap would ignore show()
-    runCallback(options.onOpen, element)
-
-    return
-  }
-  element.addEventListener('shown.bs.modal', listeners.shown, { once: true })
-  modal.show()
+function runOnOpen (element, state) {
+  runOnClose(element, state) // Previous closing first
+  const options = state.options
+  state.options = null
+  state.onClose = options.onClose
+  runCallback(options.onOpen, element)
 }
 
-function isClosing (element) {
-  const hideEvent = hideEvents.get(element)
-
-  return hideEvent !== undefined && !hideEvent.defaultPrevented && Modal.getInstance(element) !== null
+function runOnClose (element, state) {
+  const event = state.hideEvent
+  if (!event || event.eventPhase !== Event.NONE) {
+    return // No closing, or listeners of "hide.bs.modal" not all run
+  }
+  state.hideEvent = null
+  if (!event.defaultPrevented && state.onClose) {
+    const onClose = state.onClose
+    state.onClose = null
+    runCallback(onClose, element)
+  }
 }
