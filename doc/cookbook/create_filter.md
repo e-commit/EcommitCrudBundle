@@ -10,7 +10,10 @@ A filter must be a class that extends `AbstractFilter` or implements `FilterInte
 * The `buildForm` method adds the filter to the search form (use `$builder->addField()`).
 * The `updateQueryBuilder` method modifies the QueryBuilder according to the value entered in the filter.
   For the names of the query parameters, use `$this->getParameterName('my_prefix_', $property)` (filter that extends
-  `AbstractFilter`): the characters not allowed in a parameter name (example: `.` of a property path) are replaced.
+  `AbstractFilter`): the characters not allowed in a parameter name (example: `.` of a property path) are replaced, and
+  two properties always give two names. If your filter uses several parameters, none of its prefixes must begin another
+  one (example: `my_prefix_min_` and `my_prefix_max_`, but not `my_prefix_` and `my_prefix_min_`: the `min_price`
+  property with the first prefix and the `price` property with the second one would give the same name).
 * The `configureOptions` method defines the possible options.
 * The `supportsQueryBuilder` method indicates the QueryBuilders accepted by the filter. Example:
 

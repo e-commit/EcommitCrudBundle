@@ -102,20 +102,20 @@ class DateFilterTest extends AbstractFilterTestCase
         // Not empty value
         foreach ([new \DateTimeImmutable('2021-04-01 13:10:20'), new \DateTime('2021-04-01 13:10:20')] as $inputDate) {
             $data = array_merge($data, [
-                [$inputDate, DatePrecision::Day, Comparator::GreaterThan, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
-                [$inputDate, DatePrecision::Day, Comparator::GreaterThanOrEqual, '2021-04-01', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::LessThan, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01']],
-                [$inputDate, DatePrecision::Day, Comparator::LessThanOrEqual, '2021-04-01', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
+                [$inputDate, DatePrecision::Day, Comparator::GreaterThan, '2021-04-01', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-02']],
+                [$inputDate, DatePrecision::Day, Comparator::GreaterThanOrEqual, '2021-04-01', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::LessThan, '2021-04-01', 'e.createdAt < :value_date_sup_propertyName', ['value_date_sup_propertyName' => '2021-04-01']],
+                [$inputDate, DatePrecision::Day, Comparator::LessThanOrEqual, '2021-04-01', 'e.createdAt < :value_date_sup_propertyName', ['value_date_sup_propertyName' => '2021-04-02']],
                 [$inputDate, DatePrecision::Day, Comparator::Equal, '2021-04-01', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01', 'value_date_sup_propertyName' => '2021-04-02']],
 
-                [$inputDate, DatePrecision::Minute, Comparator::GreaterThan, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::GreaterThanOrEqual, '2021-04-01T13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::LessThan, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:00']],
-                [$inputDate, DatePrecision::Minute, Comparator::LessThanOrEqual, '2021-04-01T13:10', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::GreaterThan, '2021-04-01T13:10', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:11:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::GreaterThanOrEqual, '2021-04-01T13:10', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::LessThan, '2021-04-01T13:10', 'e.createdAt < :value_date_sup_propertyName', ['value_date_sup_propertyName' => '2021-04-01 13:10:00']],
+                [$inputDate, DatePrecision::Minute, Comparator::LessThanOrEqual, '2021-04-01T13:10', 'e.createdAt < :value_date_sup_propertyName', ['value_date_sup_propertyName' => '2021-04-01 13:11:00']],
                 [$inputDate, DatePrecision::Minute, Comparator::Equal, '2021-04-01T13:10', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:00', 'value_date_sup_propertyName' => '2021-04-01 13:11:00']],
 
-                [$inputDate, DatePrecision::Second, Comparator::GreaterThan, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:21']],
-                [$inputDate, DatePrecision::Second, Comparator::LessThan, '2021-04-01T13:10:20', 'e.createdAt < :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:10:20']],
+                [$inputDate, DatePrecision::Second, Comparator::GreaterThan, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:21']],
+                [$inputDate, DatePrecision::Second, Comparator::LessThan, '2021-04-01T13:10:20', 'e.createdAt < :value_date_sup_propertyName', ['value_date_sup_propertyName' => '2021-04-01 13:10:20']],
                 [$inputDate, DatePrecision::Second, Comparator::Equal, '2021-04-01T13:10:20', 'e.createdAt >= :value_date_inf_propertyName AND e.createdAt < :value_date_sup_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:10:20', 'value_date_sup_propertyName' => '2021-04-01 13:10:21']],
             ]);
         }
@@ -216,6 +216,31 @@ class DateFilterTest extends AbstractFilterTestCase
             [Comparator::LessThanOrEqual, [1, 2, 3, 5]],
             [Comparator::LessThan, [1]],
         ];
+    }
+
+    /**
+     * Two filters whose names could give the same parameter name ("created" with the "inf_" prefix, "inf_created").
+     */
+    public function testParameterNamesOfTwoFilters(): void
+    {
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('CREATE TEMPORARY TABLE test_date (id INTEGER, date DATE)');
+        $connection->executeStatement("INSERT INTO test_date VALUES (1, '2021-03-31'), (2, '2021-04-01'), (3, '2021-04-02')");
+
+        $queryBuilder = $connection->createQueryBuilder()
+            ->select('t.id')
+            ->from('test_date', 't')
+            ->orderBy('t.id');
+        foreach (['created' => [Comparator::Equal, '2021-04-01'], 'inf_created' => [Comparator::GreaterThanOrEqual, '2021-03-01']] as $property => [$comparator, $date]) {
+            (new DateFilter())->updateQueryBuilder($queryBuilder, $property, new \DateTime($date), [ // @phpstan-ignore argument.type (Only the used options)
+                'comparator' => $comparator,
+                'precision' => DatePrecision::Day,
+                'search_alias' => 't.date',
+            ]);
+        }
+
+        $this->assertCount(3, $queryBuilder->getParameters());
+        $this->assertEquals([2], $queryBuilder->executeQuery()->fetchFirstColumn());
     }
 
     /**
@@ -399,8 +424,8 @@ class DateFilterTest extends AbstractFilterTestCase
             [null, DatePrecision::Minute, Comparator::GreaterThan, '', null, []],
 
             // Not empty value
-            [$inputValue, DatePrecision::Day, Comparator::GreaterThan, '01/04/2021', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-02']],
-            [$inputValue, DatePrecision::Minute, Comparator::GreaterThan, '01/04/2021 13:10', 'e.createdAt >= :value_date_propertyName', ['value_date_propertyName' => '2021-04-01 13:11:00']],
+            [$inputValue, DatePrecision::Day, Comparator::GreaterThan, '01/04/2021', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-02']],
+            [$inputValue, DatePrecision::Minute, Comparator::GreaterThan, '01/04/2021 13:10', 'e.createdAt >= :value_date_inf_propertyName', ['value_date_inf_propertyName' => '2021-04-01 13:11:00']],
         ];
     }
 

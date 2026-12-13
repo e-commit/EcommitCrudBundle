@@ -43,12 +43,18 @@ abstract class AbstractFilter implements FilterInterface
     }
 
     /**
-     * Name of a query parameter. The characters not allowed in a parameter name (e.g. "." of a property path, "-") are
-     * replaced by "_".
+     * Name of a query parameter, different for each property. The characters not allowed in a parameter name (e.g. "." of
+     * a property path, "-", accented letter) are replaced by "_", followed by a hash of the property (otherwise, "a.b" and
+     * "a_b" would have the same name). The prefix must not begin another prefix used in the same query.
      */
     protected function getParameterName(string $prefix, string $property): string
     {
-        return $prefix.preg_replace('/[^a-zA-Z0-9_]/', '_', $property);
+        $name = (string) preg_replace('/[^a-zA-Z0-9_]/', '_', $property);
+        if ($name !== $property) {
+            $name .= '_'.hash('crc32b', $property);
+        }
+
+        return $prefix.$name;
     }
 
     /**

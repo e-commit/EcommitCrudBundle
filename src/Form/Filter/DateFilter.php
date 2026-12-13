@@ -63,7 +63,8 @@ class DateFilter extends AbstractFilter
             return;
         }
 
-        $parameterName = $this->getParameterName('value_date_', $property);
+        $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
+        $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
         // The entered value is a period (a day, a minute or a second): from its start (included) to the start of the next
         // period (excluded), so that the fractions of seconds are in the period (e.g. 23:59:59.5 for a day)
         [$start, $next] = $this->getPeriod($value, $options['precision']);
@@ -84,13 +85,13 @@ class DateFilter extends AbstractFilter
                 return;
             }
 
+            $parameterName = ('>=' === $operator) ? $parameterNameInf : $parameterNameSup;
             $queryBuilder->andWhere(\sprintf('%s %s :%s', $options['search_alias'], $operator, $parameterName))
                 ->setParameter($parameterName, $parameterValue);
 
             return;
         }
 
-        $parameterNameInf = $this->getParameterName('value_date_inf_', $property);
         if (null === $next) {
             // Last period of the year 9999 (no next period): from the start of the period
             $queryBuilder->andWhere(\sprintf('%s >= :%s', $options['search_alias'], $parameterNameInf))
@@ -99,7 +100,6 @@ class DateFilter extends AbstractFilter
             return;
         }
 
-        $parameterNameSup = $this->getParameterName('value_date_sup_', $property);
         $queryBuilder->andWhere(
             \sprintf(
                 '%s >= :%s AND %s < :%s',

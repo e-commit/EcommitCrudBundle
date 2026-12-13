@@ -175,7 +175,26 @@ class TextFilterTest extends AbstractFilterTestCase
         ]);
 
         $this->assertSame(['like_a_b'], $queryBuilder->getQuery()->getSingleColumnResult());
-        $this->assertNotNull($queryBuilder->getParameter('value_text_user_last_name'));
+        $this->assertNotNull($queryBuilder->getParameter('value_text_user_last_name_'.hash('crc32b', 'user.last-name')));
+    }
+
+    /**
+     * Two properties with the same name once the characters replaced ("user.last-name" and "user_last_name"): two parameters.
+     */
+    public function testParameterNamesOfSimilarProperties(): void
+    {
+        $this->insertLikeEntities();
+
+        $queryBuilder = $this->em->getRepository(EntityManyToOne::class)->createQueryBuilder('e')->select('e.name')->orderBy('e.name');
+        foreach (['user.last-name' => 'like_a_b', 'user_last_name' => 'like_a'] as $property => $value) {
+            (new TextFilter())->updateQueryBuilder($queryBuilder, $property, $value, [ // @phpstan-ignore argument.type (Only the used options)
+                'match' => TextMatch::Contains,
+                'search_alias' => 'e.name',
+            ]);
+        }
+
+        $this->assertCount(2, $queryBuilder->getParameters());
+        $this->assertSame(['like_a_b'], $queryBuilder->getQuery()->getSingleColumnResult());
     }
 
     /**
