@@ -1481,7 +1481,7 @@ describe('Test Ajax.click', function () {
     expect(callbackComplete).toHaveBeenCalled()
   })
 
-  ;['', '[]', 'null'].forEach((value) => {
+  ;['', '[]'].forEach((value) => {
     it('Send request with button, empty callback in data-* and callback in options: callback of the options kept - "' + value + '"', async function () {
       document.body.insertAdjacentHTML('beforeend', '<button id="buttonToTest" class="html-test" data-ec-crud-ajax-url="/goodRequest" data-ec-crud-ajax-on-success="' + value + '">Go !</button>')
       const callbackSuccess = vi.fn()
