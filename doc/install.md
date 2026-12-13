@@ -15,7 +15,6 @@ Requirements:
     * Bootstrap 5
     * Your custom theme (create a Twig theme that extends `@EcommitCrud/Theme/base.html.twig`)
 * An icon theme, with its icon library loaded by your tool (AssetMapper, Webpack Encore or Symfony Reprise), among:
-    * Fontawesome 4
     * Fontawesome 5 Solid
     * Fontawesome 6 Solid
     * Fontawesome 7 Solid
