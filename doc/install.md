@@ -23,7 +23,7 @@ Requirements:
 Install the bundle with Composer: at the root of your Symfony project, run the following command:
 
 ```bash
-$ composer require ecommit/crud-bundle:3.*@dev
+$ composer require e-commit/crud-bundle:3.*@dev
 ```
 
 Enable the bundle in the `config/bundles.php` configuration file of your project:
@@ -107,7 +107,7 @@ With **Webpack Encore** or **Symfony Reprise**, install the npm package of the b
 that the JavaScript files always have the same version as the bundle:
 
 ```bash
-npm install --save-dev @e-commit/crud-bundle@file:vendor/ecommit/crud-bundle/assets
+npm install --save-dev @e-commit/crud-bundle@file:vendor/e-commit/crud-bundle/assets
 
 #Webpack Encore
 npm run dev

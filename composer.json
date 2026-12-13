@@ -1,5 +1,5 @@
 {
-    "name": "ecommit/crud-bundle",
+    "name": "e-commit/crud-bundle",
     "description": "EcommitCrudBundle",
     "type": "symfony-bundle",
     "license": "MIT",
@@ -19,9 +19,9 @@
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "doctrine/orm": "^2.15|^3.0",
         "doctrine/persistence": "^3.1|^4.0",
-        "ecommit/doctrine-utils": "^1.1|^2.0",
-        "ecommit/paginator": "^1.1",
-        "ecommit/scalar-values": "^1.0.1",
+        "e-commit/doctrine-utils": "^2.3",
+        "e-commit/paginator": "^1.5",
+        "e-commit/scalar-values": "^1.4",
         "psr/container": "^1.1|^2.0",
         "symfony/config": "^7.4|^8.1",
         "symfony/dependency-injection": "^7.4|^8.1",
@@ -45,6 +45,9 @@
         "symfony/twig-bundle": "^7.4|^8.1",
         "symfony/validator": "^7.4|^8.1",
         "twig/twig": "^3.21"
+    },
+    "replace": {
+        "ecommit/crud-bundle": "self.version"
     },
     "suggest": {
         "symfony/http-client": "To use a CRUD with an HTTP API without passing an HTTP client to Ecommit\\CrudBundle\\Crud\\Http\\QueryBuilder"
