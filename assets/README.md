@@ -33,10 +33,8 @@ To use the library with the Symfony bundle, follow the
 
 To use it on its own:
 
-> **The package is not published on npm yet:** the following command does not work before its publication.
-
 ```bash
-npm install @e-commit/crud-bundle
+npm install @e-commit/crud-bundle@next
 
 # Only for the Bootstrap 5 modal engine (Bootstrap 5.0.2 or later)
 npm install bootstrap

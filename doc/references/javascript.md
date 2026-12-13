@@ -7,12 +7,10 @@ the callbacks. It can be used with the bundle or on its own, without PHP and Sym
 
 > **_NOTE:_** With the bundle, do not follow this procedure: see the [installation of the bundle](../install.md).
 
-> **_NOTE:_** The package is not published on npm yet: the following command does not work before its publication.
-
 Install the package:
 
 ```bash
-npm install @e-commit/crud-bundle
+npm install @e-commit/crud-bundle@next
 ```
 
 The package has no mandatory dependency. Only the Bootstrap 5 modal engine requires Bootstrap (5.0.2 or later):

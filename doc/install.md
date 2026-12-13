@@ -23,7 +23,7 @@ Requirements:
 Install the bundle with Composer: at the root of your Symfony project, run the following command:
 
 ```bash
-$ composer require e-commit/crud-bundle:3.*@dev
+$ composer require e-commit/crud-bundle:^3.0@beta
 ```
 
 Enable the bundle in the `config/bundles.php` configuration file of your project:
