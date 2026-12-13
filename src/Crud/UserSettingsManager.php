@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ecommit\CrudBundle\Crud;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\Persistence\ManagerRegistry;
 use Ecommit\CrudBundle\Entity\UserCrudSettings;
@@ -21,19 +22,69 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 final class UserSettingsManager
 {
+    /**
+     * Keys of the users removed by the EntityManager, until their deletion by the flush.
+     *
+     * @var \WeakMap<UserInterface, array{userClass: string, userId: string}>
+     */
+    private \WeakMap $removedUserKeys;
+
     public function __construct(private ManagerRegistry $registry)
     {
+        $this->removedUserKeys = new \WeakMap();
     }
 
     /**
-     * Deletes the persistent settings of the user. Automatically called when the user is removed by the EntityManager.
-     * Must be called before any other deletion (DQL, SQL, cascade in database).
+     * Deletes the persistent settings of the user. Automatically done by the flush when the user is removed by the
+     * EntityManager. Must be called before any other deletion (DQL, SQL, cascade in database).
      */
     public function deleteForUser(UserInterface $user): void
     {
         $userKey = $this->getUserKey($user);
+        if (null !== $userKey) {
+            $this->deleteForUserKey($userKey);
+        }
+    }
+
+    /**
+     * Doctrine listener: keeps the key of the user ("postRemove" cannot compute it: the identifier is already reset).
+     * The settings are not deleted yet: the removal can still be cancelled or fail.
+     *
+     * @internal
+     */
+    public function preRemove(PreRemoveEventArgs $eventArgs): void
+    {
+        $object = $eventArgs->getObject();
+        if ($object instanceof UserInterface) {
+            $userKey = $this->getUserKey($object);
+            if (null !== $userKey) {
+                $this->removedUserKeys[$object] = $userKey;
+            }
+        }
+    }
+
+    /**
+     * Doctrine listener: deletes the settings during the flush (in its transaction), after the deletion of the user.
+     *
+     * @internal
+     */
+    public function postRemove(PostRemoveEventArgs $eventArgs): void
+    {
+        $object = $eventArgs->getObject();
+        if ($object instanceof UserInterface && isset($this->removedUserKeys[$object])) {
+            $userKey = $this->removedUserKeys[$object];
+            unset($this->removedUserKeys[$object]);
+            $this->deleteForUserKey($userKey);
+        }
+    }
+
+    /**
+     * @param array{userClass: string, userId: string} $userKey
+     */
+    private function deleteForUserKey(array $userKey): void
+    {
         $em = $this->registry->getManagerForClass(UserCrudSettings::class);
-        if (null === $userKey || !$em instanceof EntityManagerInterface) {
+        if (!$em instanceof EntityManagerInterface) {
             return;
         }
 
@@ -45,19 +96,6 @@ final class UserSettingsManager
             ->setParameter('userId', $userKey['userId'])
             ->getQuery()
             ->execute();
-    }
-
-    /**
-     * Doctrine listener ("postRemove" cannot be used: the identifier is already reset).
-     *
-     * @internal
-     */
-    public function preRemove(PreRemoveEventArgs $eventArgs): void
-    {
-        $object = $eventArgs->getObject();
-        if ($object instanceof UserInterface) {
-            $this->deleteForUser($object);
-        }
     }
 
     /**

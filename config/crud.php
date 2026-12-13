@@ -63,6 +63,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('ecommit_crud.user_settings_manager', UserSettingsManager::class)
         ->args([service(ManagerRegistry::class)])
         ->tag('doctrine.event_listener', ['event' => 'preRemove'])
+        ->tag('doctrine.event_listener', ['event' => 'postRemove'])
         ->alias(UserSettingsManager::class, 'ecommit_crud.user_settings_manager')
 
         ->set('ecommit_crud.type.entity_ajax', EntityAjaxType::class)
