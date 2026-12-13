@@ -409,13 +409,14 @@ export function updateDom (element, updateMode, content) {
 // first, at the same priority). So the callbacks of the bundle (e.g. update of the list by crud.js) are not lost
 function resolveDataAttributes (element, options) {
   const attributes = getAjaxDataAttributes(element)
-  if (options) {
-    ['onValidate', 'onBeforeSend', 'onSuccess', 'onError', 'onComplete'].forEach((name) => {
-      if (optionsResolver.isNotBlank(options[name]) && optionsResolver.isNotBlank(attributes[name])) {
-        attributes[name] = [options[name], attributes[name]]
-      }
-    })
-  }
+  ;['onValidate', 'onBeforeSend', 'onSuccess', 'onError', 'onComplete'].forEach((name) => {
+    if (!optionsResolver.isNotBlank(attributes[name])) {
+      // No callback in data-* (e.g. "" or "[]"): it must not replace those of the options argument
+      delete attributes[name]
+    } else if (options && optionsResolver.isNotBlank(options[name])) {
+      attributes[name] = [options[name], attributes[name]]
+    }
+  })
 
   return optionsResolver.resolve(options, attributes)
 }
