@@ -18,9 +18,9 @@ modalManager.defineEngine(modalEngine);
 
 Available engines:
 
-| Engine | Description |
-| ------ | ----------- |
-| `js/modal/engine/bootstrap5.js` | Modal windows of Bootstrap 5. The `bootstrap` package must be installed |
+| Engine | Description                                                                                                                    |
+| ------ |--------------------------------------------------------------------------------------------------------------------------------|
+| `js/modal/engine/bootstrap5.js` | Modal windows of Bootstrap 5. The `bootstrap` package must be installed                                                        |
 | `js/modal/engine/empty.js` | Displays nothing (example: automated tests). The `onOpen` callbacks are run immediately, the `onClose` callbacks are never run |
 
 Without engine, opening or closing a modal window causes an error (`Engine not defined` in the console). The `getEngine`

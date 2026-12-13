@@ -8,9 +8,10 @@
  */
 
 import runCallback from '../../callback.js'
+import { getElement } from '../../options-resolver.js'
 
 export function openModal (options) {
-  runCallback(options.onOpen, options.element)
+  runCallback(options.onOpen, getElement(options.element))
 }
 
 export function closeModal (element) {
