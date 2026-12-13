@@ -33,9 +33,17 @@ export function openModal (options) {
   })
   const listeners = {
     shown: () => runCallback(options.onOpen, element),
-    hide: () => {
-      removePendingListeners(element)
-      runCallback(options.onClose, element)
+    hide: (event) => {
+      // After the other listeners of the event, which can cancel the closing (e.g. confirmation asked to the user)
+      queueMicrotask(() => {
+        if (event.defaultPrevented) {
+          return // Closing cancelled: the listener is kept, onClose will be run at the real closing
+        }
+        if (pendingListeners.get(element) === listeners) { // Otherwise, already removed by a new call of openModal
+          removePendingListeners(element)
+        }
+        runCallback(options.onClose, element)
+      })
     },
     hidden: () => {
       hideEvents.delete(element)
@@ -43,7 +51,7 @@ export function openModal (options) {
     }
   }
   pendingListeners.set(element, listeners)
-  element.addEventListener('hide.bs.modal', listeners.hide, { once: true })
+  element.addEventListener('hide.bs.modal', listeners.hide)
 
   if (closing) {
     // Modal reopened while it is being closed: Bootstrap would ignore show() until the end of the closing animation

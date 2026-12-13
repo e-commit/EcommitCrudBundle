@@ -100,7 +100,7 @@ Available options:
 | ------ | ----------- | --------| ----------------- |
 | element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
-| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal | No | |
+| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal. Bootstrap 5 engine: run after the listeners of the `hide.bs.modal` event, and not run if one of them cancels the closing (`event.preventDefault()`): they are run at the real closing | No | |
 
 
 ### Automatic opening
@@ -149,7 +149,7 @@ Available options:
 | element | Modal (CSS selector, HTML element or jQuery object) | Yes |  |
 | elementContent | Element to update (CSS selector, HTML element or jQuery object) | Yes | |
 | onOpen | [Callback(s)](js-callbacks.md#defining-callbacks) run after the opening of the modal | No | |
-| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal | No | |
+| onClose | [Callback(s)](js-callbacks.md#defining-callbacks) run before the closing of the modal. Bootstrap 5 engine: run after the listeners of the `hide.bs.modal` event, and not run if one of them cancels the closing (`event.preventDefault()`): they are run at the real closing | No | |
 | method | HTTP method | No | POST |
 | ajaxOptions | Ajax options (see [sendRequest](ajax.md#sendrequest)) | No | { } |
 

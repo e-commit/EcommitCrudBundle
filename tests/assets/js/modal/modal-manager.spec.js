@@ -561,16 +561,17 @@ describe('Test Modal-manager with Bootstrap 5 engine', function () {
     expect(document.body.classList.contains('modal-open')).toBe(false)
   })
 
-  it('Open twice then close: only the callbacks of the last call are kept', function () {
+  it('Open twice then close: only the callbacks of the last call are kept', async function () {
     const calls = []
     modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open1'), onClose: () => calls.push('close1') })
     modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
     modalManager.closeModal('#bs-modal')
+    await Promise.resolve() // onClose: run after the listeners of the "hide.bs.modal" event
 
     expect(calls).toEqual(['open1', 'open2', 'close2'])
   })
 
-  it('Opening cancelled: its callbacks are not called later', function () {
+  it('Opening cancelled: its callbacks are not called later', async function () {
     const calls = []
     const element = document.querySelector('#bs-modal')
     const preventShow = (event) => event.preventDefault()
@@ -580,8 +581,29 @@ describe('Test Modal-manager with Bootstrap 5 engine', function () {
 
     modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open2'), onClose: () => calls.push('close2') })
     modalManager.closeModal('#bs-modal')
+    await Promise.resolve() // onClose: run after the listeners of the "hide.bs.modal" event
 
     expect(calls).toEqual(['open2', 'close2'])
+  })
+
+  it('Closing cancelled: onClose run at the real closing only', async function () {
+    const element = document.querySelector('#bs-modal')
+    const calls = []
+    modalManager.openModal({ element: '#bs-modal', onOpen: () => calls.push('open'), onClose: () => calls.push('close') })
+
+    // Listener of the application, added after the one of the engine (e.g. confirmation "unsaved changes")
+    const preventHide = (event) => event.preventDefault()
+    element.addEventListener('hide.bs.modal', preventHide)
+    modalManager.closeModal('#bs-modal')
+    await Promise.resolve()
+    expect(calls).toEqual(['open'])
+    expect(element.classList.contains('show')).toBe(true)
+
+    element.removeEventListener('hide.bs.modal', preventHide)
+    modalManager.closeModal('#bs-modal')
+    await Promise.resolve()
+    expect(calls).toEqual(['open', 'close'])
+    expect(element.classList.contains('show')).toBe(false)
   })
 
   it('Reopened while closing: opened at the end of the closing', async function () {
